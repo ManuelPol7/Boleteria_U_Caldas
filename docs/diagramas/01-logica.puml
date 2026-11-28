@@ -1,0 +1,61 @@
+@startuml 01-logica
+title Vista Lógica - Modelo de Dominio (UML)
+
+hide methods
+hide circle
+skinparam classAttributeIconSize 0
+
+class Evento {
+  nombre
+  fecha
+  horaInicio
+  lugar
+  estado
+}
+
+class Localidad {
+  nombre
+  aforo
+  precioCOP
+}
+
+class Comprador {
+  documento
+  correo
+  celular
+  tipoPublico
+  consentimientoDatos
+}
+
+class Reserva {
+  codigo
+  cantidadBoletas
+  valorTotalCOP
+  descuentoAplicadoCOP
+  fechaCreacion
+  expiraEn
+  estado
+}
+
+class Pago {
+  referenciaExterna
+  pasarelaId
+  montoCOP
+  estado
+  fechaRegistro
+}
+
+class Boleta {
+  codigoUnico
+  precioPagadoCOP
+  esTarifaPreferencial
+  estado
+}
+
+Evento "1" *-- "1..*" Localidad : tiene >
+Comprador "1" -- "0..*" Reserva : realiza >
+Localidad "1" -- "0..*" Reserva : aparta cupo en >
+Reserva "1" -- "0..*" Pago : registra intentos >
+Reserva "1" *-- "0..4" Boleta : genera al pagar >
+
+@enduml

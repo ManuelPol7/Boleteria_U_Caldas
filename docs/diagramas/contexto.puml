@@ -1,0 +1,24 @@
+@startuml contexto
+!include <C4/C4_Context>
+
+title Diagrama de Contexto - Sistema de boletería universitaria (C4 Nivel 1)
+
+Person(comprador, "Comprador", "Estudiante, egresado o público general que consulta cartelera, reserva, paga y descarga boletas QR")
+Person(organizador, "Organizador", "Gestiona eventos culturales, publica cartelera, consulta cupos y cancela eventos")
+
+System(sistema, "Sistema de boletería universitaria", "Gestiona eventos, control de aforo sin sobreventa, reservas de 10 min, tarifas, cobros y emisión de boletas QR")
+
+System_Ext(sia, "SIA", "Sistema de Información Académica: valida si el comprador es estudiante, egresado o externo")
+System_Ext(pasarela, "Pasarelas de pago", "Proveedores intercambiables (mín. 2 simulados) que procesan cobros, webhooks tardíos y reembolsos")
+System_Ext(mensajeria, "Servicio de mensajería", "Canal intercambiable que entrega boletas QR y avisos de reembolso (simulado en consola/log)")
+
+Rel(comprador, sistema, "Consulta cartelera, reserva (1..4), paga y consulta boletas", "HTTP / JSON")
+Rel(organizador, sistema, "Crea, publica, consulta cupos y cancela eventos", "HTTP / JSON")
+
+Rel(sistema, sia, "Consulta vínculo académico por documento", "Contrato de puerto")
+Rel(sistema, pasarela, "Solicita cobros y reembolsos", "Contrato de puerto")
+Rel(pasarela, sistema, "Envía confirmación tardía de pago (CU-06)", "Webhook HTTP")
+Rel(sistema, mensajeria, "Envía boletas con QR y avisos de reembolso", "Contrato de puerto")
+
+SHOW_LEGEND()
+@enduml

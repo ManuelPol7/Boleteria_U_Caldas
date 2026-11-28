@@ -1,0 +1,68 @@
+@startuml 03-desarrollo
+!include <C4/C4_Component>
+
+title Vista de Desarrollo - Componentes Hexagonales de API Backend (C4 Nivel 3)
+
+Container(spa, "Aplicación web (SPA)", "React + Vite", "Cliente web")
+ContainerDb(db, "Base de datos PostgreSQL", "PostgreSQL", "Almacenamiento relacional")
+System_Ext(sia, "SIA", "Sistema académico")
+System_Ext(pasarela, "Pasarelas de pago", "Proveedores simulados")
+System_Ext(mensajeria, "Servicio de mensajería", "Notificaciones")
+
+Container_Boundary(api, "API Backend [Node.js + TypeScript + Fastify - Arquitectura Hexagonal]") {
+
+  Boundary(entrada, "adaptadores/entrada/http") {
+    Component(ctrl_org, "ControladorHTTPOrganizador", "Fastify Routes", "Endpoints CU-01, CU-02, CU-08, CU-09")
+    Component(ctrl_comp, "ControladorHTTPComprador", "Fastify Routes", "Endpoints CU-03, CU-04, CU-05, CU-07")
+    Component(ctrl_wh, "ControladorWebhookPasarela", "Fastify Routes", "Webhook confirmación tardía CU-06")
+    Component(ctrl_reloj, "ControladorRelojDemo", "Fastify Routes", "Adelanta reloj en demostración (RT-05)")
+  }
+
+  Boundary(nucleo, "nucleo/ [Cero dependencias externas - RT-02]") {
+    Component(casos_uso, "Casos de Uso (nucleo/casos-uso)", "TypeScript puro", "GestionEventos, ReservarBoletas, PagarReserva, ConfirmarPagoAsincrono, ConsultarCarteleraYBoletas")
+    Component(puertos, "Puertos Entrada y Salida (nucleo/puertos)", "Interfaces TS", "PuertoRepositorio, PuertoPasarelaPago, PuertoMensajeria, PuertoSIA, PuertoReloj, PuertoGeneradorQR")
+    Component(dominio, "Entidades de Dominio (nucleo/dominio)", "TypeScript puro", "Evento, Localidad, Comprador, Reserva, Pago, Boleta y reglas de negocio")
+  }
+
+  Boundary(salida, "adaptadores/salida") {
+    Component(ad_pg, "AdaptadorPostgres", "pg + Mappers", "Implementa PuertoRepositorio con transacciones FOR UPDATE")
+    Component(ad_pasarela, "AdaptadorPasarelaA / B", "Simulador", "Implementa PuertoPasarelaPago y enruta reembolsos")
+    Component(ad_msg, "AdaptadorMensajeriaConsola / Archivo", "node:fs", "Implementa PuertoMensajeria")
+    Component(ad_sia, "AdaptadorSIASimulado", "Simulador", "Implementa PuertoSIA")
+    Component(ad_reloj, "AdaptadorRelojSistema / Controlable", "Reloj", "Implementa PuertoReloj")
+    Component(ad_qr, "AdaptadorGeneradorQR", "node:crypto + qrcode", "Implementa PuertoGeneradorQR")
+  }
+
+  Component(config, "ContenedorComposicion (configuracion/contenedor.ts)", "Composition Root", "Lee .env e inyecta adaptadores en casos de uso (ADR-006)")
+}
+
+Rel(spa, ctrl_org, "Peticiones organizador", "JSON/HTTP")
+Rel(spa, ctrl_comp, "Peticiones comprador", "JSON/HTTP")
+Rel(spa, ctrl_reloj, "Adelanta reloj demo", "JSON/HTTP")
+Rel(pasarela, ctrl_wh, "Confirmación asíncrona", "Webhook HTTP")
+
+Rel(ctrl_org, puertos, "Invoca puertos de entrada")
+Rel(ctrl_comp, puertos, "Invoca puertos de entrada")
+Rel(ctrl_wh, puertos, "Invoca ConfirmarPagoAsincrono")
+Rel(ctrl_reloj, ad_reloj, "Ajusta tiempo simulado")
+
+Rel(casos_uso, dominio, "Usa entidades y reglas")
+Rel(casos_uso, puertos, "Depende de contratos")
+
+Rel(ad_pg, puertos, "Implementa PuertoRepositorio")
+Rel(ad_pasarela, puertos, "Implementa PuertoPasarelaPago")
+Rel(ad_msg, puertos, "Implementa PuertoMensajeria")
+Rel(ad_sia, puertos, "Implementa PuertoSIA")
+Rel(ad_reloj, puertos, "Implementa PuertoReloj")
+Rel(ad_qr, puertos, "Implementa PuertoGeneradorQR")
+
+Rel(ad_pg, db, "Ejecuta SQL parametrizado", "TCP/SQL")
+Rel(ad_pasarela, pasarela, "Procesa cobros/reembolsos")
+Rel(ad_msg, mensajeria, "Envía notificaciones")
+Rel(ad_sia, sia, "Consulta estudiante/egresado")
+
+Rel(config, casos_uso, "Instancia e inyecta")
+Rel(config, salida, "Selecciona según .env")
+
+SHOW_LEGEND()
+@enduml
