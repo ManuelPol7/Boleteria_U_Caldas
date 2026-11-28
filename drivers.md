@@ -1,4 +1,4 @@
-# Drivers: Sistema de boletería para los eventos culturales de la universidad
+# Drivers — Sistema de boletería para los eventos culturales de la universidad
 
 > Catálogo de casos de uso, escenarios de atributos de calidad, restricciones y preocupaciones arquitectónicas. Versión 0.1 — Semana 0.
 
@@ -59,12 +59,13 @@ Ningún driver nuevo se agrega aquí: la matriz de priorización (sección 6) re
 | PA-03 | Integración con sistemas externos intercambiables | Pasarela de pago, SIA y servicio de mensajería se conectan solo por puertos propios del dominio; cada uno tiene al menos un adaptador simulado. | ADR de integración; Vista de desarrollo; Vista de procesos. |
 | PA-04 | El tiempo como puerto | Reloj del sistema y reloj controlable, usados por CU-04, CU-05 y CU-06 para el vencimiento de reservas y el cierre de venta. | Vista de desarrollo; secuencias de CU-04/05/06. |
 | PA-05 | Trazabilidad SDD | Cada caso de uso construido tiene su carpeta `specs/NNN-nombre/` con spec.md, plan.md, tasks.md y validacion.md, con los mismos ID en issues y commits. | `specs/`; tablero de GitHub Projects. |
+| PA-06 | Control de concurrencia sobre el cupo | Se decide en ADR (nivel de aislamiento de transacciones, bloqueo optimista/pesimista o restricción única en la base de datos relacional) que garantice que dos reservas simultáneas nunca superen el aforo. | ADR de concurrencia; Vista de desarrollo; secuencia de CU-04. |
 
 ## 6. Matriz de priorización
 
 | | Baja dificultad | Alta dificultad |
 |---|---|---|
-| **Alta importancia** | **Hacer ya:** CU-01, CU-02, CU-03, CU-07, CU-09, EAC-04, EAC-05, PA-01, PA-02, PA-05 | **Atender primero:** CU-04, CU-05, CU-06, EAC-01, EAC-02, EAC-03, EAC-06, PA-03, PA-04 |
+| **Alta importancia** | **Hacer ya:** CU-01, CU-02, CU-03, CU-07, CU-09, EAC-04, EAC-05, PA-01, PA-02, PA-05 | **Atender primero:** CU-04, CU-05, CU-06, EAC-01, EAC-02, EAC-03, EAC-06, PA-03, PA-04, PA-06 |
 | **Baja importancia** | **Si sobra tiempo:** CU-08 | **Cuestionar:** *(ninguno: toda la funcionalidad requerida sostiene directamente alguna exigencia arquitectónica)* |
 
 **Recorrido de validación:** CU-01 → CU-02 → CU-03 → CU-04 → CU-05 → CU-06 → CU-07 cubre, en orden, el único flujo de principio a fin que el docente puede pedir ver en la demostración.
