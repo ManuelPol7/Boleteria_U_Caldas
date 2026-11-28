@@ -11,6 +11,7 @@
  **Versión:** 0.1 — Semana 0 (noviembre de 2026) · 
  **Custodio:** Manuel Hurtado
 
+> **Enunciado.** Diseñar y construir un producto mínimo viable de boletería en línea para los eventos culturales de la Universidad de Caldas (conciertos, obras de teatro y conferencias) que elimine la venta en efectivo y la sobreventa, aplique descuentos diferenciados consultando el SIA, gestione reservas temporales, pagos, confirmaciones tardías y reembolsos en pesos colombianos (COP), y permita cambiar o integrar la pasarela de pago y el servicio de mensajería por configuración sin modificar el dominio ni los casos de uso.
 
 ## 1. Problema u oportunidad
 
@@ -31,24 +32,24 @@ La universidad organiza conciertos, obras de teatro y conferencias abiertos a es
 
 **Sí incluye**
 - **Administración (organizador):** registrar eventos en borrador con sus localidades (aforo y precio en COP), publicarlos, **consultar el cupo y las reservas de cada evento** y cancelarlos.
-- **Usuario (comprador):** consultar la cartelera, reservar de 1 a 4 boletas, pagar y recibir las boletas con código único y QR por notificación.
-- Todas las reglas de negocio del enunciado (cupo, límite de 4 boletas, reserva de 10 minutos, pago aprobado/rechazado/pendiente, confirmación tardía, reembolsos, tarifas, cierre de venta).
-- Integración por puertos y adaptadores con pasarela, SIA y mensajería, mediante adaptadores simulados; al menos dos pasarelas intercambiables por configuración.
+- **Usuario (comprador):** identificarse sin contraseña (`documento`, `correo` y `celular` con autorización de tratamiento de datos), consultar la cartelera, reservar de 1 a 4 boletas, pagar, consultar el estado de su reserva y recibir las boletas con código único y QR por notificación.
+- Todas las reglas de negocio del enunciado (cupo, límite de 4 boletas, reserva de 10 minutos, pago aprobado/rechazado/pendiente, confirmación tardía, reembolsos, tarifas consultadas en el SIA, cierre de venta).
+- Integración por puertos y adaptadores con pasarela de pago, SIA y servicio de mensajería mediante adaptadores simulados; al menos dos pasarelas y el servicio de mensajería intercambiables por configuración sin tocar el núcleo.
 - Interfaz web para ambas partes, base de datos relacional, reloj del sistema y reloj controlable, datos de demostración, README, documentación de arquitectura y especificaciones SDD.
 
 **No incluye**
-- Venta presencial o pago en efectivo; cuentas con contraseña.
+- Venta presencial o pago en efectivo; cuentas con contraseña ni módulo de autenticación para múltiples organizadores.
 - Aplicación móvil nativa (solo interfaz web).
 - Asientos numerados (las localidades son zonas con aforo).
 - Reventa o transferencia de boletas entre compradores.
-- Modificar localidades de un evento ya publicado.
+- Edición de eventos en borrador ni modificación de localidades de un evento ya publicado.
 - Lectura del QR en la puerta (control de acceso físico).
 - Integración real con pasarela, SIA o mensajería, y despliegue en producción.
 - Pruebas automatizadas (la validación va en `validacion.md`) y diseño visual refinado.
 
 ## 4. Stakeholders
 
-Nueve stakeholders: 4 de negocio y 5 técnicos.
+Diez stakeholders: 5 de negocio y 5 técnicos.
 
 | Stakeholder | Tipo | Preocupación → atributo de calidad | Poder / Interés |
 |---|---|---|---|
@@ -56,13 +57,14 @@ Nueve stakeholders: 4 de negocio y 5 técnicos.
 | Organizador de eventos | Negocio | Gestionar eventos y cupos sin ayuda técnica → usabilidad, adecuación funcional | Medio / Alto |
 | Comprador (estudiante, egresado, público) | Negocio | Comprar rápido, no pagar dos veces, recibir su QR → usabilidad, confiabilidad | Bajo / Alto |
 | Docente evaluador | Negocio (organizacional) | Arquitectura justificada y coherente con el código → mantenibilidad, trazabilidad | Alto / Alto |
+| Entes reguladores y Oficial de Protección de Datos (SIC / Oficina Jurídica) | Negocio (regulatorio) | Tratamiento legal de `documento`, `correo` y `celular` (Ley 1581 de 2012) y protección al consumidor en pagos y reembolsos (Ley 1480 de 2011) → privacidad, cumplimiento normativo, confiabilidad | Alto / Medio |
 | Equipo desarrollador | Técnico | Cambiar el sistema sin romperlo y trabajar en paralelo → mantenibilidad, testabilidad | Medio / Alto |
 | Gerente de soporte / administrador | Técnico | Instalar, configurar adaptadores y cargar datos de demo → operabilidad | Medio / Alto |
-| Responsable de seguridad y datos personales | Técnico | Proteger documento, correo y celular; códigos de boleta no predecibles → seguridad, privacidad | Alto / Medio |
+| Responsable de seguridad de la información | Técnico | Resguardar datos personales y generar códigos de boleta no predecibles → seguridad, confidencialidad | Alto / Medio |
 | SIA (sistema externo) | Técnico | Ser consultado de forma simple y sin acoplamiento → interoperabilidad | Bajo / Bajo |
 | Pasarela de pago y servicio de mensajería (externos, intercambiables) | Técnico | Integrarse mediante un contrato estable → interoperabilidad, modificabilidad | Bajo / Medio |
 
-**Gestionar de cerca:** universidad, docente, organizador, desarrollador, soporte. **Mantener satisfecho:** seguridad. **Monitorear / informar:** compradores y sistemas externos.
+**Gestionar de cerca:** universidad, docente, organizador, desarrollador, soporte. **Mantener satisfecho:** seguridad y entes reguladores / protección de datos. **Monitorear / informar:** compradores y sistemas externos.
 
 ## 5. Restricciones
 
@@ -80,26 +82,34 @@ Nueve stakeholders: 4 de negocio y 5 técnicos.
 | RN-01 | Equipos de 5 personas, un rol TSPi por integrante; semana 0 (20–27 nov) y dos iteraciones de una semana (28 nov–4 dic y 5–11 dic). | Docente. Reglas del curso. |
 | RN-02 | Las reglas de negocio del enunciado son de obligatorio cumplimiento (COP, reserva de 10 minutos, máximo 4 boletas por evento, descuento en una sola boleta, reembolsos). | Universidad (cliente). |
 | RN-03 | Proceso con SDD, GitHub Projects y pull requests revisados por otro integrante. La IA se permite, pero las decisiones de arquitectura no se delegan. | Docente. |
-| RN-04 | Datos personales de compradores tratados conforme a la Ley 1581 de 2012. | Normativa colombiana. |
+| RN-04 | Protección de datos personales conforme a la Ley 1581 de 2012 y el Decreto 1377 de 2013: recolectar solo `documento`, `correo` y `celular` con autorización previa del titular, usarlos únicamente para gestionar reservas, boletas y reembolsos, y no exponer datos de otros compradores. | Normativa colombiana (SIC). Garantizar el derecho de hábeas data y la privacidad del comprador. |
+| RN-05 | Protección al consumidor y comercio electrónico conforme a la Ley 1480 de 2011 (Estatuto del Consumidor) y la Ley 527 de 1999: informar el precio final exacto en COP antes de pagar, evitar cobros duplicados y garantizar el reembolso íntegro por el mismo medio de pago ante cancelación del evento o confirmación tardía sin cupo. | Normativa colombiana (SIC). Respaldar los derechos económicos del comprador en transacciones electrónicas. |
 
 ## 6. Supuestos y riesgos iniciales
 
-**Supuestos**
-1. SIA, pasarela y mensajería son adaptadores simulados; sus respuestas y mensajes se muestran en consola o archivo.
-2. El SIA permite consultar un documento y responde si es estudiante, egresado, ambos o ninguno; si es ambos se aplica el 50 %.
-3. El reloj controlable es solo para la demostración; en un entorno real se usaría únicamente el reloj del sistema.
-4. Existe un único rol de organizador; permisos finos o múltiples organizadores quedan fuera del MVP.
-5. Cada adaptador de pasarela traduce la respuesta del proveedor a aprobado, rechazado o pendiente; el reembolso lo ejecuta la pasarela y el sistema lo solicita y registra.
-6. Los precios y localidades se fijan al publicar y no cambian después; todos los eventos ocurren en hora de Colombia.
-7. Una sola instancia atiende la demostración; la escalabilidad horizontal no es objetivo del MVP.
+### Supuestos
 
-**Riesgos**
+| ID | Lo que el enunciado no dice | Supuesto adoptado | Validar con |
+|---|---|---|---|
+| S-01 | Si la integración con sistemas externos es real o simulada en el MVP. | SIA, pasarela de pago y servicio de mensajería operan mediante adaptadores simulados; sus datos se definen en el adaptador o en archivos y los mensajes enviados se registran en consola o archivo de log. | Docente evaluador |
+| S-02 | Qué formato exacto devuelve el SIA cuando un comprador tiene doble vínculo. | El SIA recibe el número de documento y responde si el comprador es estudiante, egresado, ambos o ninguno; si es ambos, el dominio aplica el mayor descuento (50 %). | Universidad / SIA |
+| S-03 | En qué entornos se habilita el reloj controlable. | El reloj controlable se usa exclusivamente para demostración y validación de escenarios temporales; en operación real se configura solo el reloj del sistema. | Docente / Gerente de soporte |
+| S-04 | Cómo se autentica el organizador en la interfaz web administrativa. | Existe un único rol de organizador precargado en el script de demostración; la interfaz administrativa opera con él directamente sin módulo de login ni permisos finos en el MVP. | Docente / Organizador |
+| S-05 | Quién ejecuta materialmente los reembolsos y cómo responde la pasarela. | Cada adaptador de pasarela traduce la respuesta del proveedor a `aprobado`, `rechazado` o `pendiente`; el reembolso lo ejecuta la pasarela invocada a través del puerto y el sistema solicita y registra la operación. | Proveedor de pasarela / Docente |
+| S-06 | Si un evento en estado borrador se puede editar antes de publicarse y en qué huso horario opera. | El evento en `borrador` se registra completo con sus localidades en un paso (sin edición posterior); tras publicarse, sus localidades son inmutables. Todas las fechas y horas corresponden a Colombia (`America/Bogota`, UTC-5). | Organizador / Docente |
+| S-07 | Si el sistema debe soportar múltiples instancias en paralelo. | Una sola instancia conectada a una base de datos relacional atiende la demostración; la escalabilidad horizontal no es objetivo del MVP. | Docente / Gerente de soporte |
+| S-08 | Cómo consulta el comprador su reserva o sus boletas en la web al no tener contraseña. | El comprador consulta el estado de su reserva (para reintentar un pago rechazado o ver sus boletas/QR) ingresando su número de documento junto con el código de reserva o correo registrado. | Comprador / Responsable de seguridad |
+| S-09 | Cómo se garantiza el reembolso "por el mismo medio de pago" si se cambia de pasarela por configuración. | Cada pago almacena el identificador del medio/pasarela y la referencia de transacción con que fue cobrado, permitiendo invocar el reembolso sobre ese mismo medio. | Universidad / Gerente de soporte |
+| S-10 | Cómo se captura la autorización exigida por la Ley 1581 de 2012 sin cuentas de usuario. | El formulario de reserva incluye una casilla obligatoria de aceptación de tratamiento de datos personales (`documento`, `correo` y `celular`) antes de apartar el cupo. | Oficina Jurídica / Seguridad |
 
-| ID | Riesgo | Mitigación |
-|---|---|---|
-| R-01 | Sobreventa por compras simultáneas de una misma localidad. | ADR de concurrencia sobre la base relacional; validación escenario por escenario. |
-| R-02 | El agente de IA genera código que rompe la regla de dependencia. | Revisión de planes y PR frente a la vista de desarrollo; corregir el código o escribir un ADR. |
-| R-03 | Tiempo insuficiente para todos los casos de uso. | Matriz de priorización; registrar lo no construido como deuda técnica. |
-| R-04 | Pago pendiente o tardío mal modelado (doble pago, reembolsos omitidos). | Casos de uso y secuencias específicos; reloj controlable para validarlos. |
-| R-05 | Detalles de una pasarela se filtran al núcleo. | Puerto de pago con contrato propio del dominio; los adaptadores traducen. |
-| R-06 | Un integrante no puede explicar su parte en la sustentación. | Rotar revisiones de PR y dejar evidencia de cada rol en el repositorio. |
+### Riesgos
+
+| ID | Riesgo | Objetivo afectado | Mitigación |
+|---|---|---|---|
+| R-01 | Sobreventa por compras simultáneas de una misma localidad. | OB-02, RN-02 | ADR de concurrencia sobre la base relacional; validación escenario por escenario. |
+| R-02 | El agente de IA genera código que rompe la regla de dependencia. | RT-01, RT-02, OB-03 | Revisión de planes y PR frente a la vista de desarrollo; corregir el código o escribir un ADR. |
+| R-03 | Tiempo insuficiente para construir todos los casos de uso en las dos iteraciones. | OB-01, OB-06, RN-01 | Matriz de priorización; registrar lo no construido como deuda técnica aceptada. |
+| R-04 | Pago pendiente o tardío mal modelado (doble pago o reembolsos omitidos). | OB-05, RN-02, RN-05 | Casos de uso y secuencias específicos; reloj controlable para validarlos sin esperar. |
+| R-05 | Detalles propios de una pasarela o mensajería se filtran al núcleo. | OB-03, RT-02, RT-03 | Puertos de pago y mensajería con contratos propios del dominio; los adaptadores traducen. |
+| R-06 | Un integrante no puede explicar o modificar su parte en la sustentación individual. | RN-01, RN-03 | Rotar revisiones de PR, un commit por tarea y dejar evidencia de cada rol en el repositorio. |
+| R-07 | Exposición indebida de datos personales o boletas de terceros al operar sin contraseña. | RN-04, RT-09 | Exigir coincidencia de documento y código de reserva/correo en consultas y generar códigos de boleta aleatorios no consecutivos. |
