@@ -34,11 +34,11 @@ Son primarios los que forman, de punta a punta, el único recorrido que demuestr
 
 | ID | Atributo | Escenario (estímulo → respuesta) | Prioridad | Relacionado con |
 |---|---|---|---|---|
-| EAC-01 | Modificabilidad | Dado el sistema operando con un adaptador de pasarela, cuando el gerente de soporte cambia la configuración al adaptador de otra pasarela, entonces el sistema procesa pagos con la nueva pasarela sin ningún cambio en el dominio ni en los casos de uso. | Alta | OB-03, RT-02, RT-03 |
+| EAC-01 | Modificabilidad | Dado el sistema operando con un adaptador de pasarela de pago y uno de mensajería, cuando el gerente de soporte cambia por configuración cualquiera de los dos hacia otro adaptador, entonces el sistema procesa pagos, reembolsos y notificaciones con el nuevo proveedor sin ningún cambio en el dominio ni en los casos de uso. | Alta | OB-03, RT-02, RT-03 |
 | EAC-02 | Confiabilidad (consistencia) | Dadas varias solicitudes de reserva concurrentes sobre una misma localidad con cupo C, cuando se procesan al mismo tiempo, entonces el sistema acepta como máximo C boletas reservadas en total, sin superar el aforo. | Alta | OB-02, R-01 |
 | EAC-03 | Testabilidad / operabilidad | Dada una reserva con plazo de 10 minutos, cuando el reloj controlable se adelanta más de 10 minutos, entonces la reserva vence y el cupo se libera, verificable sin esperar el tiempo real. | Alta | RT-05 |
 | EAC-04 | Seguridad | Dada una boleta emitida, cuando se genera su código, entonces el código es único, aleatorio y no es predecible a partir de boletas anteriores (no consecutivo). | Media | RT-09 |
-| EAC-05 | Interoperabilidad | Dado un comprador registrado en el SIA simulado como estudiante y egresado a la vez, cuando reserva una boleta para sí mismo, entonces el sistema aplica el 50 % de descuento (el mayor) solo a esa boleta. | Alta | OB-04 |
+| EAC-05 | Interoperabilidad | Dado un comprador registrado en el SIA simulado (incluso como estudiante y egresado a la vez), cuando reserva boletas, entonces el sistema consulta el SIA a través de su puerto, traduce la respuesta externa sin filtrar tipos del SIA al núcleo y aplica el descuento mayor (50 %) solo a 1 boleta. | Alta | OB-04, RT-02 |
 | EAC-06 | Confiabilidad (dinero) | Dada una reserva con un pago pendiente, cuando el comprador intenta pagarla de nuevo antes de recibir la respuesta de la pasarela, entonces el sistema rechaza el segundo intento y evita el doble cobro. | Alta | OB-05, R-04 |
 
 ## 4. Restricciones
