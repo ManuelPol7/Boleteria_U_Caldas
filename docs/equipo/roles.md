@@ -1,5 +1,5 @@
 # Roles del equipo
-Equipo CS·Code Solutions Modelo de referencia: TSPi
+Equipo CS·Code Solutions - Modelo de referencia: TSPi
 
 ## Asignación actual
 | Rol                   | Responsable |
