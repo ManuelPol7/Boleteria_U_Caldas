@@ -38,7 +38,7 @@ Rel_D(api, db, "Ejecuta transacciones ACID y bloqueos FOR UPDATE", "TCP / SQL (l
 Rel_R(api, env, "Lee configuración al iniciar", "Lectura local")
 Rel_R(api, logs, "Registra notificaciones simuladas", "Escritura local")
 
-note right of api
+note right of nodo_db
   Según S-01, SIA, Pasarelas de pago
   y Servicio de mensajería operan como
   adaptadores simulados dentro del

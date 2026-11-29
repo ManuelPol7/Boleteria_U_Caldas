@@ -5,8 +5,11 @@ skinparam defaultFontName Arial
 skinparam defaultFontColor white
 skinparam titleFontColor white
 skinparam shadowing false
-skinparam ParticipantPadding 20
-skinparam BoxPadding 10
+<style>
+participant {
+  Padding 20
+}
+</style>
 skinparam wrapWidth 230
 skinparam maxMessageSize 230
 skinparam responseMessageBelowArrow true
