@@ -47,7 +47,7 @@ Diagrama: [diagramas/01-logica.puml](../diagramas/01-logica.puml)
 | rechazado | Cobro denegado por la pasarela; la reserva sigue vigente para reintentar si no ha expirado (`CU-05`, `CU-07`) | (final) |
 | reembolsado | Devolución solicitada por pago tardío sin cupo o posterior al inicio del evento (`CU-06`) o por cancelación del evento (`CU-09`) | (final) |
 
-*Nota sobre confirmación tardía (`CU-06`):* cuando la pasarela confirma un pago `pendiente` después de vencer la reserva y no hay cupo o el evento ya inició, el pago aprobado por la pasarela transiciona **`pendiente → aprobado → reembolsado`** mediante reembolso automático inmediato sobre el mismo `pasarelaId` (`OB-05`, `S-09`).
+*Nota sobre confirmación tardía y eventos cancelados (`CU-06`, `CU-09`):* cuando la pasarela confirma un pago `pendiente` y ya no hay cupo, se superó `horaInicio` o el evento fue `cancelado`, nunca se emiten boletas: el pago transiciona **`pendiente → aprobado → reembolsado`** mediante reembolso automático sobre el mismo `pasarelaId` (`OB-05`, `S-09`) y se notifica al comprador. Si la reserva ya estaba `cancelada` por cancelación del evento, conserva su estado `cancelada` (no se sobreescribe como `vencida`, evitando mezclar dos motivos distintos de cierre).
 
 **Ciclo de vida de la Boleta:**
 
@@ -67,12 +67,14 @@ Diagrama: [diagramas/01-logica.puml](../diagramas/01-logica.puml)
 
 ## 4. Comportamiento
 
-Las transiciones de estado en las entidades ocurren en los flujos de negocio:
-- En `CU-01` y `CU-02`, el organizador registra `Evento` en estado `borrador` con sus `Localidad` y luego lo pasa a `publicado`.
-- [cu04-reservar-boletas.puml](../diagramas/secuencias/cu04-reservar-boletas.puml) registra o actualiza `Comprador` (con `consentimientoDatos`) y crea `Reserva` en estado `vigente` con `expiraEn = ahora + 10 min`, validando el límite de 4 boletas y 1 descuento por evento.
-- [cu05-pagar-reserva.puml](../diagramas/secuencias/cu05-pagar-reserva.puml) registra `Pago` (`pendiente` → `aprobado` / `rechazado`), pasa `Reserva` a `pagada` y emite las `Boleta` en estado `emitida`.
-- [cu06-confirmar-pago-tardio.puml](../diagramas/secuencias/cu06-confirmar-pago-tardio.puml) evalúa cupo y `horaInicio` para confirmar `Reserva` (`pagada`) y emitir `Boleta`, o pasar `Pago` (`pendiente → aprobado → reembolsado`).
-- [cu09-cancelar-evento.puml](../diagramas/secuencias/cu09-cancelar-evento.puml) lleva `Evento` a `cancelado`, anula reservas vigentes y `Boleta` (`anulada`) y reembolsa cada `Pago` aprobado (`reembolsado`).
+Las transiciones de estado en las entidades ocurren en los escenarios diagramados:
+- [cu01-registrar-evento.puml](../diagramas/secuencias/cu01-registrar-evento.puml) y [cu02-publicar-evento.puml](../diagramas/secuencias/cu02-publicar-evento.puml): crean `Evento` en estado `borrador` con sus `Localidad` y luego lo pasan a `publicado` congelando localidades.
+- [cu03-consultar-cartelera.puml](../diagramas/secuencias/cu03-consultar-cartelera.puml): calcula el cupo disponible descontando `Boleta` (`emitida`) y `Reserva` (`vigente` con `expiraEn > ahora`).
+- [cu04-reservar-boletas.puml](../diagramas/secuencias/cu04-reservar-boletas.puml): registra o actualiza `Comprador` (con `consentimientoDatos`) y crea `Reserva` en estado `vigente` con `expiraEn = ahora + 10 min`, validando el límite de 4 boletas y 1 descuento por evento.
+- [cu05-pagar-reserva.puml](../diagramas/secuencias/cu05-pagar-reserva.puml): registra `Pago` (`pendiente` → `aprobado` / `rechazado`), pasa `Reserva` a `pagada` y emite las `Boleta` en estado `emitida`.
+- [cu06-confirmar-pago-tardio.puml](../diagramas/secuencias/cu06-confirmar-pago-tardio.puml): evalúa estado del `Evento`, cupo y `horaInicio` para confirmar `Reserva` (`pagada`) y emitir `Boleta`, o pasar `Pago` (`pendiente → aprobado → reembolsado`) respetando `Reserva="cancelada"` si el evento se canceló.
+- [cu07-consultar-reserva-y-boletas.puml](../diagramas/secuencias/cu07-consultar-reserva-y-boletas.puml): verifica `Comprador` (`documento` + código/correo) y proyecta `Reserva` y `Boleta` con QR.
+- [cu09-cancelar-evento.puml](../diagramas/secuencias/cu09-cancelar-evento.puml): lleva `Evento` a `cancelado`, pasa `Reserva` a `cancelada`, `Boleta` a `anulada` y reembolsa cada `Pago` aprobado (`reembolsado`).
 
 ## 5. Vistas relacionadas
 

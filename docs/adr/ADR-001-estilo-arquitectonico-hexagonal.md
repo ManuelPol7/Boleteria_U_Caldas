@@ -3,6 +3,7 @@
 ## Estado
 
 Aceptado (2026-11-28)
+
 ## Contexto
 
 La restricción `RT-01` exige elegir y justificar entre Arquitectura Hexagonal y Clean Architecture frente a los drivers del sistema (`PA-01`). Por su parte, `RT-02` prohíbe que el núcleo (dominio y casos de uso) dependa de frameworks, base de datos, interfaz web o proveedores externos, mientras que `OB-03`, `RT-03` y `EAC-01` exigen intercambiar la pasarela de pago y el servicio de mensajería por configuración sin tocar el núcleo. Además, el sistema tiene múltiples actores simétricos de entrada (interfaz web y confirmaciones asíncronas de pasarela en `CU-06`) y de salida (PostgreSQL, dos pasarelas, mensajería, SIA y reloj del sistema/controlable en `RT-05`), y debe construirse por cinco integrantes en dos iteraciones de una semana (`RN-01`, `RN-03`).

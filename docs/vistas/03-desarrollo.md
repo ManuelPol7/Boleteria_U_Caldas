@@ -24,7 +24,7 @@ src/
 │   │   │   └── http/             # Rutas Fastify (organizador, comprador, webhook, reloj demo)
 │   │   └── salida/
 │   │       ├── persistencia-postgres/  # pg, mappers explícitos, transacciones FOR UPDATE, migraciones y seed
-│   │       ├── pasarelas/        # AdaptadorPasarelaA, AdaptadorPasarelaB y catálogo de enrutamiento
+│   │       ├── pasarelas/        # EnrutadorPasarelas, AdaptadorPasarelaA y AdaptadorPasarelaB
 │   │       ├── mensajeria/       # AdaptadorMensajeriaConsola y AdaptadorMensajeriaArchivo
 │   │       ├── sia/              # AdaptadorSIASimulado y datos semilla de estudiantes/egresados
 │   │       ├── reloj/            # AdaptadorRelojSistema, AdaptadorRelojControlable e interfaz ControlRelojDemo
@@ -40,7 +40,7 @@ src/
 ControladorHTTPOrganizador ──usa──> PuertoGestionEventos ──implementa──> GestionEventosUseCase (CU-01, CU-02, CU-08, CU-09)
 ControladorHTTPComprador   ──usa──> PuertoConsultaBoleteria / PuertoReservarBoletas / PuertoPagarReserva
                                       ──implementan──> ConsultarBoleteriaUseCase (CU-03, CU-07), ReservarBoletasUseCase (CU-04), PagarReservaUseCase (CU-05)
-ControladorWebhookPasarela ──usa──> PuertoConfirmarPagoAsincrono ──implementa──> ConfirmarPagoAsincronoUseCase (CU-06)
+ControladorWebhookPasarela ──usa──> PuertoConfirmarPagoTardio ──implementa──> ConfirmarPagoTardioUseCase (CU-06)
 ControladorRelojDemo       ──usa──> ControlRelojDemo (interfaz fuera de nucleo/, implementada por AdaptadorRelojControlable si MODO_RELOJ=controlable, S-03)
 
 Todos los Casos de Uso ──usan──> nucleo/dominio (Evento, Localidad, Comprador, Reserva, Pago, Boleta)
@@ -71,14 +71,14 @@ Prohibido: ciclos entre casos de uso o entre adaptadores de salida.
 |---|---|---|---|---|
 | `ControladorHTTPOrganizador` | Adaptador de entrada | `adaptadores/entrada/http/controlador-organizador.ts` | Recibe HTTP para crear borrador (`CU-01`), publicar (`CU-02`), consultar eventos/cupos (`CU-08`) y cancelar (`CU-09`) | `PuertoGestionEventos` |
 | `ControladorHTTPComprador` | Adaptador de entrada | `adaptadores/entrada/http/controlador-comprador.ts` | Recibe HTTP para cartelera (`CU-03`), reservar (`CU-04`), pagar (`CU-05`) y consultar reserva/boletas (`CU-07`) | `PuertoConsultaBoleteria`, `PuertoReservarBoletas`, `PuertoPagarReserva` |
-| `ControladorWebhookPasarela` | Adaptador de entrada | `adaptadores/entrada/http/controlador-webhook.ts` | Traduce notificaciones asíncronas de pasarela (`CU-06`) al comando del núcleo | `PuertoConfirmarPagoAsincrono` |
+| `ControladorWebhookPasarela` | Adaptador de entrada | `adaptadores/entrada/http/controlador-webhook.ts` | Traduce confirmaciones de pago tardío (`CU-06`) al comando del núcleo | `PuertoConfirmarPagoTardio` |
 | `ControladorRelojDemo` | Adaptador de entrada (demo) | `adaptadores/entrada/http/controlador-reloj-demo.ts` | Expone endpoint para fijar o adelantar minutos en demostración (`RT-05`, `S-03`) | `ControlRelojDemo` |
 | `Puertos de entrada` | Puertos primarios | `nucleo/puertos/entrada/` | Contratos y DTO de entrada/salida de los 5 módulos de casos de uso | `nucleo/dominio/` |
 | `GestionEventosUseCase` | Caso de uso | `nucleo/casos-uso/gestion-eventos.ts` | Ejecuta `CU-01`, `CU-02`, `CU-08` y `CU-09` (incluyendo anulación y reembolsos masivos en orden canónico) | `nucleo/dominio/`, `RepositorioEventos`, `RepositorioReservas`, `RepositorioPagosYBoletas`, `GestorTransacciones`, `PuertoPasarelaPago`, `PuertoMensajeria`, `PuertoReloj` |
 | `ConsultarBoleteriaUseCase` | Caso de uso | `nucleo/casos-uso/consultar-boleteria.ts` | Ejecuta `CU-03` (cartelera descontando reservas vencidas) y `CU-07` (consulta protegida con QR bajo `S-08`) | `nucleo/dominio/`, `RepositorioEventos`, `RepositorioReservas`, `RepositorioPagosYBoletas`, `PuertoReloj`, `PuertoGeneradorQR` |
 | `ReservarBoletasUseCase` | Caso de uso | `nucleo/casos-uso/reservar-boletas.ts` | Ejecuta `CU-04`: verifica cierre de venta, cupo atómico, límite de 4 boletas y descuento SIA en 1 boleta por evento | `nucleo/dominio/`, `RepositorioEventos`, `RepositorioReservas`, `GestorTransacciones`, `PuertoSIA`, `PuertoReloj` |
 | `PagarReservaUseCase` | Caso de uso | `nucleo/casos-uso/pagar-reserva.ts` | Ejecuta `CU-05`: bloquea pago `pendiente` duplicado, cobra vía pasarela activa, emite boletas QR y notifica | `nucleo/dominio/`, `RepositorioReservas`, `RepositorioPagosYBoletas`, `GestorTransacciones`, `PuertoPasarelaPago`, `PuertoGeneradorCodigo`, `PuertoGeneradorQR`, `PuertoMensajeria`, `PuertoReloj` |
-| `ConfirmarPagoAsincronoUseCase` | Caso de uso | `nucleo/casos-uso/confirmar-pago-asincrono.ts` | Ejecuta `CU-06`: confirma pago tardío si hay cupo y el evento no ha iniciado, o reembolsa automáticamente por el mismo `pasarelaId` | `nucleo/dominio/`, `RepositorioEventos`, `RepositorioReservas`, `RepositorioPagosYBoletas`, `GestorTransacciones`, `PuertoPasarelaPago`, `PuertoGeneradorCodigo`, `PuertoGeneradorQR`, `PuertoMensajeria`, `PuertoReloj` |
+| `ConfirmarPagoTardioUseCase` | Caso de uso | `nucleo/casos-uso/confirmar-pago-tardio.ts` | Ejecuta `CU-06`: confirma pago si el evento sigue publicado con cupo y antes del inicio, o reembolsa automáticamente por el mismo `pasarelaId` (respetando estado `cancelada` si el evento se canceló) | `nucleo/dominio/`, `RepositorioEventos`, `RepositorioReservas`, `RepositorioPagosYBoletas`, `GestorTransacciones`, `PuertoPasarelaPago`, `PuertoGeneradorCodigo`, `PuertoGeneradorQR`, `PuertoMensajeria`, `PuertoReloj` |
 | `Entidades de Dominio` | Dominio | `nucleo/dominio/` | Entidades `Evento`, `Localidad`, `Comprador`, `Reserva`, `Pago`, `Boleta` y sus invariantes | Nada externo |
 | `RepositorioEventos` / `RepositorioReservas` / `RepositorioPagosYBoletas` | Puertos secundarios (ISP) | `nucleo/puertos/salida/` | Contratos de persistencia segregados para no acoplar cada caso de uso a operaciones ajenas | `nucleo/dominio/` |
 | `GestorTransacciones` | Puerto secundario | `nucleo/puertos/salida/gestor-transacciones.ts` | Ejecuta bloques atómicos en el repositorio con bloqueo por fila sin exponer tipos de `pg` al núcleo | `nucleo/dominio/` |
@@ -88,7 +88,8 @@ Prohibido: ciclos entre casos de uso o entre adaptadores de salida.
 | `PuertoReloj` | Puerto secundario | `nucleo/puertos/salida/puerto-reloj.ts` | Provee `ahora(): Date` (`RT-05`) | Nada externo |
 | `PuertoGeneradorCodigo` / `PuertoGeneradorQR` | Puertos secundarios | `nucleo/puertos/salida/puerto-generador-qr.ts` | Generación de códigos aleatorios no consecutivos e imágenes QR deterministas (`RT-09`) | Nada externo |
 | `AdaptadorPostgres` | Adaptador de salida | `adaptadores/salida/persistencia-postgres/` | Implementa los 3 repositorios y `GestorTransacciones` con `pg`, SQL parametrizado y `SELECT ... FOR UPDATE` (`ADR-004`, `ADR-005`) | Puertos de repositorio y transacción, `pg` |
-| `AdaptadorPasarelaA` / `AdaptadorPasarelaB` | Adaptadores de salida | `adaptadores/salida/pasarelas/` | Dos pasarelas simuladas intercambiables por `PASARELA_ACTIVA` y registradas para reembolsos históricos (`ADR-006`) | `PuertoPasarelaPago` |
+| `EnrutadorPasarelas` | Adaptador de salida (compuesto) | `adaptadores/salida/pasarelas/enrutador-pasarelas.ts` | Implementa `PuertoPasarelaPago`: delega cobros nuevos al adaptador de `PASARELA_ACTIVA` y enruta reembolsos según `pago.pasarelaId` (`S-09`, `ADR-006`) | `PuertoPasarelaPago`, `AdaptadorPasarelaA`, `AdaptadorPasarelaB` |
+| `AdaptadorPasarelaA` / `AdaptadorPasarelaB` | Adaptadores de salida | `adaptadores/salida/pasarelas/` | Dos pasarelas simuladas concretas registradas en `EnrutadorPasarelas` para cobros y reembolsos históricos (`ADR-006`) | Contratos de proveedor en `pasarelas/` |
 | `AdaptadorMensajeriaConsola` / `AdaptadorMensajeriaArchivo` | Adaptadores de salida | `adaptadores/salida/mensajeria/` | Dos canales simulados intercambiables por `MENSAJERIA_ACTIVA` (`stdout` o archivo `.log`) | `PuertoMensajeria`, `node:fs` |
 | `AdaptadorSIASimulado` | Adaptador de salida | `adaptadores/salida/sia/` | Consulta estudiantes, egresados y dobles vínculos definidos en datos semilla (`RT-08`, `EAC-05`) | `PuertoSIA` |
 | `AdaptadorRelojSistema` / `AdaptadorRelojControlable` | Adaptadores de salida | `adaptadores/salida/reloj/` | Implementan `PuertoReloj` según `MODO_RELOJ` (`sistema` o `controlable`) (`RT-05`) | `PuertoReloj` |
@@ -105,10 +106,13 @@ Prohibido: ciclos entre casos de uso o entre adaptadores de salida.
 
 ## 4. Comportamiento
 
-- [cu04-reservar-boletas.puml](../diagramas/secuencias/cu04-reservar-boletas.puml): `ControladorHTTPComprador` → `ReservarBoletasUseCase` → `PuertoSIA`, `GestorTransacciones`, `RepositorioReservas` y `PuertoReloj`.
-- [cu05-pagar-reserva.puml](../diagramas/secuencias/cu05-pagar-reserva.puml): `ControladorHTTPComprador` → `PagarReservaUseCase` → `GestorTransacciones`, `PuertoPasarelaPago`, `PuertoGeneradorCodigo`, `PuertoGeneradorQR` y `PuertoMensajeria`.
-- [cu06-confirmar-pago-tardio.puml](../diagramas/secuencias/cu06-confirmar-pago-tardio.puml): `ControladorWebhookPasarela` → `ConfirmarPagoAsincronoUseCase` → `GestorTransacciones`, `PuertoReloj`, `PuertoPasarelaPago` y `PuertoMensajeria`.
-- [cu09-cancelar-evento.puml](../diagramas/secuencias/cu09-cancelar-evento.puml): `ControladorHTTPOrganizador` → `GestionEventosUseCase` → `GestorTransacciones` (orden canónico), `PuertoPasarelaPago` y `PuertoMensajeria`.
+- [cu01-registrar-evento.puml](../diagramas/secuencias/cu01-registrar-evento.puml) y [cu02-publicar-evento.puml](../diagramas/secuencias/cu02-publicar-evento.puml): `ControladorHTTPOrganizador` → `GestionEventosUseCase` → `PuertoReloj` y `AdaptadorPostgres` (`RepositorioEventos` + `GestorTransacciones`).
+- [cu03-consultar-cartelera.puml](../diagramas/secuencias/cu03-consultar-cartelera.puml): `ControladorHTTPComprador` → `ConsultarBoleteriaUseCase` → `PuertoReloj` y `AdaptadorPostgres`.
+- [cu04-reservar-boletas.puml](../diagramas/secuencias/cu04-reservar-boletas.puml): `ControladorHTTPComprador` → `ReservarBoletasUseCase` → `PuertoSIA`, `PuertoReloj` y `AdaptadorPostgres` (`GestorTransacciones` + `RepositorioReservas`).
+- [cu05-pagar-reserva.puml](../diagramas/secuencias/cu05-pagar-reserva.puml): `ControladorHTTPComprador` → `PagarReservaUseCase` → `AdaptadorPostgres`, `EnrutadorPasarelas` (`PuertoPasarelaPago`), `AdaptadorGeneradorBoletaQR` y `PuertoMensajeria`.
+- [cu06-confirmar-pago-tardio.puml](../diagramas/secuencias/cu06-confirmar-pago-tardio.puml): `ControladorWebhookPasarela` → `ConfirmarPagoTardioUseCase` → `AdaptadorPostgres`, `PuertoReloj`, `EnrutadorPasarelas` y `PuertoMensajeria`.
+- [cu07-consultar-reserva-y-boletas.puml](../diagramas/secuencias/cu07-consultar-reserva-y-boletas.puml): `ControladorHTTPComprador` → `ConsultarBoleteriaUseCase` → `AdaptadorPostgres`, `PuertoReloj` y `PuertoGeneradorQR`.
+- [cu09-cancelar-evento.puml](../diagramas/secuencias/cu09-cancelar-evento.puml): `ControladorHTTPOrganizador` → `GestionEventosUseCase` → `AdaptadorPostgres` (orden canónico), `EnrutadorPasarelas` y `PuertoMensajeria`.
 
 ## 5. Vistas relacionadas
 

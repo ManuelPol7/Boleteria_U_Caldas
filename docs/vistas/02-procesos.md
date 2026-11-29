@@ -27,10 +27,12 @@ Diagrama: [diagramas/02-procesos.puml](../diagramas/02-procesos.puml)
 
 ## 4. Comportamiento
 
+- [cu01-registrar-evento.puml](../diagramas/secuencias/cu01-registrar-evento.puml), [cu02-publicar-evento.puml](../diagramas/secuencias/cu02-publicar-evento.puml) y [cu03-consultar-cartelera.puml](../diagramas/secuencias/cu03-consultar-cartelera.puml): la SPA invoca la API Backend, que valida la hora en `PuertoReloj` y consulta/persiste eventos y cupos vigentes en PostgreSQL.
 - [cu04-reservar-boletas.puml](../diagramas/secuencias/cu04-reservar-boletas.puml): la SPA envía la solicitud a la API Backend; esta consulta el SIA, abre transacción con `FOR UPDATE` sobre la localidad en PostgreSQL, verifica la hora en `PuertoReloj` y guarda la reserva.
-- [cu05-pagar-reserva.puml](../diagramas/secuencias/cu05-pagar-reserva.puml): la API bloquea la reserva para evitar doble cobro (`EAC-06`), invoca la pasarela configurada, emite boletas/QR en PostgreSQL y envía la notificación por mensajería simulada.
-- [cu06-confirmar-pago-tardio.puml](../diagramas/secuencias/cu06-confirmar-pago-tardio.puml): la pasarela (o el simulador en demostración) invoca el webhook HTTP en la API Backend; si hay cupo y el evento no ha iniciado, confirma boletas; de lo contrario, dispara reembolso y notificación.
-- [cu09-cancelar-evento.puml](../diagramas/secuencias/cu09-cancelar-evento.puml): la API ejecuta la transacción en orden canónico (`evento → localidades → reservas`) en PostgreSQL y solicita reembolsos al adaptador de cada pago aprobado.
+- [cu05-pagar-reserva.puml](../diagramas/secuencias/cu05-pagar-reserva.puml): la API bloquea la reserva para evitar doble cobro (`EAC-06`), invoca la pasarela activa vía `EnrutadorPasarelas`, emite boletas/QR en PostgreSQL y envía la notificación por mensajería simulada.
+- [cu06-confirmar-pago-tardio.puml](../diagramas/secuencias/cu06-confirmar-pago-tardio.puml): la pasarela (o el simulador en demostración) invoca el endpoint de confirmación en la API Backend; si el evento sigue publicado con cupo y antes del inicio, confirma boletas; si no hay cupo, inició o fue cancelado, dispara reembolso y notificación.
+- [cu07-consultar-reserva-y-boletas.puml](../diagramas/secuencias/cu07-consultar-reserva-y-boletas.puml): la SPA consulta a la API Backend con `documento` y código/correo (`S-08`), generando las imágenes QR bajo demanda.
+- [cu09-cancelar-evento.puml](../diagramas/secuencias/cu09-cancelar-evento.puml): la API ejecuta la transacción en orden canónico (`evento → localidades → reservas`) en PostgreSQL y solicita reembolsos al adaptador original de cada pago aprobado (`S-09`).
 
 ## 5. Vistas relacionadas
 

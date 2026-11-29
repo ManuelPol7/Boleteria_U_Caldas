@@ -1,0 +1,68 @@
+@startuml cu01-registrar-evento
+title ESC-01: CU-01 Registrar evento en borrador (S-04, S-06, ADR-001, ADR-004)
+skinparam backgroundColor #17375E
+skinparam defaultFontName Arial
+skinparam defaultFontColor white
+skinparam titleFontColor white
+skinparam shadowing false
+<style>
+participant {
+  Padding 20
+}
+</style>
+skinparam wrapWidth 230
+skinparam maxMessageSize 230
+skinparam responseMessageBelowArrow true
+skinparam sequenceMessageAlign left
+skinparam NoteTextAlignment left
+skinparam SequenceGroupBodyBackgroundColor transparent
+skinparam ArrowColor white
+skinparam ArrowFontColor white
+skinparam sequence {
+  LifeLineBorderColor white
+  LifeLineBackgroundColor #4F81BD
+  ParticipantBackgroundColor #4F81BD
+  ParticipantBorderColor white
+  ParticipantFontColor white
+  ActorBackgroundColor #4F81BD
+  ActorBorderColor white
+  ActorFontColor white
+  GroupBackgroundColor #1F4E8C
+  GroupBorderColor white
+  GroupFontColor white
+  BoxBackgroundColor #1F4E8C
+}
+skinparam note {
+  BackgroundColor #FFF2CC
+  BorderColor #C00000
+  FontColor #C00000
+}
+
+actor Organizador
+participant "Aplicación web (SPA)" as SPA
+participant "ControladorHTTPOrganizador" as Ctrl
+participant "GestionEventosUseCase\n(Núcleo)" as UC
+participant "AdaptadorPostgres\n(RepositorioEventos)" as Repo
+database "PostgreSQL" as DB
+
+Organizador -> SPA : ingresa nombre, fecha, horaInicio, lugar y localidades[] (aforo, precioCOP)
+SPA -> Ctrl : POST /organizador/eventos (JSON / HTTP)
+Ctrl -> UC : registrarEventoBorrador(cmd)
+
+break sin localidades, nombres duplicados, aforo <= 0 o precioCOP <= 0
+  UC --> Ctrl : ErrorReglaNegocio (datos de evento o localidades inválidos)
+  Ctrl --> SPA : 400 Bad Request
+  SPA --> Organizador : informa validación fallida
+end
+
+UC -> UC : instancia Evento (estado="borrador") y Localidad[] en dominio puro (S-06)
+UC -> Repo : guardarEventoConLocalidades(evento)
+Repo -> DB : BEGIN; INSERT evento (estado='borrador') e INSERT localidades[]; COMMIT
+DB --> Repo : confirmación
+Repo --> UC : eventoGuardado
+UC --> Ctrl : EventoCreadoDTO
+Ctrl --> SPA : 201 Created (id, estado="borrador", localidades[])
+SPA --> Organizador : muestra evento en borrador listo para publicar
+
+note across : El evento nace en borrador completo con sus localidades (S-06) y aún no es visible en la cartelera pública.
+@enduml

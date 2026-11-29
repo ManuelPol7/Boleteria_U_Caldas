@@ -4,21 +4,19 @@
 
 ## 1. Presentación principal
 
-Despliegue local autocontenido de instancia única del Sistema de boletería universitaria (sin Docker, sin escalabilidad horizontal ni despliegue en la nube de producción, según `ADR-004`, `S-07` y el alcance de `vision.md`). Muestra los nodos lógicos que intervienen durante la operación y sustentación: el **Equipo Cliente (Navegador Web)** donde corre el bundle de la SPA, el **Equipo Servidor Local** donde corren el **Servidor Frontend Vite**, el **Runtime Node.js LTS** de la **API Backend** y los archivos locales de configuración y logs, y el **Servidor de Base de Datos Local** con el servicio nativo de PostgreSQL.
+Despliegue local autocontenido de instancia única del Sistema de boletería universitaria (según `ADR-004`, `S-07` y el alcance de `vision.md`). Ubica exactamente los tres contenedores de la [Vista de procesos](02-procesos.md) sobre dos nodos: el **Equipo Cliente (Navegador Web)** donde se ejecuta la **Aplicación web (SPA)**, y el **Equipo Servidor Local** donde coexisten el **Runtime Node.js LTS** (que sirve los estáticos/Vite y ejecuta la **API Backend** leyendo `.env` y escribiendo logs locales) y el **Servicio Nativo PostgreSQL** comunicándose por loopback (`localhost:5432`).
 
 Diagrama: [diagramas/04-fisica.puml](../diagramas/04-fisica.puml)
 
 ## 2. Catálogo de elementos
 
-| Nodo | Artefactos / Procesos que aloja | Características | Conexiones |
+| Nodo | Contenedor / Artefacto alojado | Características | Conexiones |
 |---|---|---|---|
-| Equipo Cliente [Navegador Web] | Aplicación web (SPA React + TypeScript en navegador) | Ejecuta las vistas de Comprador (`/`), Organizador (`/organizador`) y los controles de demostración (`ADR-003`, `S-03`) | Descarga la SPA desde Vite (`HTTP`) y consume la API Backend (`HTTP / JSON`, CORS habilitado) |
-| Equipo Servidor Local [Servidor Web / Vite] | Servidor Frontend Vite (`Node.js` en desarrollo o archivos estáticos) | Sirve los recursos de la SPA al navegador (`ADR-003`) | Atiende solicitudes del Navegador Web vía `HTTP (localhost)` |
-| Equipo Servidor Local [Runtime Node.js LTS] | API Backend (Fastify + Núcleo Hexagonal) | Proceso único Node.js (`S-07`) que ejecuta el núcleo y los adaptadores simulados de SIA, pasarelas, mensajería, reloj y QR (`S-01`) | Atiende peticiones `HTTP / JSON` del Navegador; lee `.env`; escribe en `Logs de Mensajería`; se conecta a PostgreSQL vía `localhost:5432` |
-| Equipo Servidor Local [Sistema de Archivos Local] | Archivo `.env`, Logs de Mensajería | Almacena la selección de adaptadores (`ADR-006`) y el registro en archivo/consola de notificaciones enviadas (`S-01`) | Accedido localmente por la API Backend |
-| Servidor de Base de Datos Local [Servicio nativo PostgreSQL] | Base de datos relacional `boleteria_db` | Instancia local de PostgreSQL 15+ inicializada con `npm run db:setup` y `npm run db:seed` (`ADR-004`, `RT-08`). Solo escucha en `localhost` | Recibe conexiones SQL parametrizadas exclusivamente desde la API Backend (`pg`) |
+| Equipo Cliente → Navegador Web | Contenedor: **Aplicación web (SPA)** (`React + Vite + TypeScript`) | Ejecuta las pantallas de Comprador (`/`), Organizador (`/organizador`) y los controles de demostración (`ADR-003`, `S-03`) | Consume la **API Backend** por `HTTP / JSON` (CORS habilitado) |
+| Equipo Servidor Local → Runtime Node.js LTS | Contenedor: **API Backend** (`Node.js + Fastify` + estáticos Vite), más artefactos locales `.env` y `logs/` | Proceso único (`S-07`) que ensambla adaptadores simulados desde `.env` (`ADR-006`) y escribe avisos de mensajería en consola o `logs/` (`S-01`) | Atiende `HTTP / JSON` desde el Navegador Web y abre conexiones SQL hacia PostgreSQL en `localhost:5432` |
+| Equipo Servidor Local → Servicio Nativo PostgreSQL | Contenedor: **Base de datos PostgreSQL** (`boleteria_db`) | Servicio nativo PostgreSQL 15+ inicializado con `npm run db:setup` y `npm run db:seed` (`ADR-004`, `RT-08`), restringido a `127.0.0.1:5432` (`RN-04`) | Recibe transacciones ACID y bloqueos `SELECT ... FOR UPDATE` únicamente desde la **API Backend** (`pg`) |
 
-*(En entornos de demostración y evaluación, el Navegador Web y los servicios del Servidor Local pueden ejecutarse en la misma máquina física).*
+*(En entornos de demostración y evaluación, el Equipo Cliente y el Equipo Servidor Local pueden residir en la misma máquina física).*
 
 ## 3. Justificación
 

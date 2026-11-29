@@ -27,10 +27,13 @@ Diagrama: [diagramas/contexto.puml](diagramas/contexto.puml)
 
 ## 4. Comportamiento
 
-Aquí inician los escenarios del `+1` (ver inventario en [drivers.md](drivers.md#7-escenarios-1)):
+Aquí inician los escenarios del `+1` (ver inventario completo en [drivers.md](drivers.md#7-escenarios-1)):
+- [cu01-registrar-evento.puml](diagramas/secuencias/cu01-registrar-evento.puml) y [cu02-publicar-evento.puml](diagramas/secuencias/cu02-publicar-evento.puml): el `Organizador` crea un evento en borrador con localidades y lo publica en la cartelera.
+- [cu03-consultar-cartelera.puml](diagramas/secuencias/cu03-consultar-cartelera.puml): el `Comprador` consulta los eventos publicados con el cupo vigente calculado al vuelo.
 - [cu04-reservar-boletas.puml](diagramas/secuencias/cu04-reservar-boletas.puml): el `Comprador` inicia la reserva y el sistema consulta el `SIA`.
 - [cu05-pagar-reserva.puml](diagramas/secuencias/cu05-pagar-reserva.puml): el `Comprador` paga mediante las `Pasarelas de pago` y recibe boletas vía `Servicio de mensajería`.
-- [cu06-confirmar-pago-tardio.puml](diagramas/secuencias/cu06-confirmar-pago-tardio.puml): las `Pasarelas de pago` notifican asíncronamente un pago tardío al sistema.
+- [cu06-confirmar-pago-tardio.puml](diagramas/secuencias/cu06-confirmar-pago-tardio.puml): las `Pasarelas de pago` notifican un pago tardío al sistema para confirmar boletas o reembolsar automáticamente.
+- [cu07-consultar-reserva-y-boletas.puml](diagramas/secuencias/cu07-consultar-reserva-y-boletas.puml): el `Comprador` consulta su reserva y descarga sus boletas QR sin contraseña (`S-08`).
 - [cu09-cancelar-evento.puml](diagramas/secuencias/cu09-cancelar-evento.puml): el `Organizador` cancela el evento, dispara reembolsos hacia las `Pasarelas de pago` y notifica vía `Servicio de mensajería`.
 
 ## 5. Vistas relacionadas

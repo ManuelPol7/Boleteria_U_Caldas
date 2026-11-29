@@ -11,7 +11,7 @@
 | **CU-03** | Consultar cartelera | Comprador | Sí | Ver los eventos publicados, sus localidades, precios y cupo disponible. | *(pendiente)* |
 | **CU-04** | Reservar boletas | Comprador | Sí | Identificarse sin contraseña (`documento`, `correo`, `celular` y aceptación Ley 1581 `S-10`), elegir un evento vigente antes de su hora de inicio y una localidad, y reservar de 1 a 4 boletas (máximo 4 por evento). Consulta el SIA para aplicar descuento (50 % estudiante, 30 % egresado, mayor si es ambos) sobre máximo 1 boleta por evento. El cupo se aparta 10 minutos. | *(pendiente)* |
 | **CU-05** | Pagar una reserva | Comprador | Sí | Iniciar el pago de una reserva vigente antes del inicio del evento con la pasarela configurada. El resultado es `aprobado` (emite boletas con código aleatorio no consecutivo y QR, y notifica por mensajería), `rechazado` (la reserva sigue vigente para reintentar dentro de los 10 minutos) o `pendiente` (bloquea nuevos intentos de pago en esa reserva hasta recibir respuesta, mientras el plazo de 10 minutos sigue corriendo). | *(pendiente)* |
-| **CU-06** | Procesar confirmación asíncrona de pago | Pasarela de pago (sistema externo) | Sí | Procesar la respuesta asíncrona de un pago `pendiente`: si llega con la reserva vigente y antes del inicio del evento, aprueba (emite boletas y notifica) o rechaza (desbloquea el reintento); si llega vencida la reserva, confirma solo si aún hay cupo y el evento no ha iniciado, o reembolsa automáticamente por el mismo medio (`S-09`) y notifica si no hay cupo o el evento ya inició. | *(pendiente)* |
+| **CU-06** | Confirmar pago tardío | Pasarela de pago (sistema externo) | Sí | Procesar la confirmación de un pago `pendiente`: si llega con el evento `publicado`, antes del inicio y con reserva vigente, aprueba (emite boletas y notifica) o rechaza (desbloquea reintento); si llega vencida la reserva, confirma solo si aún hay cupo y el evento sigue `publicado` antes de iniciar; si no hay cupo, el evento ya inició o el evento fue `cancelado`, reembolsa automáticamente por el mismo medio (`S-09`) y notifica (conservando el estado `cancelada` si el evento fue cancelado). | *(pendiente)* |
 | **CU-07** | Consultar reserva y boletas | Comprador | Sí | Consultar en la interfaz web el estado de su reserva ingresando `documento` y código de reserva o correo (`S-08`), permitiendo reintentar un pago rechazado dentro del plazo y visualizar sus boletas emitidas con QR (además de haberlas recibido por mensajería). | *(pendiente)* |
 | **CU-08** | Consultar eventos, cupo y reservas | Organizador | No | Listar en administración los eventos (`borrador`, `publicado`, `cancelado`) y ver, por localidad, el aforo, las boletas pagadas y las reservas vigentes. | *(pendiente)* |
 | **CU-09** | Cancelar un evento | Organizador | No | Retirar el evento de la cartelera, anular sus reservas vigentes, reembolsar las boletas pagadas por el mismo medio de pago (`S-09`) y notificar a cada comprador. | *(pendiente)* |
@@ -166,13 +166,17 @@ Las restricciones completas se formulan en `docs/vision.md` (sección 5). En la 
 
 ## 7. Escenarios (+1)
 
-Inventario de los flujos críticos que se modelan con diagramas de secuencia UML en `docs/diagramas/secuencias/`:
+Inventario de los escenarios de todos los casos de uso primarios (`CU-01` a `CU-07`) y de cancelación (`CU-09`) modelados con diagramas de secuencia UML en `docs/diagramas/secuencias/`:
 
 | ID | Escenario | Caso de uso | Drivers y ADR cubiertos | Archivo |
 |---|---|---|---|---|
-| **ESC-01** | Reservar boletas | CU-04 | EAC-02, EAC-03, EAC-05, RN-04, ADR-005, ADR-006 | [cu04-reservar-boletas.puml](diagramas/secuencias/cu04-reservar-boletas.puml) |
-| **ESC-02** | Pagar una reserva | CU-05 | EAC-01, EAC-04, EAC-06, ADR-005, ADR-006 | [cu05-pagar-reserva.puml](diagramas/secuencias/cu05-pagar-reserva.puml) |
-| **ESC-03** | Procesar confirmación asíncrona de pago tardío | CU-06 | EAC-01, EAC-02, EAC-03, OB-05, S-09, ADR-005, ADR-006 | [cu06-confirmar-pago-tardio.puml](diagramas/secuencias/cu06-confirmar-pago-tardio.puml) |
-| **ESC-04** | Cancelar un evento | CU-09 | EAC-01, OB-05, S-09, ADR-005, ADR-006 | [cu09-cancelar-evento.puml](diagramas/secuencias/cu09-cancelar-evento.puml) |
+| **ESC-01** | Registrar evento en borrador | CU-01 | RN-02, S-04, S-06, ADR-001, ADR-004 | [cu01-registrar-evento.puml](diagramas/secuencias/cu01-registrar-evento.puml) |
+| **ESC-02** | Publicar evento e inmutabilizar localidades | CU-02 | RN-02, PA-04, ADR-001, ADR-005 | [cu02-publicar-evento.puml](diagramas/secuencias/cu02-publicar-evento.puml) |
+| **ESC-03** | Consultar cartelera descontando reservas vencidas | CU-03 | EAC-03, RT-05, PA-04, ADR-005 | [cu03-consultar-cartelera.puml](diagramas/secuencias/cu03-consultar-cartelera.puml) |
+| **ESC-04** | Reservar boletas | CU-04 | EAC-02, EAC-03, EAC-05, RN-04, ADR-005, ADR-006 | [cu04-reservar-boletas.puml](diagramas/secuencias/cu04-reservar-boletas.puml) |
+| **ESC-05** | Pagar una reserva | CU-05 | EAC-01, EAC-04, EAC-06, ADR-005, ADR-006 | [cu05-pagar-reserva.puml](diagramas/secuencias/cu05-pagar-reserva.puml) |
+| **ESC-06** | Confirmar pago tardío | CU-06 | EAC-01, EAC-02, EAC-03, OB-05, S-09, ADR-005, ADR-006 | [cu06-confirmar-pago-tardio.puml](diagramas/secuencias/cu06-confirmar-pago-tardio.puml) |
+| **ESC-07** | Consultar reserva y boletas sin contraseña | CU-07 | EAC-04, RN-04, RT-09, S-08, ADR-004 | [cu07-consultar-reserva-y-boletas.puml](diagramas/secuencias/cu07-consultar-reserva-y-boletas.puml) |
+| **ESC-08** | Cancelar un evento | CU-09 | EAC-01, OB-05, S-09, ADR-005, ADR-006 | [cu09-cancelar-evento.puml](diagramas/secuencias/cu09-cancelar-evento.puml) |
 
-**Nota sobre cobertura:** `CU-01` (crear borrador), `CU-02` (publicar evento), `CU-03` (consultar cartelera), `CU-07` (consultar reserva/boletas) y `CU-08` (consultar eventos y aforos) son operaciones de registro, transición simple o consulta lineal sobre PostgreSQL sin integraciones externas ni bifurcaciones de concurrencia complejas; por ello no requieren diagrama de secuencia dedicado.
+**Nota sobre cobertura:** El 100 % de los casos de uso primarios (`CU-01` a `CU-07`) más `CU-09` cuentan con diagrama de secuencia dedicado. Únicamente `CU-08` (consulta administrativa secundaria de eventos y aforos) consiste en una lectura directa agregada sobre PostgreSQL equivalente en estructura a `CU-03`, por lo que no requiere secuencia adicional.

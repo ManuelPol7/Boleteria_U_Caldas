@@ -36,4 +36,4 @@ Se elige la opción **A)**. Se define en el núcleo el puerto de salida `PuertoR
 
 ### Vistas que modifica
 
-[Lógica](../vistas/01-logica.md) (estados y vigencia de reserva y pago), [Desarrollo](../vistas/03-desarrollo.md) (`PuertoReloj`, `AdaptadorRelojSistema`, `AdaptadorRelojControlable` y manejo transaccional en persistencia) y los diagramas de secuencia de `CU-04`, `CU-05` y `CU-06`.
+[Lógica](../vistas/01-logica.md) (estados y vigencia de reserva y pago), [Procesos](../vistas/02-procesos.md) (transacciones con bloqueo por fila entre API Backend y PostgreSQL y evaluación de tiempo sin procesos `cron`), [Desarrollo](../vistas/03-desarrollo.md) (`PuertoReloj`, `AdaptadorRelojSistema`, `AdaptadorRelojControlable` y manejo transaccional en persistencia) y los diagramas de secuencia de `CU-02` a `CU-07` y `CU-09`.

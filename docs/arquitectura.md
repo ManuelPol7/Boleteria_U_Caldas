@@ -62,16 +62,17 @@ Ninguna fila vacía: todo driver y todo ADR se reflejan en al menos una vista.
 | **RT-06** (interfaz web comprador y organizador) | ✓ | | ✓ | ✓ | ✓ |
 | **RT-07 / RT-08** (stack justificado, instalación local) | | | ✓ | ✓ | ✓ |
 | **RT-09** (código único y QR) | | ✓ | | ✓ | |
-| **RN-01 a RN-03** (equipo TSPi, reglas de negocio, SDD) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| **RN-01 y RN-03** (equipo TSPi en paralelo y trazabilidad SDD) | | | | ✓ | |
+| **RN-02** (reglas de negocio obligatorias del enunciado) | ✓ | ✓ | ✓ | ✓ | |
 | **RN-04** (Ley 1581 de 2012 — Protección de datos) | ✓ | ✓ | ✓ | ✓ | ✓ |
 | **RN-05** (Ley 1480 de 2011 — Reembolsos y no doble cobro) | ✓ | ✓ | ✓ | ✓ | |
 | **PA-01 a PA-07** (preocupaciones arquitectónicas) | ✓ | ✓ | ✓ | ✓ | ✓ |
-| **ADR-001** (Arquitectura Hexagonal) | | ✓ | ✓ | ✓ | |
+| **ADR-001** (Arquitectura Hexagonal) | | ✓ | | ✓ | |
 | **ADR-002** (Backend Node.js + TypeScript + Fastify) | | | ✓ | ✓ | ✓ |
 | **ADR-003** (Frontend SPA React + Vite) | ✓ | | ✓ | | ✓ |
 | **ADR-004** (PostgreSQL local nativo sin Docker) | | | ✓ | ✓ | ✓ |
 | **ADR-005** (Bloqueo FOR UPDATE y PuertoReloj) | | ✓ | ✓ | ✓ | |
-| **ADR-006** (Puertos externos y Composition Root) | ✓ | | ✓ | ✓ | ✓ |
+| **ADR-006** (Puertos externos, EnrutadorPasarelas y Composition Root) | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 ## 6. Conceptos transversales
 
@@ -79,7 +80,7 @@ Ninguna fila vacía: todo driver y todo ADR se reflejan en al menos una vista.
 |---|---|---|
 | Estilo del núcleo (`PA-01`) | Arquitectura Hexagonal: `nucleo/` sin imports externos y `adaptadores/` en la periferia | [ADR-001](adr/ADR-001-estilo-arquitectonico-hexagonal.md), [Desarrollo](vistas/03-desarrollo.md) |
 | Persistencia y mapeo (`PA-02`) | PostgreSQL nativo con `pg`, SQL parametrizado y *Data Mappers* explícitos en el adaptador | [ADR-004](adr/ADR-004-persistencia-postgresql-local.md), [Desarrollo](vistas/03-desarrollo.md) |
-| Integración desacoplada (`PA-03`) | Puertos de dominio (`PuertoPasarelaPago`, `PuertoMensajeria`, `PuertoSIA`) y `pasarelaId` en cada `Pago` para reembolsos (`S-09`) | [ADR-006](adr/ADR-006-integracion-proveedores-y-configuracion.md), [Lógica](vistas/01-logica.md) |
+| Integración desacoplada (`PA-03`) | Puertos de dominio (`PuertoPasarelaPago`, `PuertoMensajeria`, `PuertoSIA`), `EnrutadorPasarelas` y `pasarelaId` en cada `Pago` para reembolsos (`S-09`) | [ADR-006](adr/ADR-006-integracion-proveedores-y-configuracion.md), [Lógica](vistas/01-logica.md), [Desarrollo](vistas/03-desarrollo.md) |
 | Tiempo como puerto y vencimientos (`PA-04`) | `PuertoReloj` inyectado (`Sistema` o `Controlable`); evaluación inmediata de `expiraEn <= reloj.ahora()` sin `cron` | [ADR-005](adr/ADR-005-concurrencia-cupo-y-reloj.md), [Desarrollo](vistas/03-desarrollo.md) |
 | Composición por configuración (`PA-05`) | `ContenedorComposicion` (`configuracion/contenedor.ts`) lee `.env` y cablea adaptadores sin tocar `nucleo/` | [ADR-006](adr/ADR-006-integracion-proveedores-y-configuracion.md), [Física](vistas/04-fisica.md) |
 | Concurrencia en cupo y cobros (`PA-06`) | Transacciones ACID cortas con `SELECT ... FOR UPDATE` en `Localidad`/`Reserva` y orden canónico `evento → localidades → reservas` | [ADR-005](adr/ADR-005-concurrencia-cupo-y-reloj.md), [cu04](diagramas/secuencias/cu04-reservar-boletas.puml) |
@@ -147,6 +148,7 @@ Ninguna fila vacía: todo driver y todo ADR se reflejan en al menos una vista.
 | Boleta | Comprobante individual de entrada emitido tras aprobar el pago | `Boleta` |
 | Estado de boleta | Ciclo de vida: `emitida` o `anulada` | `EstadoBoleta` |
 | Código único de boleta | Identificador criptográfico aleatorio no consecutivo a partir del cual se genera el QR | `codigoUnico` |
-| Puertos de entrada | Contratos primarios del núcleo expuestos a los controladores HTTP y webhook | `PuertoGestionEventos`, `PuertoConsultaBoleteria`, `PuertoReservarBoletas`, `PuertoPagarReserva`, `PuertoConfirmarPagoAsincrono` |
+| Puertos de entrada | Contratos primarios del núcleo expuestos a los controladores HTTP y webhook | `PuertoGestionEventos`, `PuertoConsultaBoleteria`, `PuertoReservarBoletas`, `PuertoPagarReserva`, `PuertoConfirmarPagoTardio` |
 | Puertos de salida | Contratos secundarios segregados definidos en `nucleo/puertos/salida/` | `RepositorioEventos`, `RepositorioReservas`, `RepositorioPagosYBoletas`, `GestorTransacciones`, `PuertoPasarelaPago`, `PuertoMensajeria`, `PuertoSIA`, `PuertoReloj`, `PuertoGeneradorCodigo`, `PuertoGeneradorQR` |
+| Enrutador de pasarelas | Adaptador compuesto que cobra con `PASARELA_ACTIVA` y enruta reembolsos históricos según `pasarelaId` (`S-09`) | `EnrutadorPasarelas` |
 | Raíz de composición | Módulo externo único que lee `.env` y cablea adaptadores, casos de uso y rutas | `ContenedorComposicion` |

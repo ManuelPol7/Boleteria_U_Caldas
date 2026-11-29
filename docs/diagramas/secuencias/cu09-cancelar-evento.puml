@@ -1,5 +1,5 @@
 @startuml cu09-cancelar-evento
-title ESC-04: CU-09 Cancelar un evento (EAC-01, OB-05, S-09, ADR-005, ADR-006)
+title ESC-08: CU-09 Cancelar un evento (EAC-01, OB-05, S-09, ADR-005, ADR-006)
 skinparam backgroundColor #17375E
 skinparam defaultFontName Arial
 skinparam defaultFontColor white
@@ -40,36 +40,50 @@ skinparam note {
 
 actor Organizador
 participant "Aplicación web (SPA)" as SPA
-participant "API Backend" as API
-participant "PostgreSQL" as DB
-participant "PuertoPasarelaPago\n(por pasarelaId)" as Pasarela
+participant "ControladorHTTPOrganizador" as Ctrl
+participant "GestionEventosUseCase\n(Núcleo)" as UC
+participant "AdaptadorPostgres\n(Repositorios + TX)" as Repo
+database "PostgreSQL" as DB
+participant "PuertoPasarelaPago\n(EnrutadorPasarelas)" as Pasarela
 participant "PuertoMensajeria" as Mensajeria
 
 Organizador -> SPA : solicita cancelar evento publicado
-SPA -> API : POST /organizador/eventos/{id}/cancelar (HTTP)
+SPA -> Ctrl : POST /organizador/eventos/{id}/cancelar (HTTP)
+Ctrl -> UC : cancelarEvento(eventoId)
 
-API -> DB : BEGIN TRANSACTION
-API -> DB : SELECT Evento -> Localidad[] -> Reserva[] FOR UPDATE (orden canónico ADR-005)
+UC -> Repo : iniciarTransaccion() y bloquearArbolEvento(eventoId)
+Repo -> DB : BEGIN; SELECT evento -> localidades[] -> reservas[] FOR UPDATE (orden canónico ADR-005)
 
-break evento ya se encuentra en estado "cancelado"
-  API -> DB : ROLLBACK
-  API --> SPA : 409 evento ya cancelado
+break evento inexistente o ya se encuentra en estado "cancelado"
+  UC -> Repo : rollback()
+  Repo -> DB : ROLLBACK
+  UC --> Ctrl : ErrorCancelacionInvalida
+  Ctrl --> SPA : 409 evento ya cancelado o no válido
   SPA --> Organizador : muestra estado actual
 end
 
-API -> DB : actualiza Evento="cancelado", Reservas vigentes="cancelada", Boletas="anulada"
-API -> DB : consulta pagos en estado "aprobado" del evento y COMMIT (libera lock)
+UC -> Repo : anularEventoReservasYBoletasYObtenerPagosAprobados(eventoId) y commit()
+Repo -> DB : UPDATE evento='cancelado', reservas vigentes/pagadas='cancelada', boletas='anulada';\nSELECT pagos en estado 'aprobado' y compradores afectados; COMMIT (libera lock)
+DB --> Repo : pagosAprobados[], compradoresConReservaAnulada[]
+Repo --> UC : datosCancelacion
 
 loop por cada pago aprobado
-  API -> Pasarela : solicitarReembolso(pago.pasarelaId, pago.referenciaExterna, pago.montoCOP)
-  Pasarela --> API : reembolso confirmado por el medio original (S-09)
-  API -> DB : actualiza Pago="reembolsado"
-  API -> Mensajeria : notificarCancelacionYReembolso(comprador, evento, pago.montoCOP)
-  Mensajeria --> API : notificación registrada en consola/log
+  UC -> Pasarela : solicitarReembolso(pago.pasarelaId, pago.referenciaExterna, pago.montoCOP)
+  Pasarela --> UC : reembolso confirmado por el medio original (S-09)
+  UC -> Repo : marcarPagoReembolsado(pago.id)
+  Repo -> DB : UPDATE pago SET estado='reembolsado'
+  UC -> Mensajeria : notificarCancelacionYReembolso(comprador, evento, pago.montoCOP)
+  Mensajeria --> UC : notificación registrada en consola/log
 end
 
-API --> SPA : 200 evento cancelado, reservas anuladas y reembolsos procesados
+loop por cada comprador con reserva vigente anulada sin cobro aprobado
+  UC -> Mensajeria : notificarCancelacionEvento(comprador, evento)
+  Mensajeria --> UC : notificación registrada en consola/log
+end
+
+UC --> Ctrl : ResumenCancelacionDTO
+Ctrl --> SPA : 200 evento cancelado, reservas anuladas y reembolsos procesados
 SPA --> Organizador : muestra resumen de cancelación y devoluciones
 
-note across : El orden canónico evita deadlocks (ADR-005) y pasarelaId garantiza reembolso por el mismo medio aunque cambiara .env (S-09, EAC-01).
+note across : El orden canónico evita deadlocks (ADR-005) y EnrutadorPasarelas garantiza reembolso por pasarelaId original aunque cambiara .env (S-09, EAC-01).
 @enduml

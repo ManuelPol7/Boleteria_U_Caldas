@@ -1,5 +1,5 @@
 @startuml cu06-confirmar-pago-tardio
-title ESC-03: CU-06 Confirmación asíncrona de pago tardío (EAC-01, EAC-02, EAC-03, OB-05, S-09, ADR-005, ADR-006)
+title ESC-06: CU-06 Confirmar pago tardío (EAC-01, EAC-02, EAC-03, OB-05, S-09, ADR-005, ADR-006)
 skinparam backgroundColor #17375E
 skinparam defaultFontName Arial
 skinparam defaultFontColor white
@@ -39,44 +39,61 @@ skinparam note {
 }
 
 participant "Pasarela de pago\n(o Simulador demo)" as Ext
-participant "API Backend" as API
+participant "ControladorWebhookPasarela" as Ctrl
+participant "ConfirmarPagoTardioUseCase\n(Núcleo)" as UC
 participant "PuertoReloj" as Reloj
-participant "PostgreSQL" as DB
+participant "AdaptadorPostgres\n(Repositorios + TX)" as Repo
+database "PostgreSQL" as DB
 participant "PuertoGeneradorQR\n(Código + QR)" as QR
-participant "PuertoPasarelaPago\n(por pasarelaId)" as Pasarela
+participant "PuertoPasarelaPago\n(EnrutadorPasarelas)" as Pasarela
 participant "PuertoMensajeria" as Mensajeria
 
-Ext ->> API : POST /webhooks/pagos/{pasarelaId} (referenciaExterna, estado: aprobado|rechazado)
+Ext ->> Ctrl : POST /webhooks/pagos/{pasarelaId} (referenciaExterna, estado: aprobado|rechazado)
+Ctrl -> UC : procesarConfirmacion(pasarelaId, referenciaExterna, estadoNotificado)
 
-API -> DB : BEGIN TRANSACTION
-API -> DB : SELECT Evento, Localidad, Reserva, Pago FOR UPDATE (orden canónico ADR-005)
-API -> Reloj : ahora()
-Reloj --> API : fechaHoraActual
+UC -> Repo : iniciarTransaccion() y bloquearCadenaPago(referenciaExterna)
+Repo -> DB : BEGIN; SELECT evento, localidad, reserva, pago FOR UPDATE (orden canónico ADR-005)
+UC -> Reloj : ahora()
+Reloj --> UC : fechaHoraActual
 
 alt pasarela informa "rechazado"
-  API -> DB : actualiza Pago="rechazado" (si expiraEn > fechaHoraActual, Reserva sigue "vigente")
-  API -> DB : COMMIT
-  API --> Ext : 200 rechazo registrado; desbloquea reintento si reserva vigente
-else pasarela informa "aprobado" y reserva vigente (expiraEn > fechaHoraActual) antes de horaInicio
-  API -> QR : generarCodigosUnicos(cantidad) y generarImagenesQR()
-  QR --> API : codigosCriptograficos[] + qrDataURL[]
-  API -> DB : Pago="aprobado", Reserva="pagada", INSERT Boleta[] (emitida); COMMIT
-  API -> Mensajeria : enviarBoletasQR(comprador, boletasConQR)
-  API --> Ext : 200 compra confirmada dentro de plazo
-else pasarela informa "aprobado", reserva vencida, fechaHoraActual < horaInicio y cupoDisponible >= cantidad
-  API -> QR : generarCodigosUnicos(cantidad) y generarImagenesQR()
-  QR --> API : codigosCriptograficos[] + qrDataURL[]
-  API -> DB : Pago="aprobado", Reserva="pagada", INSERT Boleta[] (emitida); COMMIT
-  API -> Mensajeria : enviarBoletasQR(comprador, boletasConQR)
-  API --> Ext : 200 confirmación tardía aceptada por cupo disponible
-else pasarela informa "aprobado", pero sin cupo o fechaHoraActual >= horaInicio
-  API -> DB : Pago="aprobado" -> "reembolsado", Reserva="vencida"; COMMIT (libera lock)
-  API -> Pasarela : solicitarReembolso(pago.pasarelaId, pago.referenciaExterna, montoCOP)
-  Pasarela --> API : reembolso ejecutado por el mismo medio (S-09)
-  API -> Mensajeria : notificarReembolso(comprador, motivo)
-  Mensajeria --> API : aviso de reembolso registrado en consola/log
-  API --> Ext : 200 pago tardío reembolsado automáticamente
+  UC -> Repo : marcarPagoRechazado(pagoId) y commit()
+  Repo -> DB : UPDATE pago='rechazado' (si reserva='vigente' y expiraEn > ahora, mantiene vigencia); COMMIT
+  UC --> Ctrl : ConfirmacionProcesadaDTO
+  Ctrl --> Ext : 200 rechazo registrado; desbloquea reintento si la reserva sigue vigente
+else pasarela informa "aprobado" y evento.estado == "cancelado" (o reserva.estado == "cancelada")
+  UC -> Repo : marcarPagoParaReembolsoManteniendoCancelacion(pagoId) y commit()
+  Repo -> DB : UPDATE pago='aprobado' -> 'reembolsado' (Reserva conserva estado 'cancelada'); COMMIT
+  UC -> Pasarela : solicitarReembolso(pago.pasarelaId, pago.referenciaExterna, montoCOP)
+  Pasarela --> UC : reembolso ejecutado por el mismo medio original (S-09)
+  UC -> Mensajeria : notificarReembolso(comprador, "Evento cancelado")
+  UC --> Ctrl : ReembolsoEjecutadoDTO
+  Ctrl --> Ext : 200 evento cancelado; pago reembolsado sin alterar estado cancelada
+else pasarela informa "aprobado", evento "publicado", reserva vigente (expiraEn > ahora) y ahora < horaInicio
+  UC -> QR : generarCodigosUnicos(cantidad) y renderizarQRs()
+  QR --> UC : codigosUnicos[] + qrDataURL[]
+  UC -> Repo : confirmarPagoYBoletas(pagoId, boletas[]) y commit()
+  Repo -> DB : UPDATE pago='aprobado', reserva='pagada'; INSERT boletas[] ('emitida'); COMMIT
+  UC -> Mensajeria : enviarBoletasQR(comprador, boletasConQR)
+  UC --> Ctrl : CompraConfirmadaDTO
+  Ctrl --> Ext : 200 compra confirmada dentro del plazo
+else pasarela informa "aprobado", evento "publicado", reserva vencida, ahora < horaInicio y cupoDisponible >= cantidad
+  UC -> QR : generarCodigosUnicos(cantidad) y renderizarQRs()
+  QR --> UC : codigosUnicos[] + qrDataURL[]
+  UC -> Repo : confirmarPagoTardioConCupo(pagoId, boletas[]) y commit()
+  Repo -> DB : UPDATE pago='aprobado', reserva='pagada'; INSERT boletas[] ('emitida'); COMMIT
+  UC -> Mensajeria : enviarBoletasQR(comprador, boletasConQR)
+  UC --> Ctrl : CompraTardiaConfirmadaDTO
+  Ctrl --> Ext : 200 confirmación tardía aceptada por cupo disponible
+else pasarela informa "aprobado", reserva vencida y (cupoDisponible < cantidad o ahora >= horaInicio)
+  UC -> Repo : marcarReservaVencidaYPagoReembolsado(reservaId, pagoId) y commit()
+  Repo -> DB : UPDATE reserva='vencida', pago='aprobado' -> 'reembolsado'; COMMIT (libera lock)
+  UC -> Pasarela : solicitarReembolso(pago.pasarelaId, pago.referenciaExterna, montoCOP)
+  Pasarela --> UC : reembolso ejecutado por el mismo medio original (S-09)
+  UC -> Mensajeria : notificarReembolso(comprador, "Sin cupo o cierre de venta superado")
+  UC --> Ctrl : ReembolsoTardioDTO
+  Ctrl --> Ext : 200 pago tardío reembolsado automáticamente
 end
 
-note across : Ninguna confirmación tardía provoca sobreventa ni retiene dinero sin boletas (EAC-02, OB-05, S-09).
+note across : Separa motivo de cancelación del evento respecto a vencimiento por plazo, evitando sobreventa y retención indebida de dinero (EAC-02, OB-05, S-09).
 @enduml

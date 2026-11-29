@@ -1,0 +1,81 @@
+@startuml cu07-consultar-reserva-y-boletas
+title ESC-07: CU-07 Consultar reserva y boletas sin contraseña (EAC-04, RN-04, S-08, ADR-004)
+skinparam backgroundColor #17375E
+skinparam defaultFontName Arial
+skinparam defaultFontColor white
+skinparam titleFontColor white
+skinparam shadowing false
+<style>
+participant {
+  Padding 20
+}
+</style>
+skinparam wrapWidth 230
+skinparam maxMessageSize 230
+skinparam responseMessageBelowArrow true
+skinparam sequenceMessageAlign left
+skinparam NoteTextAlignment left
+skinparam SequenceGroupBodyBackgroundColor transparent
+skinparam ArrowColor white
+skinparam ArrowFontColor white
+skinparam sequence {
+  LifeLineBorderColor white
+  LifeLineBackgroundColor #4F81BD
+  ParticipantBackgroundColor #4F81BD
+  ParticipantBorderColor white
+  ParticipantFontColor white
+  ActorBackgroundColor #4F81BD
+  ActorBorderColor white
+  ActorFontColor white
+  GroupBackgroundColor #1F4E8C
+  GroupBorderColor white
+  GroupFontColor white
+  BoxBackgroundColor #1F4E8C
+}
+skinparam note {
+  BackgroundColor #FFF2CC
+  BorderColor #C00000
+  FontColor #C00000
+}
+
+actor Comprador
+participant "Aplicación web (SPA)" as SPA
+participant "ControladorHTTPComprador" as Ctrl
+participant "ConsultarBoleteriaUseCase\n(Núcleo)" as UC
+participant "PuertoReloj" as Reloj
+participant "AdaptadorPostgres\n(Repositorios)" as Repo
+database "PostgreSQL" as DB
+participant "PuertoGeneradorQR" as QR
+
+Comprador -> SPA : ingresa documento + (código de reserva o correo electrónico) (S-08)
+SPA -> Ctrl : GET /reservas/consulta?documento=...&verificacion=... (HTTP)
+Ctrl -> UC : consultarReservaYBoletas(documento, verificacion)
+
+UC -> Repo : buscarReservasVerificadas(documento, verificacion)
+Repo -> DB : SELECT reserva, evento, localidad, ultimoPago, boletas[]\nWHERE comprador.documento = $1 AND (reserva.codigo = $2 OR comprador.correo = $2)
+DB --> Repo : registrosCoincidentes
+Repo --> UC : reservas[]
+
+break ninguna coincidencia (protección Ley 1581, RN-04)
+  UC --> Ctrl : ErrorNoEncontradoOAutorizado
+  Ctrl --> SPA : 404 sin resultados para la combinación suministrada
+  SPA --> Comprador : informa que los datos no coinciden sin revelar terceros
+end
+
+UC -> Reloj : ahora()
+Reloj --> UC : fechaHoraActual
+UC -> UC : evalúa estado efectivo de reserva (vigente / vencida / pagada / cancelada)\ny si admite reintento de pago (vigente, sin pago pendiente y ahora < horaInicio)
+
+opt reserva.estado == "pagada" y posee boletas en estado "emitida"
+  loop por cada boleta emitida
+    UC -> QR : generarImagenQR(boleta.codigoUnico)
+    QR --> UC : qrDataURL
+  end
+end
+
+UC --> Ctrl : DetalleReservaConBoletasDTO[]
+Ctrl --> SPA : 200 OK (estado reserva/pago, opción de reintento o boletas con QR)
+SPA --> Comprador : muestra estado actualizado, botón de reintento o boletas QR descargables
+
+note across : Exigir documento + código/correo protege el hábeas data (RN-04, S-08) y el QR se renderiza bajo demanda sin binarios en PostgreSQL (ADR-004).
+@enduml

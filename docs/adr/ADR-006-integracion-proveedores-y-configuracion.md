@@ -17,7 +17,7 @@ El objetivo central del sistema (`OB-03`, `RT-03`, `EAC-01`, `PA-03`, `PA-05`) e
 ## Decisión
 
 Se elige la opción **A)**. Se definen contratos agnósticos en `nucleo/puertos/salida/`:
-1. `PuertoPasarelaPago`: iniciar cobro (`aprobado | rechazado | pendiente` + referencia) y ejecutar reembolso resolviendo internamente el medio registrado en el pago (`S-09`); para `CU-06`, un adaptador HTTP de entrada traduce el webhook de cada pasarela simulada al comando estándar del puerto de entrada `ConfirmarPagoAsincrono`.
+1. `PuertoPasarelaPago`: iniciar cobro (`aprobado | rechazado | pendiente` + referencia) y ejecutar reembolso resolviendo el medio registrado en el pago (`S-09`) a través del adaptador compuesto `EnrutadorPasarelas` (que delega cobros nuevos a `PASARELA_ACTIVA` y enruta reembolsos históricos según `pago.pasarelaId` hacia `AdaptadorPasarelaA` o `AdaptadorPasarelaB`); para `CU-06`, un adaptador HTTP de entrada traduce la notificación de pago tardío al comando estándar del puerto `PuertoConfirmarPagoTardio`.
 2. `PuertoMensajeria`: enviar notificación de boletas (con QR) o de reembolso/cancelación usando plantillas simuladas en consola o archivo de registro (`S-01`).
 3. `PuertoSIA`: consultar vínculo por `documento` y devolver el tipo de público del dominio (`ESTUDIANTE`, `EGRESADO`, `AMBOS`, `EXTERNO`).
 
@@ -42,4 +42,4 @@ La selección de adaptadores activos ocurre únicamente en `configuracion/conten
 
 ### Vistas que modifica
 
-[Contexto](../contexto.md) (pasarela, mensajería y SIA como sistemas externos), [Procesos](../vistas/02-procesos.md) (archivos de log/datos simulados y lectura de `.env`) y [Desarrollo](../vistas/03-desarrollo.md) (puertos de salida, adaptadores simulados y módulo `configuracion/`).
+[Contexto](../contexto.md) (pasarela, mensajería y SIA como sistemas externos), [Lógica](../vistas/01-logica.md) (`pasarelaId` en `Pago` y `tipoPublico` en `Comprador`), [Procesos](../vistas/02-procesos.md) (adaptadores simulados y lectura de `.env`), [Desarrollo](../vistas/03-desarrollo.md) (puertos de salida, `EnrutadorPasarelas`, adaptadores simulados y `ContenedorComposicion`) y [Física](../vistas/04-fisica.md) (variables `.env` y logs locales en el nodo servidor).
