@@ -1,5 +1,5 @@
 # language: es
-# Traza: CU-05, EAC-01, EAC-03, EAC-04, EAC-06, OB-03, OB-05, RT-02, RT-03, RT-05, RT-09, RN-04, RN-05, PA-03, PA-04, PA-06, PA-07, S-09, ADR-001, ADR-002, ADR-003, ADR-005, ADR-006
+# Traza: CU-05, EAC-01, EAC-03, EAC-04, EAC-06, OB-03, OB-05, RT-01, RT-02, RT-03, RT-04, RT-05, RT-06, RT-09, RN-02, RN-04, RN-05, PA-03, PA-04, PA-05, PA-06, PA-07, S-01, S-05, S-09, ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006
 Característica: Pagar una reserva
   Como comprador identificado sin contraseña
   Quiero iniciar y completar el pago de una reserva vigente
