@@ -3,11 +3,12 @@ Equipo CS·Code Solutions - Modelo de referencia: TSPi
 
 ## Asignación actual
 | Rol                   | Responsable |
+|---|---|
 | Líder de equipo       | Carlos Daniel Cardona Acosta |
 | Gerente de desarrollo | Manuel Alejandro Hurtado Gonzalez |
 | Gerente de planeación | Camilo Niño Galvez |
 | Gerente de calidad    | Jacobo Arroyave Ortiz |
-| Gerente de soporte    | Manuel Alejadnro Portilla López |
+| Gerente de soporte    | Manuel Alejandro Portilla López |
 
 ## Responsabilidades por rol
 
@@ -43,9 +44,9 @@ Todos los integrantes desarrollan, además de su rol de gestión. Área técnica
 | Integrante      | Área técnica principal                               |
 |     ---         |                 ---                                  |
 | Daniel Cardona  | Validación de escenarios de las specs                |
-| Manuel Hurtado  | Casos de uso de la aplicación (solicitud y descarga) |
+| Manuel Hurtado  | Casos de uso de la aplicación (eventos, reservas, pagos y confirmaciones) |
 | Camilo Niño     | Puertos y DTO                                        |
-| Jacobo Arroyave | Dominio: entidades y reglas del trámite              |
+| Jacobo Arroyave | Dominio: entidades y reglas de boletería             |
 | Manuel Portilla | Adaptadores simulados y despliegue                   |
 
 ## Historial de rotaciones

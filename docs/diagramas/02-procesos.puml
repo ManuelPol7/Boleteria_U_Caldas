@@ -1,0 +1,36 @@
+@startuml 02-procesos
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+skinparam linetype polyline
+skinparam nodesep 70
+skinparam ranksep 90
+
+title Vista de Procesos - Diagrama de Contenedores (C4 Nivel 2)
+
+Person(comprador, "Comprador", "Compra, consulta reservas y descarga boletas QR")
+Person(organizador, "Organizador", "Administra eventos, localidades y cupos")
+
+System_Boundary(sistema, "Sistema de boletería universitaria") {
+  Container(spa, "Aplicación web (SPA)", "React + Vite + TypeScript", "Pantallas de Comprador (/), Organizador (/organizador) y controles de demo: reloj y simulador de webhook (ADR-003)")
+  Container(api, "API Backend", "Node.js + TypeScript + Fastify", "Núcleo hexagonal, casos de uso, control FOR UPDATE y configuración leída de .env al arrancar (ADR-001, ADR-002, ADR-005, ADR-006)")
+  ContainerDb(db, "Base de datos PostgreSQL", "PostgreSQL local (RT-04)", "Eventos, localidades, compradores, reservas, pagos y boletas con transacciones ACID (ADR-004, ADR-005)")
+}
+
+System_Ext(sia, "SIA", "Consulta vínculo académico (adaptador simulado, S-01)")
+System_Ext(pasarela, "Pasarelas de pago", "Proveedores intercambiables de cobros, webhooks tardíos y reembolsos (adaptadores simulados, S-01 / ADR-006)")
+System_Ext(mensajeria, "Servicio de mensajería", "Notificaciones al comprador (adaptador simulado en consola/log, S-01 / ADR-006)")
+
+Lay_R(comprador, organizador)
+Lay_R(sia, pasarela)
+Lay_R(pasarela, mensajeria)
+
+Rel_D(comprador, spa, "Usa cartelera, reserva, paga y consulta QR", "HTTP")
+Rel_D(organizador, spa, "Gestiona eventos y consulta cupos", "HTTP")
+Rel_D(spa, api, "Invoca operaciones de negocio y controles demo (reloj/webhook)", "JSON / HTTP")
+
+Rel_D(api, db, "Lee y escribe en transacciones con FOR UPDATE", "SQL / TCP (pg)")
+Rel_D(api, sia, "Consulta vínculo académico", "En proceso (adaptador simulado)")
+Rel_D(api, pasarela, "Inicia cobros y solicita reembolsos", "En proceso (adaptador simulado)")
+Rel_U(pasarela, api, "Notifica confirmación tardía (CU-06)", "Webhook HTTP / JSON")
+Rel_D(api, mensajeria, "Envía boletas QR y avisos de reembolso", "Consola / archivo log (simulado)")
+@enduml

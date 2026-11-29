@@ -1,0 +1,88 @@
+@startuml cu05-pagar-reserva
+title ESC-02: CU-05 Pagar una reserva (EAC-01, EAC-04, EAC-06, ADR-005, ADR-006)
+skinparam backgroundColor #17375E
+skinparam defaultFontName Arial
+skinparam defaultFontColor white
+skinparam titleFontColor white
+skinparam shadowing false
+<style>
+participant {
+  Padding 20
+}
+</style>
+skinparam wrapWidth 230
+skinparam maxMessageSize 230
+skinparam responseMessageBelowArrow true
+skinparam sequenceMessageAlign left
+skinparam NoteTextAlignment left
+skinparam SequenceGroupBodyBackgroundColor transparent
+skinparam ArrowColor white
+skinparam ArrowFontColor white
+skinparam sequence {
+  LifeLineBorderColor white
+  LifeLineBackgroundColor #4F81BD
+  ParticipantBackgroundColor #4F81BD
+  ParticipantBorderColor white
+  ParticipantFontColor white
+  ActorBackgroundColor #4F81BD
+  ActorBorderColor white
+  ActorFontColor white
+  GroupBackgroundColor #1F4E8C
+  GroupBorderColor white
+  GroupFontColor white
+  BoxBackgroundColor #1F4E8C
+}
+skinparam note {
+  BackgroundColor #FFF2CC
+  BorderColor #C00000
+  FontColor #C00000
+}
+
+actor Comprador
+participant "Aplicación web (SPA)" as SPA
+participant "API Backend" as API
+participant "PuertoReloj" as Reloj
+participant "PostgreSQL" as DB
+participant "PuertoPasarelaPago\n(Adaptador A o B)" as Pasarela
+participant "PuertoGeneradorQR\n(Código + QR)" as QR
+participant "PuertoMensajeria" as Mensajeria
+
+Comprador -> SPA : inicia pago de su reserva vigente
+SPA -> API : POST /reservas/{codigo}/pagos (JSON / HTTP)
+
+API -> DB : BEGIN TRANSACTION
+API -> DB : SELECT reserva, evento y pagos FOR UPDATE (ADR-005)
+API -> Reloj : ahora()
+Reloj --> API : fechaHoraActual
+
+break fechaHoraActual >= evento.horaInicio, reserva vencida (expiraEn <= ahora) o existe pago "pendiente"
+  API -> DB : ROLLBACK
+  API --> SPA : 409 reserva vencida, venta cerrada o pago pendiente en curso (EAC-06)
+  SPA --> Comprador : bloquea el nuevo cobro e informa el estado
+end
+
+API -> DB : INSERT Pago (estado="pendiente", pasarelaId=activa) y COMMIT
+note across : El bloqueo en PostgreSQL se libera antes de invocar el adaptador de pasarela (ADR-005).
+
+API -> Pasarela : iniciarCobro(reserva, montoCOP)
+Pasarela --> API : resultado (aprobado | rechazado | pendiente, referenciaExterna)
+
+alt resultado == aprobado
+  API -> QR : generarCodigosUnicos(cantidad) y generarImagenesQR()
+  QR --> API : codigosCriptograficos[] + qrDataURL[]
+  API -> DB : BEGIN; actualiza Pago="aprobado", Reserva="pagada", INSERT Boleta[] (emitida); COMMIT
+  API -> Mensajeria : enviarBoletasQR(comprador, boletasConQR)
+  Mensajeria --> API : notificación registrada en consola/log
+  API --> SPA : 200 pago aprobado y boletas emitidas
+  SPA --> Comprador : muestra boletas con código único y QR
+else resultado == rechazado
+  API -> DB : actualiza Pago="rechazado" (Reserva sigue "vigente")
+  API --> SPA : 402 pago rechazado (puede reintentar dentro de los 10 min)
+  SPA --> Comprador : permite reintento dentro del plazo restante
+else resultado == pendiente
+  API -> DB : actualiza referenciaExterna en Pago (sigue "pendiente"; los 10 min siguen corriendo)
+  API --> SPA : 202 pago pendiente de confirmación asíncrona
+  SPA --> Comprador : bloquea nuevo intento hasta recibir confirmación (EAC-06)
+end
+
+@enduml

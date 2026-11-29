@@ -1,20 +1,20 @@
 # Drivers — Sistema de boletería para los eventos culturales de la universidad
 
-> Catálogo de casos de uso, escenarios de atributos de calidad, restricciones y preocupaciones arquitectónicas. Versión 0.1 — Semana 0.
+> Catálogo de casos de uso, escenarios de atributos de calidad, restricciones, preocupaciones arquitectónicas, matriz de priorización y escenarios (+1). Versión 0.2 — Inicio Iteración 1.
 
 ## 1. Catálogo de casos de uso
 
-| ID | Caso de uso | Actor | Descripción breve | Se especifica en |
-|---|---|---|---|---|
-| CU-01 | Registrar evento en borrador | Organizador | Crear un evento (nombre, fecha, hora de inicio, lugar) con una o varias localidades (aforo y precio en COP) en un solo paso (`S-06`). | *(pendiente)* |
-| CU-02 | Publicar evento | Organizador | Mover un evento de borrador a publicado: aparece en la cartelera y habilita reservas. Tras publicar, sus localidades no se modifican. | *(pendiente)* |
-| CU-03 | Consultar cartelera | Comprador | Ver los eventos publicados, sus localidades, precios y cupo disponible. | *(pendiente)* |
-| CU-04 | Reservar boletas | Comprador | Identificarse sin contraseña (`documento`, `correo`, `celular` y aceptación Ley 1581 `S-10`), elegir un evento vigente antes de su hora de inicio y una localidad, y reservar de 1 a 4 boletas (máximo 4 por evento). Consulta el SIA para aplicar descuento (50 % estudiante, 30 % egresado, mayor si es ambos) sobre máximo 1 boleta por evento. El cupo se aparta 10 minutos. | *(pendiente)* |
-| CU-05 | Pagar una reserva | Comprador | Iniciar el pago de una reserva vigente antes del inicio del evento con la pasarela configurada. El resultado es `aprobado` (emite boletas con código aleatorio no consecutivo y QR, y notifica por mensajería), `rechazado` (la reserva sigue vigente para reintentar dentro de los 10 minutos) o `pendiente` (bloquea nuevos intentos de pago en esa reserva hasta recibir respuesta, mientras el plazo de 10 minutos sigue corriendo). | *(pendiente)* |
-| CU-06 | Procesar confirmación asíncrona de pago | Pasarela de pago (sistema externo) | Procesar la respuesta asíncrona de un pago `pendiente`: si llega con la reserva vigente y antes del inicio del evento, aprueba (emite boletas y notifica) o rechaza (desbloquea el reintento); si llega vencida la reserva, confirma solo si aún hay cupo y el evento no ha iniciado, o reembolsa automáticamente por el mismo medio (`S-09`) y notifica si no hay cupo o el evento ya inició. | *(pendiente)* |
-| CU-07 | Consultar reserva y boletas | Comprador | Consultar en la interfaz web el estado de su reserva ingresando `documento` y código de reserva o correo (`S-08`), permitiendo reintentar un pago rechazado dentro del plazo y visualizar sus boletas emitidas con QR (además de haberlas recibido por mensajería). | *(pendiente)* |
-| CU-08 | Consultar eventos, cupo y reservas | Organizador | Listar en administración los eventos (`borrador`, `publicado`, `cancelado`) y ver, por localidad, el aforo, las boletas pagadas y las reservas vigentes. | *(pendiente)* |
-| CU-09 | Cancelar un evento | Organizador | Retirar el evento de la cartelera, anular sus reservas vigentes, reembolsar las boletas pagadas por el mismo medio de pago (`S-09`) y notificar a cada comprador. | *(pendiente)* |
+| ID | Caso de uso | Actor | ¿Primario? | Descripción breve | Se especifica en |
+|---|---|---|---|---|---|
+| **CU-01** | Registrar evento en borrador | Organizador | Sí | Crear un evento (nombre, fecha, hora de inicio, lugar) con una o varias localidades (aforo y precio en COP) en un solo paso (`S-06`). | *(pendiente)* |
+| **CU-02** | Publicar evento | Organizador | Sí | Mover un evento de borrador a publicado: aparece en la cartelera y habilita reservas. Tras publicar, sus localidades no se modifican. | *(pendiente)* |
+| **CU-03** | Consultar cartelera | Comprador | Sí | Ver los eventos publicados, sus localidades, precios y cupo disponible. | *(pendiente)* |
+| **CU-04** | Reservar boletas | Comprador | Sí | Identificarse sin contraseña (`documento`, `correo`, `celular` y aceptación Ley 1581 `S-10`), elegir un evento vigente antes de su hora de inicio y una localidad, y reservar de 1 a 4 boletas (máximo 4 por evento). Consulta el SIA para aplicar descuento (50 % estudiante, 30 % egresado, mayor si es ambos) sobre máximo 1 boleta por evento. El cupo se aparta 10 minutos. | *(pendiente)* |
+| **CU-05** | Pagar una reserva | Comprador | Sí | Iniciar el pago de una reserva vigente antes del inicio del evento con la pasarela configurada. El resultado es `aprobado` (emite boletas con código aleatorio no consecutivo y QR, y notifica por mensajería), `rechazado` (la reserva sigue vigente para reintentar dentro de los 10 minutos) o `pendiente` (bloquea nuevos intentos de pago en esa reserva hasta recibir respuesta, mientras el plazo de 10 minutos sigue corriendo). | *(pendiente)* |
+| **CU-06** | Procesar confirmación asíncrona de pago | Pasarela de pago (sistema externo) | Sí | Procesar la respuesta asíncrona de un pago `pendiente`: si llega con la reserva vigente y antes del inicio del evento, aprueba (emite boletas y notifica) o rechaza (desbloquea el reintento); si llega vencida la reserva, confirma solo si aún hay cupo y el evento no ha iniciado, o reembolsa automáticamente por el mismo medio (`S-09`) y notifica si no hay cupo o el evento ya inició. | *(pendiente)* |
+| **CU-07** | Consultar reserva y boletas | Comprador | Sí | Consultar en la interfaz web el estado de su reserva ingresando `documento` y código de reserva o correo (`S-08`), permitiendo reintentar un pago rechazado dentro del plazo y visualizar sus boletas emitidas con QR (además de haberlas recibido por mensajería). | *(pendiente)* |
+| **CU-08** | Consultar eventos, cupo y reservas | Organizador | No | Listar en administración los eventos (`borrador`, `publicado`, `cancelado`) y ver, por localidad, el aforo, las boletas pagadas y las reservas vigentes. | *(pendiente)* |
+| **CU-09** | Cancelar un evento | Organizador | No | Retirar el evento de la cartelera, anular sus reservas vigentes, reembolsar las boletas pagadas por el mismo medio de pago (`S-09`) y notificar a cada comprador. | *(pendiente)* |
 
 La columna "Se especifica en" se completa con la carpeta `specs/NNN-nombre/` cuando el caso de uso entra a una iteración (ver matriz de priorización, sección 6).
 
@@ -32,14 +32,95 @@ Son primarios los que forman, de punta a punta, el único recorrido que demuestr
 
 ## 3. Escenarios de atributos de calidad (EAC)
 
-| ID | Atributo | Escenario (estímulo → respuesta) | Prioridad | Relacionado con |
-|---|---|---|---|---|
-| EAC-01 | Modificabilidad | Dado el sistema operando con un adaptador de pasarela de pago y uno de mensajería, cuando el gerente de soporte cambia por configuración cualquiera de los dos hacia otro adaptador, entonces el sistema procesa pagos, reembolsos y notificaciones con el nuevo proveedor sin ningún cambio en el dominio ni en los casos de uso. | Alta | OB-03, RT-02, RT-03 |
-| EAC-02 | Confiabilidad (consistencia) | Dadas varias solicitudes de reserva concurrentes sobre una misma localidad con cupo C, cuando se procesan al mismo tiempo, entonces el sistema acepta como máximo C boletas reservadas en total, sin superar el aforo. | Alta | OB-02, R-01 |
-| EAC-03 | Testabilidad / operabilidad | Dada una reserva con plazo de 10 minutos, cuando el reloj controlable se adelanta más de 10 minutos, entonces la reserva vence y el cupo se libera, verificable sin esperar el tiempo real. | Alta | RT-05 |
-| EAC-04 | Seguridad | Dada una boleta emitida, cuando se genera su código, entonces el código es único, aleatorio y no es predecible a partir de boletas anteriores (no consecutivo). | Media | RT-09 |
-| EAC-05 | Interoperabilidad | Dado un comprador registrado en el SIA simulado (incluso como estudiante y egresado a la vez), cuando reserva boletas, entonces el sistema consulta el SIA a través de su puerto, traduce la respuesta externa sin filtrar tipos del SIA al núcleo y aplica el descuento mayor (50 %) solo a 1 boleta. | Alta | OB-04, RT-02 |
-| EAC-06 | Confiabilidad (dinero) | Dada una reserva con un pago pendiente, cuando el comprador intenta pagarla de nuevo antes de recibir la respuesta de la pasarela, entonces el sistema rechaza el segundo intento y evita el doble cobro. | Alta | OB-05, R-04 |
+### EAC-01: Mantenibilidad (modificabilidad)
+
+| Parte | Pregunta | Contenido |
+|---|---|---|
+| **1. Fuente del estímulo** | ¿Quién o qué lo provoca? | Gerente de soporte o evaluador durante la demostración |
+| **2. Estímulo** | ¿Qué ocurre? | Cambia la pasarela de pago activa (`PASARELA_ACTIVA`) o el adaptador de mensajería (`MENSAJERIA_ACTIVA`) |
+| **3. Artefacto** | ¿Sobre qué parte? | El núcleo hexagonal (`nucleo/`), la composición (`configuracion/`) y los adaptadores de salida (`adaptadores/salida/`) |
+| **4. Entorno** | ¿En qué condiciones? | Operación normal del sistema, entre sesiones o mediante reinicio del servidor local |
+| **5. Respuesta** | ¿Qué debe hacer el sistema? | Ensambla el nuevo adaptador al arrancar y procesa cobros, reembolsos y notificaciones sin modificar el dominio ni los casos de uso |
+| **6. Medida de respuesta** | ¿Cómo se verifica? | **0 archivos modificados dentro de `nucleo/` en el historial de Git; el cambio se aplica editando únicamente `.env` y reiniciando el servicio en menos de 5 minutos** |
+
+**Escenario redactado.** Cuando el gerente de soporte cambia por configuración la pasarela de pago o el servicio de mensajería activos, el sistema ensambla el nuevo adaptador desde `.env` y continúa procesando cobros, reembolsos y notificaciones con **0 archivos modificados dentro de `nucleo/`** en el historial de Git, completando el cambio en menos de 5 minutos.
+
+**Traza:** OB-03, RT-02, RT-03, PA-03, PA-05, CU-05, CU-06, CU-09
+
+### EAC-02: Fiabilidad (ausencia de fallos e integridad de cupo)
+
+| Parte | Pregunta | Contenido |
+|---|---|---|
+| **1. Fuente del estímulo** | ¿Quién o qué lo provoca? | Múltiples compradores simultáneos o confirmaciones tardías |
+| **2. Estímulo** | ¿Qué ocurre? | Envían solicitudes concurrentes de reserva sobre una misma localidad con cupo disponible `C` |
+| **3. Artefacto** | ¿Sobre qué parte? | El caso de uso de reserva (`CU-04`), confirmación tardía (`CU-06`) y el adaptador de persistencia en PostgreSQL |
+| **4. Entorno** | ¿En qué condiciones? | Operación normal con hasta 20 peticiones concurrentes sobre las últimas localidades disponibles |
+| **5. Respuesta** | ¿Qué debe hacer el sistema? | Serializa el acceso a la fila de la localidad mediante bloqueo transaccional, descuenta reservas vencidas y rechaza cualquier exceso sobre el aforo |
+| **6. Medida de respuesta** | ¿Cómo se verifica? | **0 boletas reservadas o vendidas por encima del aforo `C` en el 100 % de las ejecuciones concurrentes** |
+
+**Escenario redactado.** Ante hasta 20 solicitudes simultáneas de reserva o confirmación tardía sobre una misma localidad con cupo `C`, el sistema serializa la verificación transaccional en PostgreSQL y garantiza **0 boletas reservadas o vendidas por encima del aforo `C` en el 100 % de las ejecuciones concurrentes**.
+
+**Traza:** OB-02, RT-04, R-01, PA-06, CU-04, CU-06
+
+### EAC-03: Mantenibilidad (capacidad de prueba)
+
+| Parte | Pregunta | Contenido |
+|---|---|---|
+| **1. Fuente del estímulo** | ¿Quién o qué lo provoca? | Evaluador o integrante del equipo durante la validación y demostración |
+| **2. Estímulo** | ¿Qué ocurre? | Adelanta el reloj controlable más de 10 minutos respecto a la creación de una reserva o más allá de la hora de inicio del evento |
+| **3. Artefacto** | ¿Sobre qué parte? | El puerto `PuertoReloj` y los casos de uso dependientes del tiempo (`CU-03`, `CU-04`, `CU-05`, `CU-06`) |
+| **4. Entorno** | ¿En qué condiciones? | Modo demostración con `MODO_RELOJ=controlable` |
+| **5. Respuesta** | ¿Qué debe hacer el sistema? | Evalúa el vencimiento de reservas y el cierre de ventas usando el tiempo del puerto sin depender de temporizadores reales |
+| **6. Medida de respuesta** | ¿Cómo se verifica? | **0 segundos de espera en tiempo real; el 100 % de las reservas con `expiraEn <= reloj.ahora()` liberan su cupo y los eventos iniciados rechazan reservas y pagos de inmediato** |
+
+**Escenario redactado.** Con el reloj controlable activo en demostración, al adelantar el tiempo más allá de 10 minutos o de la hora de inicio del evento, el sistema libera el cupo de las reservas expiradas y bloquea nuevas operaciones con **0 segundos de espera en tiempo real en el 100 % de los casos**.
+
+**Traza:** RT-05, RN-02, PA-04, CU-04, CU-05, CU-06
+
+### EAC-04: Seguridad (autenticidad e integridad)
+
+| Parte | Pregunta | Contenido |
+|---|---|---|
+| **1. Fuente del estímulo** | ¿Quién o qué lo provoca? | Comprador o atacante que intenta predecir o falsificar códigos de boleta |
+| **2. Estímulo** | ¿Qué ocurre? | Se emiten múltiples boletas tras confirmar pagos aprobados o se consultan boletas existentes |
+| **3. Artefacto** | ¿Sobre qué parte? | El generador de códigos y QR (`PuertoGeneradorCodigo`, `PuertoGeneradorQR`) y la entidad `Boleta` |
+| **4. Entorno** | ¿En qué condiciones? | Operación normal al emitir boletas en `CU-05` y `CU-06` o consultarlas en `CU-07` |
+| **5. Respuesta** | ¿Qué debe hacer el sistema? | Genera identificadores criptográficos aleatorios no consecutivos, valida unicidad en PostgreSQL y produce su imagen QR |
+| **6. Medida de respuesta** | ¿Cómo se verifica? | **0 códigos repetidos ni consecutivos en el 100 % de las boletas emitidas (mínimo 128 bits de entropía criptográfica) y 100 % de boletas con imagen QR generada de forma determinista** |
+
+**Escenario redactado.** Cada boleta emitida tras un pago aprobado recibe un código único generado criptográficamente y su imagen QR determinista, verificando **0 códigos repetidos ni consecutivos en el 100 % de las emisiones (mínimo 128 bits de entropía)** y **100 % de boletas con QR disponible**.
+
+**Traza:** RT-09, RN-04, PA-07, CU-05, CU-06, CU-07
+
+### EAC-05: Compatibilidad (interoperabilidad)
+
+| Parte | Pregunta | Contenido |
+|---|---|---|
+| **1. Fuente del estímulo** | ¿Quién o qué lo provoca? | Comprador registrado en el SIA simulado (estudiante, egresado, ambos o externo) |
+| **2. Estímulo** | ¿Qué ocurre? | Solicita reservar entre 1 y 4 boletas para un evento |
+| **3. Artefacto** | ¿Sobre qué parte? | El puerto `PuertoSIA`, su adaptador simulado y el caso de uso `CU-04` |
+| **4. Entorno** | ¿En qué condiciones? | Operación normal del sistema con el SIA simulado cargado |
+| **5. Respuesta** | ¿Qué debe hacer el sistema? | Consulta el documento a través de `PuertoSIA`, traduce la respuesta a tipos del dominio y aplica el descuento mayor solo a la boleta del titular |
+| **6. Medida de respuesta** | ¿Cómo se verifica? | **0 tipos o esquemas del SIA importados en `nucleo/`; 100 % de los descuentos (50 % estudiante o ambos, 30 % egresado) aplicados exactamente a máximo 1 boleta por comprador y evento** |
+
+**Escenario redactado.** Cuando un comprador (incluyendo quien posee doble vínculo de estudiante y egresado) reserva boletas, el sistema consulta el SIA mediante `PuertoSIA` manteniendo **0 tipos externos importados en `nucleo/`** y aplica el descuento mayor (**50 %** o **30 %**) exactamente a **máximo 1 boleta por comprador y evento en el 100 % de los casos**.
+
+**Traza:** OB-04, RT-02, S-02, PA-03, CU-04
+
+### EAC-06: Fiabilidad (ausencia de fallos en cobros)
+
+| Parte | Pregunta | Contenido |
+|---|---|---|
+| **1. Fuente del estímulo** | ¿Quién o qué lo provoca? | Comprador que reintenta pagar una reserva con pago en curso |
+| **2. Estímulo** | ¿Qué ocurre? | Envía una nueva solicitud de pago sobre una reserva cuyo pago previo está en estado `pendiente` |
+| **3. Artefacto** | ¿Sobre qué parte? | El caso de uso de pago (`CU-05`) y el bloqueo transaccional de reserva en PostgreSQL |
+| **4. Entorno** | ¿En qué condiciones? | Pago en espera de respuesta asíncrona de la pasarela dentro o fuera del plazo |
+| **5. Respuesta** | ¿Qué debe hacer el sistema? | Bloquea la fila de la reserva, detecta el pago `pendiente` y rechaza el segundo intento hasta recibir confirmación |
+| **6. Medida de respuesta** | ¿Cómo se verifica? | **100 % de los intentos de pago sobre una reserva con pago `pendiente` son rechazados; 0 cobros duplicados por reserva** |
+
+**Escenario redactado.** Mientras una reserva tenga un pago en estado `pendiente`, cualquier intento adicional de cobro sobre esa misma reserva es bloqueado por transacción en PostgreSQL, logrando que **el 100 % de los intentos duplicados sean rechazados y existan 0 cobros duplicados por reserva**.
+
+**Traza:** OB-05, RN-05, R-04, PA-06, CU-05, CU-06
 
 ## 4. Restricciones
 
@@ -78,7 +159,20 @@ Las restricciones completas se formulan en `docs/vision.md` (sección 5). En la 
 
 | | Baja dificultad | Alta dificultad |
 |---|---|---|
-| **Alta importancia** | **Hacer ya:** CU-01, CU-02, CU-03, CU-07, CU-09, EAC-04, EAC-05, PA-01, PA-02, PA-05, PA-07 | **Atender primero:** CU-04, CU-05, CU-06, EAC-01, EAC-02, EAC-03, EAC-06, PA-03, PA-04, PA-06 |
+| **Alta importancia** | **Hacer ya:** CU-01, CU-02, CU-03, CU-07, CU-09, EAC-04, EAC-05, RT-04, RT-06, RT-07, RT-08, RT-09, RN-01, RN-03, RN-04, RN-05, PA-01, PA-02, PA-05, PA-07 | **Atender primero:** CU-04, CU-05, CU-06, EAC-01, EAC-02, EAC-03, EAC-06, RT-01, RT-02, RT-03, RT-05, RN-02, PA-03, PA-04, PA-06 |
 | **Baja importancia** | **Si sobra tiempo:** CU-08 | **Cuestionar:** *(ninguno: toda la funcionalidad requerida sostiene directamente alguna exigencia arquitectónica)* |
 
 **Recorrido de validación:** CU-01 → CU-02 → CU-03 → CU-04 → CU-05 → CU-06 → CU-07 cubre, en orden, el único flujo de principio a fin que el docente puede pedir ver en la demostración.
+
+## 7. Escenarios (+1)
+
+Inventario de los flujos críticos que se modelan con diagramas de secuencia UML en `docs/diagramas/secuencias/`:
+
+| ID | Escenario | Caso de uso | Drivers y ADR cubiertos | Archivo |
+|---|---|---|---|---|
+| **ESC-01** | Reservar boletas | CU-04 | EAC-02, EAC-03, EAC-05, RN-04, ADR-005, ADR-006 | [cu04-reservar-boletas.puml](diagramas/secuencias/cu04-reservar-boletas.puml) |
+| **ESC-02** | Pagar una reserva | CU-05 | EAC-01, EAC-04, EAC-06, ADR-005, ADR-006 | [cu05-pagar-reserva.puml](diagramas/secuencias/cu05-pagar-reserva.puml) |
+| **ESC-03** | Procesar confirmación asíncrona de pago tardío | CU-06 | EAC-01, EAC-02, EAC-03, OB-05, S-09, ADR-005, ADR-006 | [cu06-confirmar-pago-tardio.puml](diagramas/secuencias/cu06-confirmar-pago-tardio.puml) |
+| **ESC-04** | Cancelar un evento | CU-09 | EAC-01, OB-05, S-09, ADR-005, ADR-006 | [cu09-cancelar-evento.puml](diagramas/secuencias/cu09-cancelar-evento.puml) |
+
+**Nota sobre cobertura:** `CU-01` (crear borrador), `CU-02` (publicar evento), `CU-03` (consultar cartelera), `CU-07` (consultar reserva/boletas) y `CU-08` (consultar eventos y aforos) son operaciones de registro, transición simple o consulta lineal sobre PostgreSQL sin integraciones externas ni bifurcaciones de concurrencia complejas; por ello no requieren diagrama de secuencia dedicado.

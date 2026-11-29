@@ -1,0 +1,30 @@
+@startuml contexto
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+skinparam linetype polyline
+skinparam nodesep 60
+skinparam ranksep 80
+
+title Diagrama de Contexto - Sistema de boletería universitaria (C4 Nivel 1)
+
+Person(comprador, "Comprador", "Estudiante, egresado o público general que consulta cartelera, reserva, paga y descarga boletas QR")
+Person(organizador, "Organizador", "Gestiona eventos culturales, publica cartelera, consulta cupos y cancela eventos")
+
+System(sistema, "Sistema de boletería universitaria", "Gestiona eventos, control de aforo sin sobreventa, reservas de 10 min, tarifas, cobros y emisión de boletas QR")
+
+System_Ext(sia, "SIA", "Sistema de Información Académica: valida si el comprador es estudiante, egresado o externo")
+System_Ext(pasarela, "Pasarelas de pago", "Proveedores intercambiables (mín. 2 simulados) que procesan cobros, webhooks tardíos y reembolsos")
+System_Ext(mensajeria, "Servicio de mensajería", "Canal intercambiable que entrega boletas QR y avisos de reembolso (simulado en consola/log)")
+
+Lay_R(comprador, organizador)
+Lay_R(sia, pasarela)
+Lay_R(pasarela, mensajeria)
+
+Rel_D(comprador, sistema, "Consulta cartelera, reserva (1..4), paga y consulta boletas", "Aplicación web (HTTP)")
+Rel_D(organizador, sistema, "Crea, publica, consulta cupos y cancela eventos", "Aplicación web (HTTP)")
+
+Rel_D(sistema, sia, "Consulta vínculo académico por documento", "Consulta síncrona (simulada)")
+Rel_D(sistema, pasarela, "Solicita cobros y reembolsos", "Cobro / reembolso (simulado)")
+Rel_U(pasarela, sistema, "Envía confirmación tardía de pago (CU-06)", "Webhook HTTP / JSON")
+Rel_D(sistema, mensajeria, "Envía boletas con QR y avisos de reembolso", "Notificación (simulada en consola/log)")
+@enduml
