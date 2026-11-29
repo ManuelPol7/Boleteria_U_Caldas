@@ -9,7 +9,7 @@ Antes de hacer cualquier cosa, lee estos archivos:
 
 Resume en tres líneas las reglas que vas a respetar.
 
-Después ejecuta prompts/1-especificar.md para specs/001-registrar-evento/ y detente al terminar.
+Después ejecuta prompts/1-especificar.md para specs/003-consultar-cartelera/ y detente al terminar.
 ```
 
 Para otra fase o funcionalidad se cambia solo la última línea: el archivo de `prompts/` y la carpeta de `specs/`. El número de la carpeta es el del caso de uso en el catálogo de `docs/drivers.md` (CU-01 → `001`).
