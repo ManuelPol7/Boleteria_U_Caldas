@@ -1,15 +1,22 @@
 @startuml 04-fisica
 !include <C4/C4_Deployment>
+LAYOUT_WITH_LEGEND()
+skinparam linetype polyline
+skinparam nodesep 60
+skinparam ranksep 80
 
 title Vista Física - Diagrama de Despliegue Local (C4 Despliegue)
 
 Deployment_Node(cliente, "Equipo Cliente", "Sistema Operativo Local") {
   Deployment_Node(browser, "Navegador Web", "Chrome / Firefox / Edge") {
-    Container(spa, "Aplicación web (SPA)", "React + Vite (Build / Dev Server)", "Interfaz de Comprador, Organizador y barra de reloj")
+    Container(spa, "Aplicación web (SPA)", "React + TypeScript (bundle en navegador)", "Pantallas de Comprador, Organizador y controles demo (ADR-003)")
   }
 }
 
 Deployment_Node(servidor, "Equipo Servidor Local", "Windows / Linux / macOS (Ejecución nativa sin Docker - ADR-004)") {
+  Deployment_Node(vite_runtime, "Servidor Web / Vite", "Node.js (desarrollo) o estáticos") {
+    Container(vite, "Servidor Frontend Vite", "Vite", "Sirve los archivos de la SPA al navegador (ADR-003)")
+  }
   Deployment_Node(node_runtime, "Runtime Node.js LTS", "Proceso único") {
     Container(api, "API Backend", "Fastify + Núcleo Hexagonal", "Expone API REST/Webhooks y ejecuta adaptadores simulados (SIA, Pasarelas, Reloj, QR)")
   }
@@ -25,10 +32,17 @@ Deployment_Node(nodo_db, "Servidor de Base de Datos Local", "localhost (Solo acc
   }
 }
 
-Rel(spa, api, "Consume API REST y control de reloj", "HTTP / JSON (localhost)")
-Rel(api, db, "Ejecuta transacciones ACID y bloqueos FOR UPDATE", "TCP / SQL (localhost:5432)")
-Rel(api, env, "Lee configuración al iniciar", "Lectura local")
-Rel(api, logs, "Registra notificaciones simuladas", "Escritura local")
+Rel_D(spa, vite, "Descarga SPA", "HTTP (localhost)")
+Rel_D(spa, api, "API REST y controles demo", "HTTP / JSON")
+Rel_D(api, db, "Ejecuta transacciones ACID y bloqueos FOR UPDATE", "TCP / SQL (localhost:5432)")
+Rel_R(api, env, "Lee configuración al iniciar", "Lectura local")
+Rel_R(api, logs, "Registra notificaciones simuladas", "Escritura local")
 
-SHOW_LEGEND()
+note right of api
+  Según S-01, SIA, Pasarelas de pago
+  y Servicio de mensajería operan como
+  adaptadores simulados dentro del
+  proceso Node.js de API Backend.
+end note
+
 @enduml

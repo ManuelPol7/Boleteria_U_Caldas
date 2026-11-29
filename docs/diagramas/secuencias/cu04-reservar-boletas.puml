@@ -1,0 +1,77 @@
+@startuml cu04-reservar-boletas
+title ESC-01: CU-04 Reservar boletas (EAC-02, EAC-03, EAC-05, ADR-005, ADR-006)
+skinparam backgroundColor #17375E
+skinparam defaultFontName Arial
+skinparam defaultFontColor white
+skinparam titleFontColor white
+skinparam shadowing false
+skinparam ParticipantPadding 20
+skinparam BoxPadding 10
+skinparam wrapWidth 230
+skinparam maxMessageSize 230
+skinparam responseMessageBelowArrow true
+skinparam sequenceMessageAlign left
+skinparam NoteTextAlignment left
+skinparam SequenceGroupBodyBackgroundColor transparent
+skinparam ArrowColor white
+skinparam ArrowFontColor white
+skinparam sequence {
+  LifeLineBorderColor white
+  LifeLineBackgroundColor #4F81BD
+  ParticipantBackgroundColor #4F81BD
+  ParticipantBorderColor white
+  ParticipantFontColor white
+  ActorBackgroundColor #4F81BD
+  ActorBorderColor white
+  ActorFontColor white
+  GroupBackgroundColor #1F4E8C
+  GroupBorderColor white
+  GroupFontColor white
+  BoxBackgroundColor #1F4E8C
+}
+skinparam note {
+  BackgroundColor #FFF2CC
+  BorderColor #C00000
+  FontColor #C00000
+}
+
+actor Comprador
+participant "Aplicación web (SPA)" as SPA
+participant "API Backend" as API
+participant "PuertoSIA" as SIA
+participant "PuertoReloj" as Reloj
+participant "PostgreSQL" as DB
+
+Comprador -> SPA : ingresa documento, correo, celular, acepta Ley 1581 (S-10), localidad y cantidad (1..4)
+SPA -> API : POST /reservas (JSON / HTTP)
+
+API -> SIA : consultarVinculo(documento)
+SIA --> API : TipoPublico (ESTUDIANTE | EGRESADO | AMBOS | EXTERNO)
+
+API -> DB : BEGIN TRANSACTION
+API -> DB : SELECT localidad y evento FOR UPDATE (ADR-005)
+API -> Reloj : ahora()
+Reloj --> API : fechaHoraActual
+
+break evento no publicado o fechaHoraActual >= evento.horaInicio (cierre de venta)
+  API -> DB : ROLLBACK
+  API --> SPA : 409 venta cerrada o evento no disponible
+  SPA --> Comprador : muestra motivo de rechazo
+end
+
+API -> DB : vence reservas con expiraEn <= fechaHoraActual; consulta cupo y boletas del comprador en el evento
+
+alt cupoDisponible < cantidad o totalCompradorEvento + cantidad > 4
+  API -> DB : ROLLBACK
+  API --> SPA : 409 sin cupo suficiente o supera el máximo de 4 boletas por evento
+  SPA --> Comprador : informa cupo/límite alcanzado
+else cupo y tope válidos
+  API -> API : calcula valorTotalCOP y descuentoAplicadoCOP\n(50 % o 30 % en máximo 1 boleta por evento, EAC-05)
+  API -> DB : UPSERT Comprador (consentimientoDatos=true) e INSERT Reserva (vigente, expiraEn = ahora + 10 min)
+  API -> DB : COMMIT
+  API --> SPA : 201 Reserva creada (codigo, valorTotalCOP, descuentoCOP, expiraEn)
+  SPA --> Comprador : muestra código de reserva, desglose en COP y plazo de 10 minutos
+end
+
+note across : Bloqueo FOR UPDATE y PuertoReloj garantizan 0 sobreventa (EAC-02) y liberación determinista al vencer 10 min (EAC-03).
+@enduml

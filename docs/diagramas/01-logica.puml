@@ -58,4 +58,11 @@ Localidad "1" -- "0..*" Reserva : aparta cupo en >
 Reserva "1" -- "0..*" Pago : registra intentos >
 Reserva "1" *-- "0..4" Boleta : genera al pagar >
 
+note bottom of Reserva
+  Reglas por Comprador y Evento (RN-02):
+  - Máximo 4 boletas acumuladas (reservas vigentes + boletas pagadas).
+  - Máximo 1 boleta con descuento (50 % o 30 %) por evento.
+  - Plazo de reserva: 10 minutos (expiraEn).
+end note
+
 @enduml

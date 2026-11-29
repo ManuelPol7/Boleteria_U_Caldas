@@ -1,0 +1,72 @@
+@startuml cu09-cancelar-evento
+title ESC-04: CU-09 Cancelar un evento (EAC-01, OB-05, S-09, ADR-005, ADR-006)
+skinparam backgroundColor #17375E
+skinparam defaultFontName Arial
+skinparam defaultFontColor white
+skinparam titleFontColor white
+skinparam shadowing false
+skinparam ParticipantPadding 20
+skinparam BoxPadding 10
+skinparam wrapWidth 230
+skinparam maxMessageSize 230
+skinparam responseMessageBelowArrow true
+skinparam sequenceMessageAlign left
+skinparam NoteTextAlignment left
+skinparam SequenceGroupBodyBackgroundColor transparent
+skinparam ArrowColor white
+skinparam ArrowFontColor white
+skinparam sequence {
+  LifeLineBorderColor white
+  LifeLineBackgroundColor #4F81BD
+  ParticipantBackgroundColor #4F81BD
+  ParticipantBorderColor white
+  ParticipantFontColor white
+  ActorBackgroundColor #4F81BD
+  ActorBorderColor white
+  ActorFontColor white
+  GroupBackgroundColor #1F4E8C
+  GroupBorderColor white
+  GroupFontColor white
+  BoxBackgroundColor #1F4E8C
+}
+skinparam note {
+  BackgroundColor #FFF2CC
+  BorderColor #C00000
+  FontColor #C00000
+}
+
+actor Organizador
+participant "Aplicación web (SPA)" as SPA
+participant "API Backend" as API
+participant "PostgreSQL" as DB
+participant "PuertoPasarelaPago\n(por pasarelaId)" as Pasarela
+participant "PuertoMensajeria" as Mensajeria
+
+Organizador -> SPA : solicita cancelar evento publicado
+SPA -> API : POST /organizador/eventos/{id}/cancelar (HTTP)
+
+API -> DB : BEGIN TRANSACTION
+API -> DB : SELECT Evento -> Localidad[] -> Reserva[] FOR UPDATE (orden canónico ADR-005)
+
+break evento ya se encuentra en estado "cancelado"
+  API -> DB : ROLLBACK
+  API --> SPA : 409 evento ya cancelado
+  SPA --> Organizador : muestra estado actual
+end
+
+API -> DB : actualiza Evento="cancelado", Reservas vigentes="cancelada", Boletas="anulada"
+API -> DB : consulta pagos en estado "aprobado" del evento y COMMIT (libera lock)
+
+loop por cada pago aprobado
+  API -> Pasarela : solicitarReembolso(pago.pasarelaId, pago.referenciaExterna, pago.montoCOP)
+  Pasarela --> API : reembolso confirmado por el medio original (S-09)
+  API -> DB : actualiza Pago="reembolsado"
+  API -> Mensajeria : notificarCancelacionYReembolso(comprador, evento, pago.montoCOP)
+  Mensajeria --> API : notificación registrada en consola/log
+end
+
+API --> SPA : 200 evento cancelado, reservas anuladas y reembolsos procesados
+SPA --> Organizador : muestra resumen de cancelación y devoluciones
+
+note across : El orden canónico evita deadlocks (ADR-005) y pasarelaId garantiza reembolso por el mismo medio aunque cambiara .env (S-09, EAC-01).
+@enduml

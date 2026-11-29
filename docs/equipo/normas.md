@@ -5,7 +5,7 @@ Fecha de acuerdo: 28/11/2026 · Última revisión: 28/11/2026
 
 Estas normas fueron acordadas por todos los integrantes. Cualquier cambio se propone en la retrospectiva y se aprueba por consenso.
 
-Jornada de trabajo del equipo: lunes a viernes, de 8:00 a. m. a 6:00 p. m. Fuera de ese horario no se esperan respuestas ni entregas.
+Jornada de trabajo del equipo: lunes a viernes, de 8:00 a. m. a 6:00 p. m. (con excepción de la reunión semanal acordada los sábados a la 1:00 p. m., coherente con el inicio de las iteraciones en sábado). Fuera de estos espacios no se esperan respuestas ni entregas.
 
 ## 1. Comunicación
 

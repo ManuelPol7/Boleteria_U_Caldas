@@ -19,14 +19,14 @@ La universidad organiza conciertos, obras de teatro y conferencias abiertos a es
 
 ## 2. Objetivos de negocio
 
-| ID | Objetivo | Medida de éxito |
-|---|---|---|
-| **OB-01** | Eliminar la venta en efectivo y las filas de taquilla. | 100 % de las boletas nuevas se venden y cobran en línea; 0 listas impresas. |
-| **OB-02** | Eliminar la sobreventa. | 0 boletas vendidas o reservadas por encima del aforo de una localidad, incluso con compras simultáneas. |
-| **OB-03** | Cambiar de pasarela o de mensajería sin riesgo para el negocio. | La universidad cambia de proveedor en un día de trabajo, sin suspender la venta de boletas y con las reglas de cupos, descuentos y reembolsos funcionando. |
-| **OB-04** | Cobrar la tarifa correcta a cada tipo de público. | 100 % de los descuentos (50 % estudiante, 30 % egresado) se verifican contra el SIA; 0 descuentos sin verificación. |
-| **OB-05** | Evitar cobros duplicados y dinero retenido injustamente. | 0 reservas pagadas dos veces; 100 % de los pagos tardíos sin cupo o posteriores al inicio del evento se reembolsan y notifican. |
-| **OB-06** | Reducir el esfuerzo de gestión del organizador. | Un organizador crea, publica, consulta y cancela un evento sin apoyo técnico. |
+| ID | Objetivo | Medida de éxito | Atributo de calidad que implica |
+|---|---|---|---|
+| **OB-01** | Eliminar la venta en efectivo y las filas de taquilla. | 100 % de las boletas nuevas se venden y cobran en línea; 0 listas impresas. | Adecuación funcional / Capacidad de interacción (operabilidad) |
+| **OB-02** | Eliminar la sobreventa. | 0 boletas vendidas o reservadas por encima del aforo de una localidad, incluso con compras simultáneas. | Fiabilidad (ausencia de fallos e integridad de cupo) |
+| **OB-03** | Cambiar de pasarela o de mensajería sin riesgo para el negocio. | La universidad cambia de proveedor en un día de trabajo, sin suspender la venta de boletas y con las reglas de cupos, descuentos y reembolsos funcionando. | Mantenibilidad (modificabilidad y modularidad) |
+| **OB-04** | Cobrar la tarifa correcta a cada tipo de público. | 100 % de los descuentos (50 % estudiante, 30 % egresado) se verifican contra el SIA; 0 descuentos sin verificación. | Compatibilidad (interoperabilidad) y adecuación funcional |
+| **OB-05** | Evitar cobros duplicados y dinero retenido injustamente. | 0 reservas pagadas dos veces; 100 % de los pagos tardíos sin cupo o posteriores al inicio del evento se reembolsan y notifican. | Fiabilidad (ausencia de fallos) y seguridad (integridad transaccional) |
+| **OB-06** | Reducir el esfuerzo de gestión del organizador. | Un organizador crea, publica, consulta y cancela un evento sin apoyo técnico. | Capacidad de interacción (operabilidad y autodescriptividad) |
 
 ## 3. Alcance
 

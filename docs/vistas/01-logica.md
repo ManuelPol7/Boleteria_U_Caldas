@@ -4,7 +4,7 @@
 
 ## 1. Presentación principal
 
-Muestra los conceptos del negocio y cómo se relacionan, no las clases técnicas ni tablas de base de datos. Son pocas abstracciones, solo con sus atributos clave, sin métodos ni anotaciones de persistencia. Las multiplicidades y restricciones reflejan las reglas del negocio (`RN-02`): una reserva agrupa entre `1..4` boletas por evento, vence a los 10 minutos (`OB-06`, `ADR-005`) y solo una boleta de la reserva recibe el descuento académico verificado con el SIA (`OB-04`). Estas abstracciones viven en `nucleo/dominio/` (entidades puras de Arquitectura Hexagonal, `ADR-001`).
+Muestra los conceptos del negocio y cómo se relacionan, no las clases técnicas ni tablas de base de datos. Son pocas abstracciones, solo con sus atributos clave, sin métodos ni anotaciones de persistencia. Las multiplicidades y restricciones reflejan las reglas del negocio (`RN-02`): una reserva agrupa entre `1..4` boletas, vence a los 10 minutos (`RN-02`, `RT-05`, `EAC-03`, `ADR-005`), un comprador puede acumular máximo 4 boletas por evento (sumando reservas vigentes y boletas pagadas) y solo una boleta **por evento** (la del propio comprador, considerando todas sus reservas vigentes y boletas pagadas en ese evento) recibe el descuento académico verificado con el SIA (`OB-04`, `RN-02`). Estas abstracciones viven en `nucleo/dominio/` (entidades puras de Arquitectura Hexagonal, `ADR-001`).
 
 Diagrama: [diagramas/01-logica.puml](../diagramas/01-logica.puml)
 
@@ -12,12 +12,14 @@ Diagrama: [diagramas/01-logica.puml](../diagramas/01-logica.puml)
 
 | Entidad | Qué representa | Atributos clave | Regla del negocio |
 |---|---|---|---|
-| Evento | Actividad cultural organizada por la universidad | nombre, fecha, horaInicio, lugar, estado | Fechas y horas en `America/Bogota` (`UTC-5`, `S-06`). Solo es visible en cartelera y admite reservas cuando está `publicado`; al `cancelado` se anulan reservas y se reembolsan boletas (`CU-02`, `CU-09`). Desde `horaInicio` cierra la venta (`PA-04`). |
-| Localidad | Zona o sección con aforo independiente dentro de un evento | nombre, aforo, precioCOP | No puede tener más boletas pagadas más reservas vigentes que su `aforo` (`OB-02`, `EAC-02`). No se modifica tras publicar el evento (`CU-02`, `S-06`). |
-| Comprador | Persona que adquiere o consulta boletas sin cuenta con contraseña | documento, correo, celular, tipoPublico, consentimientoDatos | Minimización de datos Ley 1581 (`RN-04`, `S-10`): solo recolecta `documento`, `correo` y `celular` con autorización previa. `tipoPublico` puede ser `ESTUDIANTE`, `EGRESADO`, `AMBOS` o `EXTERNO` según el SIA (`S-02`, `ADR-006`). |
-| Reserva | Apartado temporal de cupos en una localidad | codigo, cantidadBoletas, valorTotalCOP, descuentoAplicadoCOP, fechaCreacion, expiraEn, estado | Mínimo 1 y máximo 4 boletas acumuladas por comprador y evento (`RN-02`). Vence exactamente 10 minutos después de `fechaCreacion` (`ADR-005`). |
+| Evento | Actividad cultural organizada por la universidad | nombre, fecha, horaInicio, lugar, estado | Fechas y horas en `America/Bogota` (`UTC-5`, `S-06`). Solo es visible en cartelera y admite reservas cuando está `publicado`; al pasar a `cancelado` se anulan reservas y se reembolsan boletas (`CU-02`, `CU-09`). Desde `horaInicio` cierra la venta (`PA-04`). |
+| Localidad | Zona o sección con aforo independiente dentro de un evento | nombre, aforo, precioCOP | No puede tener más boletas pagadas más boletas en reservas vigentes que su `aforo` (`OB-02`, `EAC-02`). No se modifica tras publicar el evento (`CU-02`, `S-06`). El tope de 4 boletas y el máximo de 1 descuento por comprador aplican de forma acumulada sobre todas las localidades del mismo `Evento`. |
+| Comprador | Persona que adquiere o consulta boletas sin cuenta con contraseña | documento, correo, celular, tipoPublico, consentimientoDatos | Minimización de datos Ley 1581 (`RN-04`, `S-10`): solo recolecta `documento`, `correo` y `celular` con autorización previa. `tipoPublico` (`ESTUDIANTE`, `EGRESADO`, `AMBOS` o `EXTERNO`) se consulta en el SIA por `documento` al reservar (`CU-04`, `S-02`, `ADR-006`). |
+| Reserva | Apartado temporal de cupos en una localidad | codigo, cantidadBoletas, valorTotalCOP, descuentoAplicadoCOP, fechaCreacion, expiraEn, estado | Tiene de 1 a 4 boletas en un solo evento y una sola localidad (`RN-02`). El sistema valida contra el `Evento` que el `Comprador` no supere 4 boletas acumuladas (reservas vigentes + boletas pagadas) ni aplique más de 1 boleta con descuento en ese evento. Vence exactamente 10 minutos después de `fechaCreacion` (`ADR-005`). |
 | Pago | Intento o transacción de cobro asociada a una reserva | referenciaExterna, pasarelaId, montoCOP, estado, fechaRegistro | Una reserva no admite dos pagos simultáneos en estado `pendiente` (`EAC-06`, `RN-05`). Conserva `pasarelaId` y `referenciaExterna` para reembolsar por el mismo medio original (`S-09`, `ADR-006`). |
 | Boleta | Comprobante individual de entrada generado tras pago aprobado | codigoUnico, precioPagadoCOP, esTarifaPreferencial, estado | Se emite una por cada cupo de la reserva pagada (`CU-05`, `CU-06`). `codigoUnico` es aleatorio y no consecutivo para evitar falsificación (`RT-09`, `EAC-04`, `PA-07`). |
+
+**Nota sobre `Organizador`:** según `S-04` y `vision.md` (alcance), el MVP opera con un único rol administrativo precargado en el script de demostración (`RT-08`) sin cuentas ni permisos multi-organizador; por ello `Organizador` actúa como actor del sistema (`contexto.md`, `CU-01`, `CU-02`, `CU-08`, `CU-09`) y no requiere una entidad propia con ciclo de vida o reglas de negocio dentro del modelo de dominio.
 
 **Ciclo de vida del Evento:**
 
@@ -43,26 +45,34 @@ Diagrama: [diagramas/01-logica.puml](../diagramas/01-logica.puml)
 | pendiente | Cobro enviado a la pasarela, esperando confirmación (`CU-05`) | aprobado, rechazado |
 | aprobado | Cobro confirmado por la pasarela (`CU-05`, `CU-06`) | reembolsado |
 | rechazado | Cobro denegado por la pasarela; la reserva sigue vigente para reintentar si no ha expirado (`CU-05`, `CU-07`) | (final) |
-| reembolsado | Devolución solicitada por pago tardío sin cupo/evento iniciado (`CU-06`) o cancelación (`CU-09`) | (final) |
+| reembolsado | Devolución solicitada por pago tardío sin cupo o posterior al inicio del evento (`CU-06`) o por cancelación del evento (`CU-09`) | (final) |
+
+*Nota sobre confirmación tardía (`CU-06`):* cuando la pasarela confirma un pago `pendiente` después de vencer la reserva y no hay cupo o el evento ya inició, el pago aprobado por la pasarela transiciona **`pendiente → aprobado → reembolsado`** mediante reembolso automático inmediato sobre el mismo `pasarelaId` (`OB-05`, `S-09`).
+
+**Ciclo de vida de la Boleta:**
+
+| Estado | Significado | Transiciones válidas |
+|---|---|---|
+| emitida | Boleta válida generada al aprobarse el pago de la reserva (`CU-05`, `CU-06`) | anulada |
+| anulada | Boleta invalidada tras la cancelación del evento y reembolso del pago asociado (`CU-09`) | (final) |
 
 ## 3. Justificación
 
 - `CU-01` a `CU-09` y `RN-02`: originan las seis entidades centrales (`Evento`, `Localidad`, `Comprador`, `Reserva`, `Pago`, `Boleta`) y sus invariantes en pesos colombianos (COP).
 - `OB-02`, `EAC-02`, `PA-06` y `ADR-005`: la relación entre `Localidad` y `Reserva` con marca `expiraEn` permite calcular el cupo disponible sin sobreventa.
-- `OB-04`, `EAC-05`, `S-02` y `ADR-006`: `tipoPublico` en `Comprador` y `esTarifaPreferencial` en `Boleta` aseguran que el 50 % (estudiante o ambos) o 30 % (egresado) se aplique a una sola boleta por evento.
+- `OB-04`, `EAC-05`, `S-02` y `ADR-006`: `tipoPublico` consultado en el SIA y `esTarifaPreferencial` en `Boleta` aseguran que el 50 % (estudiante o ambos) o 30 % (egresado) se aplique a **máximo una boleta por comprador y evento**.
 - `OB-05`, `EAC-06`, `RN-05`, `S-09` y `ADR-006`: separar `Pago` de `Reserva` y guardar `pasarelaId` evita cobros duplicados mientras hay un pago `pendiente` y garantiza reembolsos íntegros por el mismo proveedor.
 - `RN-04` y `S-10`: `Comprador` almacena únicamente `documento`, `correo`, `celular` y la marca `consentimientoDatos` exigida por la Ley 1581 de 2012.
 - `RT-09`, `EAC-04` y `PA-07`: `Boleta` persiste el `codigoUnico` no predecible a partir del cual se renderiza el QR.
 
 ## 4. Comportamiento
 
-Los diagramas de secuencia cambian el estado de estas entidades:
-- [cu01-registrar-evento.puml](../diagramas/secuencias/cu01-registrar-evento.puml) crea `Evento` en `borrador` y sus `Localidad`.
-- [cu02-publicar-evento.puml](../diagramas/secuencias/cu02-publicar-evento.puml) pasa `Evento` a `publicado`.
-- [cu04-reservar-boletas.puml](../diagramas/secuencias/cu04-reservar-boletas.puml) crea `Comprador` (con `consentimientoDatos`) y `Reserva` en estado `vigente` con `expiraEn = ahora + 10 min`.
-- [cu05-pagar-reserva.puml](../diagramas/secuencias/cu05-pagar-reserva.puml) registra `Pago` (`pendiente` → `aprobado`/`rechazado`), pasa `Reserva` a `pagada` y emite las `Boleta`.
-- [cu06-confirmar-pago-tardio.puml](../diagramas/secuencias/cu06-confirmar-pago-tardio.puml) evalúa cupo y hora de inicio para pasar `Reserva` a `pagada` o `Pago` a `reembolsado`.
-- [cu09-cancelar-evento.puml](../diagramas/secuencias/cu09-cancelar-evento.puml) lleva `Evento` a `cancelado`, anula `Boleta` y reembolsa cada `Pago` aprobado.
+Las transiciones de estado en las entidades ocurren en los flujos de negocio:
+- En `CU-01` y `CU-02`, el organizador registra `Evento` en estado `borrador` con sus `Localidad` y luego lo pasa a `publicado`.
+- [cu04-reservar-boletas.puml](../diagramas/secuencias/cu04-reservar-boletas.puml) registra o actualiza `Comprador` (con `consentimientoDatos`) y crea `Reserva` en estado `vigente` con `expiraEn = ahora + 10 min`, validando el límite de 4 boletas y 1 descuento por evento.
+- [cu05-pagar-reserva.puml](../diagramas/secuencias/cu05-pagar-reserva.puml) registra `Pago` (`pendiente` → `aprobado` / `rechazado`), pasa `Reserva` a `pagada` y emite las `Boleta` en estado `emitida`.
+- [cu06-confirmar-pago-tardio.puml](../diagramas/secuencias/cu06-confirmar-pago-tardio.puml) evalúa cupo y `horaInicio` para confirmar `Reserva` (`pagada`) y emitir `Boleta`, o pasar `Pago` (`pendiente → aprobado → reembolsado`).
+- [cu09-cancelar-evento.puml](../diagramas/secuencias/cu09-cancelar-evento.puml) lleva `Evento` a `cancelado`, anula reservas vigentes y `Boleta` (`anulada`) y reembolsa cada `Pago` aprobado (`reembolsado`).
 
 ## 5. Vistas relacionadas
 

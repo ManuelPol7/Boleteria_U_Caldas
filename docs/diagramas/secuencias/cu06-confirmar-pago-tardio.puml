@@ -1,0 +1,79 @@
+@startuml cu06-confirmar-pago-tardio
+title ESC-03: CU-06 Confirmación asíncrona de pago tardío (EAC-01, EAC-02, EAC-03, OB-05, S-09, ADR-005, ADR-006)
+skinparam backgroundColor #17375E
+skinparam defaultFontName Arial
+skinparam defaultFontColor white
+skinparam titleFontColor white
+skinparam shadowing false
+skinparam ParticipantPadding 20
+skinparam BoxPadding 10
+skinparam wrapWidth 230
+skinparam maxMessageSize 230
+skinparam responseMessageBelowArrow true
+skinparam sequenceMessageAlign left
+skinparam NoteTextAlignment left
+skinparam SequenceGroupBodyBackgroundColor transparent
+skinparam ArrowColor white
+skinparam ArrowFontColor white
+skinparam sequence {
+  LifeLineBorderColor white
+  LifeLineBackgroundColor #4F81BD
+  ParticipantBackgroundColor #4F81BD
+  ParticipantBorderColor white
+  ParticipantFontColor white
+  ActorBackgroundColor #4F81BD
+  ActorBorderColor white
+  ActorFontColor white
+  GroupBackgroundColor #1F4E8C
+  GroupBorderColor white
+  GroupFontColor white
+  BoxBackgroundColor #1F4E8C
+}
+skinparam note {
+  BackgroundColor #FFF2CC
+  BorderColor #C00000
+  FontColor #C00000
+}
+
+participant "Pasarela de pago\n(o Simulador demo)" as Ext
+participant "API Backend" as API
+participant "PuertoReloj" as Reloj
+participant "PostgreSQL" as DB
+participant "PuertoGeneradorQR\n(Código + QR)" as QR
+participant "PuertoPasarelaPago\n(por pasarelaId)" as Pasarela
+participant "PuertoMensajeria" as Mensajeria
+
+Ext ->> API : POST /webhooks/pagos/{pasarelaId} (referenciaExterna, estado: aprobado|rechazado)
+
+API -> DB : BEGIN TRANSACTION
+API -> DB : SELECT Evento, Localidad, Reserva, Pago FOR UPDATE (orden canónico ADR-005)
+API -> Reloj : ahora()
+Reloj --> API : fechaHoraActual
+
+alt pasarela informa "rechazado"
+  API -> DB : actualiza Pago="rechazado" (si expiraEn > fechaHoraActual, Reserva sigue "vigente")
+  API -> DB : COMMIT
+  API --> Ext : 200 rechazo registrado; desbloquea reintento si reserva vigente
+else pasarela informa "aprobado" y reserva vigente (expiraEn > fechaHoraActual) antes de horaInicio
+  API -> QR : generarCodigosUnicos(cantidad) y generarImagenesQR()
+  QR --> API : codigosCriptograficos[] + qrDataURL[]
+  API -> DB : Pago="aprobado", Reserva="pagada", INSERT Boleta[] (emitida); COMMIT
+  API -> Mensajeria : enviarBoletasQR(comprador, boletasConQR)
+  API --> Ext : 200 compra confirmada dentro de plazo
+else pasarela informa "aprobado", reserva vencida, fechaHoraActual < horaInicio y cupoDisponible >= cantidad
+  API -> QR : generarCodigosUnicos(cantidad) y generarImagenesQR()
+  QR --> API : codigosCriptograficos[] + qrDataURL[]
+  API -> DB : Pago="aprobado", Reserva="pagada", INSERT Boleta[] (emitida); COMMIT
+  API -> Mensajeria : enviarBoletasQR(comprador, boletasConQR)
+  API --> Ext : 200 confirmación tardía aceptada por cupo disponible
+else pasarela informa "aprobado", pero sin cupo o fechaHoraActual >= horaInicio
+  API -> DB : Pago="aprobado" -> "reembolsado", Reserva="vencida"; COMMIT (libera lock)
+  API -> Pasarela : solicitarReembolso(pago.pasarelaId, pago.referenciaExterna, montoCOP)
+  Pasarela --> API : reembolso ejecutado por el mismo medio (S-09)
+  API -> Mensajeria : notificarReembolso(comprador, motivo)
+  Mensajeria --> API : aviso de reembolso registrado en consola/log
+  API --> Ext : 200 pago tardío reembolsado automáticamente
+end
+
+note across : Ninguna confirmación tardía provoca sobreventa ni retiene dinero sin boletas (EAC-02, OB-05, S-09).
+@enduml

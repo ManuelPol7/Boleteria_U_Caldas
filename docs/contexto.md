@@ -12,12 +12,12 @@ Diagrama: [diagramas/contexto.puml](diagramas/contexto.puml)
 
 | Elemento | Tipo | Rol o responsabilidad | Interacción con el sistema |
 |---|---|---|---|
-| Comprador | Persona | Estudiante, egresado o público general que consulta la cartelera, reserva de 1 a 4 boletas, paga y descarga sus boletas con QR (`CU-03`, `CU-04`, `CU-05`, `CU-07`) | Navegador web (HTTP / JSON) |
-| Organizador | Persona | Administrador cultural que crea eventos en borrador, los publica, consulta aforo/reservas y cancela eventos (`CU-01`, `CU-02`, `CU-08`, `CU-09`) | Navegador web (HTTP / JSON) |
+| Comprador | Persona | Estudiante, egresado o público general que consulta la cartelera, reserva de 1 a 4 boletas, paga y descarga sus boletas con QR (`CU-03`, `CU-04`, `CU-05`, `CU-07`) | Aplicación web (HTTP) |
+| Organizador | Persona | Administrador cultural que crea eventos en borrador, los publica, consulta aforo/reservas y cancela eventos (`CU-01`, `CU-02`, `CU-08`, `CU-09`) | Aplicación web (HTTP) |
 | Sistema de boletería universitaria | Sistema en alcance | Gestiona eventos, aforos sin sobreventa, reservas temporales de 10 minutos, cobros, reembolsos y emisión de boletas con QR | Centraliza todas las interacciones |
-| SIA | Sistema externo | Sistema de Información Académica consultado para verificar si el documento del comprador corresponde a estudiante (50 %), egresado (30 %), ambos (50 %) o externo (`OB-04`, `ADR-006`) | Consulta síncrona (simulada por adaptador) |
-| Pasarelas de pago | Sistema externo | Proveedores intercambiables por configuración (al menos dos simulados) que procesan cobros (`aprobado`, `rechazado`, `pendiente`), envían confirmaciones tardías y ejecutan reembolsos (`OB-03`, `CU-05`, `CU-06`, `ADR-006`) | Invocación de cobro/reembolso y webhook HTTP |
-| Servicio de mensajería | Sistema externo | Canal intercambiable por configuración que entrega al comprador sus boletas con código QR o notificaciones de reembolso/cancelación (`CU-07`, `CU-09`, `ADR-006`) | Envío de notificación (simulado en consola/log) |
+| SIA | Sistema externo | Sistema de Información Académica consultado para verificar si el documento del comprador corresponde a estudiante (50 %), egresado (30 %), ambos (50 %) o externo (`OB-04`, `ADR-006`) | Consulta síncrona (simulada) |
+| Pasarelas de pago | Sistema externo | Proveedores intercambiables por configuración (al menos dos simulados) que procesan cobros (`aprobado`, `rechazado`, `pendiente`), envían confirmaciones tardías y ejecutan reembolsos (`OB-03`, `CU-05`, `CU-06`, `ADR-006`) | Cobro / reembolso (simulado) y Webhook HTTP / JSON |
+| Servicio de mensajería | Sistema externo | Canal intercambiable por configuración que entrega al comprador sus boletas con código QR o notificaciones de reembolso/cancelación (`CU-07`, `CU-09`, `ADR-006`) | Notificación (simulada en consola/log) |
 
 ## 3. Justificación
 
@@ -27,10 +27,11 @@ Diagrama: [diagramas/contexto.puml](diagramas/contexto.puml)
 
 ## 4. Comportamiento
 
-Aquí inician los escenarios del `+1`:
+Aquí inician los escenarios del `+1` (ver inventario en [drivers.md](drivers.md#7-escenarios-1)):
 - [cu04-reservar-boletas.puml](diagramas/secuencias/cu04-reservar-boletas.puml): el `Comprador` inicia la reserva y el sistema consulta el `SIA`.
 - [cu05-pagar-reserva.puml](diagramas/secuencias/cu05-pagar-reserva.puml): el `Comprador` paga mediante las `Pasarelas de pago` y recibe boletas vía `Servicio de mensajería`.
 - [cu06-confirmar-pago-tardio.puml](diagramas/secuencias/cu06-confirmar-pago-tardio.puml): las `Pasarelas de pago` notifican asíncronamente un pago tardío al sistema.
+- [cu09-cancelar-evento.puml](diagramas/secuencias/cu09-cancelar-evento.puml): el `Organizador` cancela el evento, dispara reembolsos hacia las `Pasarelas de pago` y notifica vía `Servicio de mensajería`.
 
 ## 5. Vistas relacionadas
 
