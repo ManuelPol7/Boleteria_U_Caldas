@@ -40,7 +40,7 @@
       Escenarios: "Registrar en un solo paso un evento en borrador con varias localidades válidas", "Permitir registrar un nuevo evento aunque coincida en nombre, fecha, hora y lugar con otro previo", "Rechazar el registro cuando una localidad tiene datos incompletos o aforo no positivo", "Rechazar el registro cuando una localidad tiene un precio en COP igual a cero o negativo"
       Depende de: T-04
 
-- [ ] T-09 Mapeador explícito y RepositorioEventosPostgres con SQL parametrizado
+- [x] T-09 Mapeador explícito y RepositorioEventosPostgres con SQL parametrizado
       Archivos: src/backend/adaptadores/salida/persistencia-postgres/mapeador-evento.ts, src/backend/adaptadores/salida/persistencia-postgres/repositorio-eventos-postgres.ts
       Escenarios: "Registrar en un solo paso un evento en borrador con varias localidades válidas", "Registrar un evento en borrador con una única localidad válida", "Permitir registrar un nuevo evento aunque coincida en nombre, fecha, hora y lugar con otro previo"
       Depende de: T-08
