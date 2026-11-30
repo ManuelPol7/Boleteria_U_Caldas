@@ -30,7 +30,7 @@
       Escenarios: "Registrar en un solo paso un evento en borrador con varias localidades válidas", "Registrar un evento en borrador con una única localidad válida", "Permitir registrar un nuevo evento aunque coincida en nombre, fecha, hora y lugar con otro previo", "Rechazar el registro cuando faltan datos obligatorios del evento", "Rechazar el registro cuando el evento no incluye al menos una localidad", "Rechazar el registro cuando una localidad tiene datos incompletos o aforo no positivo", "Rechazar el registro cuando una localidad tiene un precio en COP igual a cero o negativo", "Rechazar el registro cuando se repiten nombres de localidad en el mismo evento sin distinguir mayúsculas ni espacios extremos", "Rechazar el registro cuando la fecha y hora de inicio no son estrictamente posteriores a la fecha y hora actual", "EAC-03 Validar vigencia temporal al registrar borrador adelantando el reloj controlable sin espera en tiempo real"
       Depende de: T-04, T-05
 
-- [ ] T-07 Adaptadores de reloj del sistema y reloj controlable de demostración
+- [x] T-07 Adaptadores de reloj del sistema y reloj controlable de demostración
       Archivos: src/backend/adaptadores/salida/reloj/control-reloj-demo.ts, src/backend/adaptadores/salida/reloj/adaptador-reloj-sistema.ts, src/backend/adaptadores/salida/reloj/adaptador-reloj-controlable.ts
       Escenarios: "Rechazar el registro cuando la fecha y hora de inicio no son estrictamente posteriores a la fecha y hora actual", "EAC-03 Validar vigencia temporal al registrar borrador adelantando el reloj controlable sin espera en tiempo real"
       Depende de: T-04
