@@ -1,6 +1,6 @@
 # Tareas: 001 Registrar evento en borrador
 
-- [ ] T-01 Configuración inicial del backend Node.js y TypeScript estricto
+- [x] T-01 Configuración inicial del backend Node.js y TypeScript estricto
       Archivos: package.json, tsconfig.json, .env.example, .gitignore
       Escenarios: Soporte transversal de compilación estricta y variables de entorno (.env) para todos los escenarios de spec.md
       Depende de: ninguna
