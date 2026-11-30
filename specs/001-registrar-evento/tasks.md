@@ -20,7 +20,7 @@
       Escenarios: "Registrar en un solo paso un evento en borrador con varias localidades válidas", "Rechazar el registro cuando la fecha y hora de inicio no son estrictamente posteriores a la fecha y hora actual", "EAC-03 Validar vigencia temporal al registrar borrador adelantando el reloj controlable sin espera en tiempo real"
       Depende de: T-03
 
-- [ ] T-05 Puerto primario PuertoGestionEventos y DTO de entrada/salida
+- [x] T-05 Puerto primario PuertoGestionEventos y DTO de entrada/salida
       Archivos: src/backend/nucleo/puertos/entrada/puerto-gestion-eventos.ts
       Escenarios: "Registrar en un solo paso un evento en borrador con varias localidades válidas", "Registrar un evento en borrador con una única localidad válida"
       Depende de: T-03
