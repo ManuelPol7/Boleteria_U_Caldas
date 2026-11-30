@@ -2,9 +2,9 @@
 
 **Equipo:** CS·Code Solutions  
 **Proyecto:** Sistema de boletería para los eventos culturales de la Universidad de Caldas  
-**Iteración:** Iteración 1 (sábado 28 de noviembre al viernes 4 de diciembre de 2026)  
-**Plazo interno de cierre de tareas:** miércoles 2 de diciembre de 2026 (2 días antes de la revisión, según [normas.md](../../equipo/normas.md#6-entregas-internas))  
-**Fecha de la sesión:** 28/11/2026 (actualizada con descomposición completa el 29/11/2026) · **Modalidad:** Presencial / Videollamada  
+**Iteración:** Iteración 1 (sábado 28 al lunes 30 de noviembre de 2026 — comprimida a 3 días; alcance real: cierre de Semana 0 y fases Especificar/Planear/Descomponer de los 5 casos de uso priorizados)  
+**Plazo interno de cierre de tareas:** no aplica a esta iteración (no incluyó tareas de implementación); se fijará al planear la Iteración 2  
+**Fecha de la sesión:** 28/11/2026 (actualizada con descomposición completa el 29/11/2026, y con esta corrección de alcance el 30/11/2026) · **Modalidad:** Presencial / Videollamada  
 **Convoca y registra:** Daniel Cardona (Líder de equipo)  
 **Conduce capacidad y selección:** Camilo Niño (Gerente de planeación)
 
@@ -24,11 +24,15 @@
 
 ## 2. Objetivo de la Iteración 1 (`v0.1`)
 
-Construir y validar de extremo a extremo (`PostgreSQL local + API Fastify Hexagonal + SPA React/Vite`) el andamiaje fundacional del sistema y los primeros cinco casos de uso del flujo principal: registro de eventos en borrador (`CU-01`), publicación en cartelera (`CU-02`), consulta pública con cupo vigente (`CU-03`), reserva temporal con consulta al SIA y control de concurrencia `SELECT ... FOR UPDATE` (`CU-04`), y pago de reserva intercambiable por `.env` entre dos pasarelas simuladas y dos canales de mensajería con emisión de boletas QR (`CU-05`), demostrando además el vencimiento y cierre de venta sin espera mediante el reloj controlable (`RT-05`, `EAC-03`).
+Cerrar la Semana 0 de preparación (visión, drivers, los 6 ADR y las vistas 4+1) y completar las fases de **Especificar, Planear y Descomponer** (SDD) de los cinco casos de uso priorizados del flujo principal: registro de eventos en borrador (`CU-01`), publicación en cartelera (`CU-02`), consulta pública con cupo vigente (`CU-03`), reserva de boletas con consulta al SIA y control de concurrencia (`CU-04`), y pago de reserva intercambiable por `.env` con emisión de boletas QR (`CU-05`) — dejando cada uno con su `spec.md`, `plan.md` y `tasks.md` completos.
+
+**Nota de alcance (corregida el 30/11/2026):** el objetivo más amplio de *construir y validar de extremo a extremo* estos cinco casos de uso —descrito originalmente en este párrafo— corresponde en realidad a la **Iteración 2**. Las secciones 3 a 7 de este documento (capacidad, selección de ítems, desglose de los 57 sub-issues y balance de carga) ya quedan preparadas como el plan preliminar de esa iteración; falta confirmarlas formalmente en su propia planeación.
 
 ---
 
 ## 3. Capacidad del equipo en la Iteración 1
+
+> **Esta sección y las secciones 4, 5, 6 y 7 son el plan preliminar de la Iteración 2** (ver nota de alcance en la sección 2): describen la implementación completa de los 5 casos de uso, que no se ejecutó dentro de los 3 días reales de la Iteración 1. Quedan calculadas por adelantado para agilizar la planeación formal de la Iteración 2.
 
 Se descuenta el tiempo fijo destinado a gestión del rol TSPi, ceremonias semanales/diarias y revisiones cruzadas de Pull Requests (máximo 1 día hábil por PR):
 
@@ -183,6 +187,8 @@ Cada tarea corresponde 1 a 1 con un sub-issue en GitHub Projects y termina en un
 4. **Criterio de terminado (`Definition of Done` para etiqueta `v0.1`):** cada caso de uso incluido cuenta con sus 4 artefactos en `specs/NNN-nombre/` (`spec.md`, `plan.md` aprobado por Gerente de desarrollo, `tasks.md` con `[x]` y `validacion.md` revisado por Gerente de calidad), script `db:seed` operativo (`RT-08`), persistencia real en PostgreSQL y pantallas operativas en React.
 
 ## 8. Firmas de conformidad
+
+*(conformidad registrada el 28-29/11/2026 sobre el plan original; el 30/11/2026 se corrigió el alcance de la Iteración 1 y se reclasificaron las secciones 3 a 7 como plan preliminar de la Iteración 2, según se explica en la sección 2 — ver [revision.md](revision.md) y [retrospectiva.md](retrospectiva.md) de esta misma fecha)*
 
 | Integrante | Rol TSPi | Conforme |
 |---|---|---|
