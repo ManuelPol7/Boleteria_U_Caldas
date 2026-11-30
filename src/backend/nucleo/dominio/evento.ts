@@ -198,3 +198,4 @@ export class Evento {
     return this.instanteInicioBogotaMs;
   }
 }
+
