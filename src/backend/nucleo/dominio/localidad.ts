@@ -1,0 +1,82 @@
+import { ErrorDominio } from './errores';
+
+export interface DatosNuevaLocalidad {
+  nombre: string;
+  aforo: number;
+  precioCOP: number;
+}
+
+export interface DatosLocalidadPersistida extends DatosNuevaLocalidad {
+  id: number;
+}
+
+export class Localidad {
+  public readonly id: number | null;
+  public readonly nombre: string;
+  public readonly aforo: number;
+  public readonly precioCOP: number;
+
+  private constructor(datos: {
+    id: number | null;
+    nombre: string;
+    aforo: number;
+    precioCOP: number;
+  }) {
+    if (datos.id !== null && (!Number.isInteger(datos.id) || datos.id <= 0)) {
+      throw new ErrorDominio(
+        'El identificador de la localidad persistida debe ser un entero positivo.'
+      );
+    }
+
+    const nombreLimpio = typeof datos.nombre === 'string' ? datos.nombre.trim() : '';
+    if (nombreLimpio.length === 0) {
+      throw new ErrorDominio(
+        'Cada localidad debe tener nombre no vacío y un aforo entero estrictamente mayor que 0.'
+      );
+    }
+
+    if (typeof datos.aforo !== 'number' || !Number.isInteger(datos.aforo) || datos.aforo <= 0) {
+      throw new ErrorDominio(
+        'Cada localidad debe tener nombre no vacío y un aforo entero estrictamente mayor que 0.'
+      );
+    }
+
+    if (
+      typeof datos.precioCOP !== 'number' ||
+      !Number.isInteger(datos.precioCOP) ||
+      datos.precioCOP <= 0
+    ) {
+      throw new ErrorDominio(
+        'El precio en COP de cada localidad debe ser un número entero estrictamente mayor que 0.'
+      );
+    }
+
+    this.id = datos.id;
+    this.nombre = nombreLimpio;
+    this.aforo = datos.aforo;
+    this.precioCOP = datos.precioCOP;
+    Object.freeze(this);
+  }
+
+  public static crearNueva(datos: DatosNuevaLocalidad): Localidad {
+    return new Localidad({
+      id: null,
+      nombre: datos.nombre,
+      aforo: datos.aforo,
+      precioCOP: datos.precioCOP,
+    });
+  }
+
+  public static reconstruir(datos: DatosLocalidadPersistida): Localidad {
+    return new Localidad({
+      id: datos.id,
+      nombre: datos.nombre,
+      aforo: datos.aforo,
+      precioCOP: datos.precioCOP,
+    });
+  }
+
+  public obtenerNombreNormalizado(): string {
+    return this.nombre.toLowerCase();
+  }
+}

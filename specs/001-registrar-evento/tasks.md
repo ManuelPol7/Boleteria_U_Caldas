@@ -5,7 +5,7 @@
       Escenarios: Soporte transversal de compilación estricta y variables de entorno (.env) para todos los escenarios de spec.md
       Depende de: ninguna
 
-- [ ] T-02 Error de dominio y entidad Localidad con invariantes de aforo y precio en COP
+- [x] T-02 Error de dominio y entidad Localidad con invariantes de aforo y precio en COP
       Archivos: src/backend/nucleo/dominio/errores.ts, src/backend/nucleo/dominio/localidad.ts
       Escenarios: "Registrar en un solo paso un evento en borrador con varias localidades válidas", "Registrar un evento en borrador con una única localidad válida", "Rechazar el registro cuando una localidad tiene datos incompletos o aforo no positivo", "Rechazar el registro cuando una localidad tiene un precio en COP igual a cero o negativo"
       Depende de: T-01
