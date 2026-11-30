@@ -1,0 +1,20 @@
+# Dependencias
+node_modules/
+src/frontend/node_modules/
+package-lock.json
+src/frontend/package-lock.json
+
+# Compilados
+dist/
+src/frontend/dist/
+*.tsbuildinfo
+
+# Configuración local con credenciales y logs simulados (ADR-006, RN-04, S-01)
+.env
+.env.*
+!.env.example
+*.log
+
+# Sistema operativo e IDE
+.DS_Store
+Thumbs.db
