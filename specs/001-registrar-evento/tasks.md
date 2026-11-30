@@ -15,7 +15,7 @@
       Escenarios: "Registrar en un solo paso un evento en borrador con varias localidades válidas", "Registrar un evento en borrador con una única localidad válida", "Permitir registrar un nuevo evento aunque coincida en nombre, fecha, hora y lugar con otro previo", "Rechazar el registro cuando faltan datos obligatorios del evento", "Rechazar el registro cuando el evento no incluye al menos una localidad", "Rechazar el registro cuando se repiten nombres de localidad en el mismo evento sin distinguir mayúsculas ni espacios extremos", "Rechazar el registro cuando la fecha y hora de inicio no son estrictamente posteriores a la fecha y hora actual", "EAC-03 Validar vigencia temporal al registrar borrador adelantando el reloj controlable sin espera en tiempo real"
       Depende de: T-02
 
-- [ ] T-04 Puertos secundarios PuertoReloj, GestorTransacciones y RepositorioEventos
+- [x] T-04 Puertos secundarios PuertoReloj, GestorTransacciones y RepositorioEventos
       Archivos: src/backend/nucleo/puertos/salida/puerto-reloj.ts, src/backend/nucleo/puertos/salida/gestor-transacciones.ts, src/backend/nucleo/puertos/salida/repositorio-eventos.ts
       Escenarios: "Registrar en un solo paso un evento en borrador con varias localidades válidas", "Rechazar el registro cuando la fecha y hora de inicio no son estrictamente posteriores a la fecha y hora actual", "EAC-03 Validar vigencia temporal al registrar borrador adelantando el reloj controlable sin espera en tiempo real"
       Depende de: T-03
