@@ -4,7 +4,7 @@
 **Proyecto:** Sistema de boletería para los eventos culturales de la Universidad de Caldas  
 **Iteración:** Iteración 1 (sábado 28 de noviembre al viernes 4 de diciembre de 2026)  
 **Plazo interno de cierre de tareas:** miércoles 2 de diciembre de 2026 (2 días antes de la revisión, según [normas.md](../../equipo/normas.md#6-entregas-internas))  
-**Fecha de la sesión:** 28/11/2026 · **Modalidad:** Presencial / Videollamada de arranque  
+**Fecha de la sesión:** 28/11/2026 (actualizada con descomposición completa el 29/11/2026) · **Modalidad:** Presencial / Videollamada  
 **Convoca y registra:** Daniel Cardona (Líder de equipo)  
 **Conduce capacidad y selección:** Camilo Niño (Gerente de planeación)
 
@@ -24,7 +24,7 @@
 
 ## 2. Objetivo de la Iteración 1 (`v0.1`)
 
-Construir y validar de extremo a extremo (`PostgreSQL local + API Fastify Hexagonal + SPA React/Vite`) el andamiaje fundacional del sistema y los primeros cinco casos de uso del flujo principal: registro de eventos en borrador (`CU-01`), publicación en cartelera (`CU-02`), consulta pública con cupo vigente (`CU-03`), reserva temporal con consulta al SIA y control de concurrencia `SELECT ... FOR UPDATE` (`CU-04`), y pago de reserva intercambiable por `.env` entre dos pasarelas simuladas con emisión de boletas QR y mensajería (`CU-05`), demostrando además el vencimiento sin espera mediante el reloj controlable (`RT-05`, `EAC-03`).
+Construir y validar de extremo a extremo (`PostgreSQL local + API Fastify Hexagonal + SPA React/Vite`) el andamiaje fundacional del sistema y los primeros cinco casos de uso del flujo principal: registro de eventos en borrador (`CU-01`), publicación en cartelera (`CU-02`), consulta pública con cupo vigente (`CU-03`), reserva temporal con consulta al SIA y control de concurrencia `SELECT ... FOR UPDATE` (`CU-04`), y pago de reserva intercambiable por `.env` entre dos pasarelas simuladas y dos canales de mensajería con emisión de boletas QR (`CU-05`), demostrando además el vencimiento y cierre de venta sin espera mediante el reloj controlable (`RT-05`, `EAC-03`).
 
 ---
 
@@ -45,17 +45,18 @@ Se descuenta el tiempo fijo destinado a gestión del rol TSPi, ceremonias semana
 
 ## 4. Selección de ítems del Backlog
 
-Todos los casos de uso (`CU-01` a `CU-09`) de [drivers.md](../../drivers.md#1-catálogo-de-casos-de-uso) se registran como issues padre en el tablero de GitHub Projects. La distribución por iteración acordada según la matriz de priorización es:
+Todos los casos de uso (`CU-01` a `CU-09`) de [drivers.md](../../drivers.md#1-catálogo-de-casos-de-uso) están registrados como issues padre en GitHub Projects. La distribución por iteración acordada según la matriz de priorización y la capacidad neta (`47.5 h`) es:
 
 ### 4.1 Seleccionados para la Iteración 1 (`v0.1`)
 
-| ID | Caso de uso | Prioridad en matriz | Carpeta SDD | Estado de descomposición | Horas estimadas |
-|---|---|---|---|---|---:|
-| **CU-01** | Registrar evento en borrador *(incluye andamiaje base del proyecto)* | Hacer ya | [specs/001-registrar-evento/](../../../specs/001-registrar-evento/) | Completado (`T-01` a `T-14`) | **18.0 h** |
-| **CU-02** | Publicar evento | Hacer ya | `specs/002-publicar-evento/` | *(pendiente)* | *(pendiente)* |
-| **CU-03** | Consultar cartelera | Hacer ya | `specs/003-consultar-cartelera/` | *(pendiente)* | *(pendiente)* |
-| **CU-04** | Reservar boletas | Atender primero | `specs/004-reservar-boletas/` | *(pendiente)* | *(pendiente)* |
-| **CU-05** | Pagar una reserva | Atender primero | `specs/005-pagar-reserva/` | *(pendiente)* | *(pendiente)* |
+| ID | Caso de uso | Prioridad en matriz | Carpeta SDD | Sub-issues | Horas estimadas |
+|---|---|---|---|---:|---:|
+| **CU-01** | Registrar evento en borrador *(incluye andamiaje base)* | Hacer ya | [specs/001-registrar-evento/](../../../specs/001-registrar-evento/) | 14 (`T-01`..`T-14`) | **18.0 h** |
+| **CU-02** | Publicar evento | Hacer ya | [specs/002-publicar-evento/](../../../specs/002-publicar-evento/) | 7 (`T-01`..`T-07`) | **4.0 h** |
+| **CU-03** | Consultar cartelera | Hacer ya | [specs/003-consultar-cartelera/](../../../specs/003-consultar-cartelera/) | 10 (`T-01`..`T-10`) | **6.0 h** |
+| **CU-04** | Reservar boletas | Atender primero | [specs/004-reservar-boletas/](../../../specs/004-reservar-boletas/) | 13 (`T-01`..`T-13`) | **9.5 h** |
+| **CU-05** | Pagar una reserva | Atender primero | [specs/005-pagar-reserva/](../../../specs/005-pagar-reserva/) | 13 (`T-01`..`T-13`) | **10.0 h** |
+| **Total Iteración 1** | | | | **57 sub-issues** | **47.5 h** |
 
 ### 4.2 Diferidos en Backlog para la Iteración 2 (`v1.0`)
 
@@ -68,9 +69,9 @@ Todos los casos de uso (`CU-01` a `CU-09`) de [drivers.md](../../drivers.md#1-ca
 
 ---
 
-## 5. Desglose de tareas estimadas (sub-issues `<= 4 horas`)
+## 5. Desglose completo de tareas estimadas (57 sub-issues `<= 4 horas`)
 
-Cada tarea corresponde 1 a 1 con un sub-issue en GitHub Projects y termina en un commit individual (`T-XX ... (CU-NN)`). Ninguna tarea individual supera el límite máximo de **4.0 horas**.
+Cada tarea corresponde 1 a 1 con un sub-issue en GitHub Projects y termina en un commit individual (`T-XX ... (CU-NN)`). Ninguna tarea individual supera las **2.5 horas** (cumpliendo con holgura el tope máximo de **4.0 horas**).
 
 ### 5.1 `CU-01` — Registrar evento en borrador ([tasks.md](../../../specs/001-registrar-evento/tasks.md))
 
@@ -92,38 +93,94 @@ Cada tarea corresponde 1 a 1 con un sub-issue en GitHub Projects y termina en un
 | `T-14` | Validación extremo a extremo escenario por escenario (`validacion.md` spec 001) | Validación SDD | Jacobo Arroyave | 1.0 h |
 | **Subtotal `CU-01`** | | | | **18.0 h** |
 
-### 5.2 `CU-02` — Publicar evento
-- *(pendiente — se completará al generar `specs/002-publicar-evento/tasks.md`)*
+### 5.2 `CU-02` — Publicar evento ([tasks.md](../../../specs/002-publicar-evento/tasks.md))
 
-### 5.3 `CU-03` — Consultar cartelera
-- *(pendiente — se completará al generar `specs/003-consultar-cartelera/tasks.md`)*
+| Sub-issue | Descripción corta de la tarea | Capa / Frente | Responsable | Estimación |
+|---|---|---|---|---:|
+| `T-01` | Regla de publicación en entidad `Evento`, inmutabilidad de `Localidad` y error no encontrado | Dominio | Jacobo Arroyave | 0.5 h |
+| `T-02` | Ampliación de puertos `PuertoGestionEventos` y `RepositorioEventos` para publicar | Puertos | Camilo Niño | 0.5 h |
+| `T-03` | Caso de uso `GestionEventosUseCase` para publicar evento | Caso de uso | Manuel Hurtado | 0.5 h |
+| `T-04` | Búsqueda con bloqueo y actualización de estado en `RepositorioEventosPostgres` | Adaptador PostgreSQL | Manuel Portilla | 0.5 h |
+| `T-05` | Endpoint HTTP de publicación en `ControladorHTTPOrganizador` y `ContenedorComposicion` | Adaptador HTTP | Manuel Hurtado | 0.5 h |
+| `T-06` | Acción de publicación y visualización de localidades en solo lectura en `/organizador` | Frontend SPA | Daniel Cardona | 1.0 h |
+| `T-07` | Validación funcional y arquitectónica extremo a extremo de la spec 002 (`validacion.md`) | Validación SDD | Camilo Niño | 0.5 h |
+| **Subtotal `CU-02`** | | | | **4.0 h** |
 
-### 5.4 `CU-04` — Reservar boletas
-- *(pendiente — se completará al generar `specs/004-reservar-boletas/tasks.md`)*
+### 5.3 `CU-03` — Consultar cartelera ([tasks.md](../../../specs/003-consultar-cartelera/tasks.md))
 
-### 5.5 `CU-05` — Pagar una reserva
-- *(pendiente — se completará al generar `specs/005-pagar-reserva/tasks.md`)*
+| Sub-issue | Descripción corta de la tarea | Capa / Frente | Responsable | Estimación |
+|---|---|---|---|---:|
+| `T-01` | Cálculo de cupo disponible en `Localidad` y reglas de cierre de venta y orden en `Evento` | Dominio | Jacobo Arroyave | 0.5 h |
+| `T-02` | Puertos secundarios `RepositorioEventos` (publicados) y `RepositorioReservas` (ocupación) | Puertos salida | Camilo Niño | 0.5 h |
+| `T-03` | Puerto primario `PuertoConsultaBoleteria` y DTO explícitos de cartelera | Puertos entrada | Camilo Niño | 0.5 h |
+| `T-04` | Caso de uso `ConsultarBoleteriaUseCase` para consultar cartelera pública | Caso de uso | Manuel Hurtado | 0.5 h |
+| `T-05` | Consulta de eventos publicados y orden de localidades en `RepositorioEventosPostgres` | Adaptador PostgreSQL | Manuel Portilla | 0.5 h |
+| `T-06` | Tablas idempotentes `compradores`/`reservas` en `esquema.sql` y `RepositorioReservasPostgres` | Adaptador PostgreSQL | Manuel Portilla | 1.0 h |
+| `T-07` | `ControladorHTTPComprador` con endpoint público `GET /api/cartelera` | Adaptador HTTP | Manuel Hurtado | 0.5 h |
+| `T-08` | Ensamblaje de `ConsultarBoleteriaUseCase` y `ControladorHTTPComprador` en `ContenedorComposicion` | Composición | Camilo Niño | 0.5 h |
+| `T-09` | Vista pública `PaginaCartelera` en `/`, cliente API y sincronización con `BarraRelojDemo` | Frontend SPA | Daniel Cardona | 1.0 h |
+| `T-10` | Validación funcional y arquitectónica extremo a extremo de la spec 003 (`validacion.md`) | Validación SDD | Jacobo Arroyave | 0.5 h |
+| **Subtotal `CU-03`** | | | | **6.0 h** |
+
+### 5.4 `CU-04` — Reservar boletas ([tasks.md](../../../specs/004-reservar-boletas/tasks.md))
+
+| Sub-issue | Descripción corta de la tarea | Capa / Frente | Responsable | Estimación |
+|---|---|---|---|---:|
+| `T-01` | Entidad `Comprador`, `TipoPublico` y validación de contacto y consentimiento Ley 1581 | Dominio | Jacobo Arroyave | 0.5 h |
+| `T-02` | Entidad `Reserva` e invariantes de cantidad (`1..4`), vigencia 10 min y tarifas COP | Dominio | Jacobo Arroyave | 1.0 h |
+| `T-03` | Ampliación de invariantes en `Evento` para tope de 4 boletas y 1 descuento por evento | Dominio | Jacobo Arroyave | 0.5 h |
+| `T-04` | Puerto primario `PuertoReservarBoletas` y DTO explícitos de entrada y salida | Puertos entrada | Camilo Niño | 0.5 h |
+| `T-05` | Puerto secundario `PuertoSIA` y ampliación de `RepositorioEventos` y `RepositorioReservas` | Puertos salida | Camilo Niño | 0.5 h |
+| `T-06` | Caso de uso `ReservarBoletasUseCase` con consulta SIA, expiración y transacción | Caso de uso | Manuel Hurtado | 1.0 h |
+| `T-07` | `AdaptadorSIASimulado` con datos semilla de estudiantes, egresados y doble vínculo | Adaptador salida | Manuel Portilla | 0.5 h |
+| `T-08` | Restricciones e índices en `esquema.sql` y mapeadores de `Comprador` y `Reserva` | Adaptador PostgreSQL | Camilo Niño | 1.0 h |
+| `T-09` | Bloqueo canónico `SELECT ... FOR UPDATE` y persistencia en `RepositorioReservasPostgres` | Adaptador PostgreSQL | Camilo Niño | 1.0 h |
+| `T-10` | Endpoint `POST /api/reservas` en `ControladorHTTPComprador` y traducción de errores HTTP | Adaptador HTTP | Manuel Hurtado | 0.5 h |
+| `T-11` | Ensamblaje de `AdaptadorSIASimulado` y `ReservarBoletasUseCase` en `ContenedorComposicion` | Composición | Camilo Niño | 0.5 h |
+| `T-12` | Flujo y formulario de reserva en React conectado desde `PaginaCartelera` con Ley 1581 | Frontend SPA | Daniel Cardona | 1.0 h |
+| `T-13` | Validación funcional y arquitectónica extremo a extremo de la spec 004 (`validacion.md`) | Validación SDD | Jacobo Arroyave | 1.0 h |
+| **Subtotal `CU-04`** | | | | **9.5 h** |
+
+### 5.5 `CU-05` — Pagar una reserva ([tasks.md](../../../specs/005-pagar-reserva/tasks.md))
+
+| Sub-issue | Descripción corta de la tarea | Capa / Frente | Responsable | Estimación |
+|---|---|---|---|---:|
+| `T-01` | Entidades `Pago` y `Boleta` y ampliación de invariantes de pago en `Reserva` | Dominio | Jacobo Arroyave | 1.0 h |
+| `T-02` | Puerto primario `PuertoPagarReserva` y DTO explícitos de resumen económico y cobro | Puertos entrada | Camilo Niño | 0.5 h |
+| `T-03` | Puertos secundarios `PuertoPasarelaPago`, `PuertoMensajeria` y `PuertoGeneradorCodigo`/`QR` | Puertos salida | Camilo Niño | 0.5 h |
+| `T-04` | Puerto `RepositorioPagosYBoletas` y ampliación de `RepositorioReservas` para bloqueo de pago | Puertos salida | Camilo Niño | 0.5 h |
+| `T-05` | Caso de uso `PagarReservaUseCase` con bloqueo corto, cobro, emisión QR y mensajería | Caso de uso | Manuel Hurtado | 1.0 h |
+| `T-06` | Tablas `pagos` y `boletas` en `esquema.sql` con índice de pendiente único y mapeadores | Adaptador PostgreSQL | Camilo Niño | 1.0 h |
+| `T-07` | `RepositorioPagosYBoletasPostgres` y bloqueo `SELECT ... FOR UPDATE` en `RepositorioReservasPostgres` | Adaptador PostgreSQL | Camilo Niño | 1.5 h |
+| `T-08` | Adaptadores simulados intercambiables `AdaptadorPasarelaA` y `AdaptadorPasarelaB` | Adaptador salida | Manuel Portilla | 0.5 h |
+| `T-09` | Adaptadores simulados intercambiables `AdaptadorMensajeriaConsola` y `AdaptadorMensajeriaArchivo` | Adaptador salida | Manuel Portilla | 0.5 h |
+| `T-10` | `AdaptadorGeneradorBoletaQR` con códigos de 128 bits (`node:crypto`) y QR determinista | Adaptador salida | Manuel Portilla | 0.5 h |
+| `T-11` | Endpoints de resumen y `POST /api/reservas/:codigo/pagos` y cableado `.env` en `ContenedorComposicion` | Adaptador HTTP / Comp. | Manuel Hurtado | 0.5 h |
+| `T-12` | Vista `PagarReserva` en React con resumen previo en COP, boletas QR y reintentos/pendiente | Frontend SPA | Daniel Cardona | 1.0 h |
+| `T-13` | Validación funcional y arquitectónica extremo a extremo de la spec 005 (`validacion.md`) | Validación SDD | Jacobo Arroyave | 1.0 h |
+| **Subtotal `CU-05`** | | | | **10.0 h** |
 
 ---
 
-## 6. Balance parcial de capacidad por integrante
+## 6. Balance final de carga por integrante
 
-| Integrante | Capacidad neta (`T-xx`) | Asignado en `CU-01` | Disponible para `CU-02`..`CU-05` |
-|---|---:|---:|---:|
-| Camilo Niño | 13.0 h | 3.0 h | **10.0 h** |
-| Jacobo Arroyave | 10.0 h | 3.5 h | **6.5 h** |
-| Daniel Cardona | 8.0 h | 4.0 h | **4.0 h** |
-| Manuel Hurtado | 8.0 h | 3.0 h | **5.0 h** |
-| Manuel Portilla | 8.5 h | 4.5 h | **4.0 h** |
-| **Total equipo** | **47.5 h** | **18.0 h** | **29.5 h** |
+| Integrante | Capacidad neta (`T-xx`) | `CU-01` | `CU-02` | `CU-03` | `CU-04` | `CU-05` | Total asignado | Saldo |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Camilo Niño | 13.0 h | 3.0 h | 1.0 h | 1.5 h | 3.5 h | 4.0 h | **13.0 h** | 0.0 h |
+| Jacobo Arroyave | 10.0 h | 3.5 h | 0.5 h | 1.0 h | 3.0 h | 2.0 h | **10.0 h** | 0.0 h |
+| Daniel Cardona | 8.0 h | 4.0 h | 1.0 h | 1.0 h | 1.0 h | 1.0 h | **8.0 h** | 0.0 h |
+| Manuel Hurtado | 8.0 h | 3.0 h | 1.0 h | 1.0 h | 1.5 h | 1.5 h | **8.0 h** | 0.0 h |
+| Manuel Portilla | 8.5 h | 4.5 h | 0.5 h | 1.5 h | 0.5 h | 1.5 h | **8.5 h** | 0.0 h |
+| **Total equipo** | **47.5 h** | **18.0 h** | **4.0 h** | **6.0 h** | **9.5 h** | **10.0 h** | **47.5 h** | **0.0 h** |
 
 ---
 
 ## 7. Riesgos de la iteración y acuerdos de proceso
 
-1. **Bloqueo por andamiaje inicial (`CU-01`):** `T-01` a `T-05` son prerrequisito del resto de capas; se prioriza su ejecución y merge en las primeras 24 horas de la iteración.
-2. **Regla de dependencia y calidad en PR (`RT-02`, `RN-03`):** todo PR debe referenciar su sub-issue con `Closes #<id>`, ser aprobado por un integrante distinto del autor en máximo 1 día hábil y fusionarse con **Create a merge commit** o **Rebase and merge** (prohibido *Squash and merge*, según [convenciones-git-sdd-calidad.md](../../equipo/convenciones-git-sdd-calidad.md#23-regla-crítica-de-merge-en-github-no-usar-squash-and-merge)).
-3. **Criterio de terminado (`Definition of Done` para etiqueta `v0.1`):** cada caso de uso incluido cuenta con sus 4 artefactos en `specs/NNN-nombre/` (`spec.md`, `plan.md` aprobado por Gerente de desarrollo, `tasks.md` con `[x]` y `validacion.md` revisado por Gerente de calidad), persistencia real en PostgreSQL y pantallas operativas en React.
+1. **Bloqueo por andamiaje inicial (`CU-01`):** `T-01` a `T-11` de `CU-01` habilitan el resto de casos de uso; se prioriza su ejecución y merge durante las primeras 24–36 horas de la iteración.
+2. **Orden sugerido de integración en `main`:** `CU-01` → `CU-02` → `CU-03` → `CU-04` → `CU-05`, pudiendo adelantar en paralelo las tareas de dominio y puertos (`T-01`..`T-04`) de cada caso de uso en ramas cortas `feat/cuNN-tXX-...`.
+3. **Regla de dependencia y calidad en PR (`RT-02`, `RN-03`):** todo PR debe referenciar su sub-issue con `Closes #<id>`, ser aprobado por un integrante distinto del autor en máximo 1 día hábil y fusionarse con **Create a merge commit** o **Rebase and merge** (prohibido *Squash and merge*, según [convenciones-git-sdd-calidad.md](../../equipo/convenciones-git-sdd-calidad.md#23-regla-crítica-de-merge-en-github-no-usar-squash-and-merge)).
+4. **Criterio de terminado (`Definition of Done` para etiqueta `v0.1`):** cada caso de uso incluido cuenta con sus 4 artefactos en `specs/NNN-nombre/` (`spec.md`, `plan.md` aprobado por Gerente de desarrollo, `tasks.md` con `[x]` y `validacion.md` revisado por Gerente de calidad), script `db:seed` operativo (`RT-08`), persistencia real en PostgreSQL y pantallas operativas en React.
 
 ## 8. Firmas de conformidad
 
