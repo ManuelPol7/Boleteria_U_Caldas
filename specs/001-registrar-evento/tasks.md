@@ -45,7 +45,7 @@
       Escenarios: "Registrar en un solo paso un evento en borrador con varias localidades válidas", "Registrar un evento en borrador con una única localidad válida", "Permitir registrar un nuevo evento aunque coincida en nombre, fecha, hora y lugar con otro previo"
       Depende de: T-08
 
-- [ ] T-10 Controladores HTTP Fastify de organizador y reloj de demostración
+- [x] T-10 Controladores HTTP Fastify de organizador y reloj de demostración
       Archivos: src/backend/adaptadores/entrada/http/controlador-organizador.ts, src/backend/adaptadores/entrada/http/controlador-reloj-demo.ts
       Escenarios: "Registrar en un solo paso un evento en borrador con varias localidades válidas", "Rechazar el registro cuando faltan datos obligatorios del evento", "Rechazar el registro cuando el evento no incluye al menos una localidad", "Rechazar el registro cuando una localidad tiene datos incompletos o aforo no positivo", "Rechazar el registro cuando una localidad tiene un precio en COP igual a cero o negativo", "Rechazar el registro cuando se repiten nombres de localidad en el mismo evento sin distinguir mayúsculas ni espacios extremos", "Rechazar el registro cuando la fecha y hora de inicio no son estrictamente posteriores a la fecha y hora actual", "EAC-03 Validar vigencia temporal al registrar borrador adelantando el reloj controlable sin espera en tiempo real"
       Depende de: T-05, T-07
