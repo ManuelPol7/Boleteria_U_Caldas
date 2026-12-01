@@ -55,17 +55,17 @@
       Escenarios: "Registrar en un solo paso un evento en borrador con varias localidades válidas", "EAC-03 Validar vigencia temporal al registrar borrador adelantando el reloj controlable sin espera en tiempo real"
       Depende de: T-06, T-07, T-09, T-10
 
-- [ ] T-12 Base SPA React + Vite, cliente API, barra de reloj demo y ruta de cartelera sin borradores
+- [x] T-12 Base SPA React + Vite, cliente API, barra de reloj demo y ruta de cartelera sin borradores
       Archivos: src/frontend/package.json, src/frontend/tsconfig.json, src/frontend/vite.config.ts, src/frontend/index.html, src/frontend/src/main.tsx, src/frontend/src/App.tsx, src/frontend/src/servicios/api.ts, src/frontend/src/componentes/BarraRelojDemo.tsx, src/frontend/src/paginas/PaginaCartelera.tsx
       Escenarios: "Registrar en un solo paso un evento en borrador con varias localidades válidas", "EAC-03 Validar vigencia temporal al registrar borrador adelantando el reloj controlable sin espera en tiempo real"
       Depende de: T-11
 
-- [ ] T-13 Pantalla /organizador con formulario de registro de evento y localidades en un paso
+- [x] T-13 Pantalla /organizador con formulario de registro de evento y localidades en un paso
       Archivos: src/frontend/src/paginas/PaginaOrganizador.tsx, src/frontend/src/App.tsx
       Escenarios: "Registrar en un solo paso un evento en borrador con varias localidades válidas", "Registrar un evento en borrador con una única localidad válida", "Permitir registrar un nuevo evento aunque coincida en nombre, fecha, hora y lugar con otro previo", "Rechazar el registro cuando faltan datos obligatorios del evento", "Rechazar el registro cuando el evento no incluye al menos una localidad", "Rechazar el registro cuando una localidad tiene datos incompletos o aforo no positivo", "Rechazar el registro cuando una localidad tiene un precio en COP igual a cero o negativo", "Rechazar el registro cuando se repiten nombres de localidad en el mismo evento sin distinguir mayúsculas ni espacios extremos", "Rechazar el registro cuando la fecha y hora de inicio no son estrictamente posteriores a la fecha y hora actual"
       Depende de: T-12
 
-- [ ] T-14 Validación funcional y arquitectónica extremo a extremo de la spec 001
+- [x] T-14 Validación funcional y arquitectónica extremo a extremo de la spec 001
       Archivos: specs/001-registrar-evento/validacion.md
       Escenarios: Todos los 10 escenarios de specs/001-registrar-evento/spec.md y verificación de reglas arquitectónicas (RT-02, RT-05, ADR-001..ADR-006)
       Depende de: T-13
