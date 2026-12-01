@@ -9,6 +9,7 @@ import { AdaptadorRelojControlable } from '../adaptadores/salida/reloj/adaptador
 import { AdaptadorRelojSistema } from '../adaptadores/salida/reloj/adaptador-reloj-sistema';
 import { ControlRelojDemo } from '../adaptadores/salida/reloj/control-reloj-demo';
 import { GestionEventosUseCase } from '../nucleo/casos-uso/gestion-eventos';
+import { PuertoGestionEventos } from '../nucleo/puertos/entrada/puerto-gestion-eventos';
 import { PuertoReloj } from '../nucleo/puertos/salida/puerto-reloj';
 
 export type ModoRelojConfig = 'sistema' | 'controlable';
@@ -118,14 +119,23 @@ export class ContenedorComposicion {
       reloj = new AdaptadorRelojSistema();
     }
 
-    const gestionEventosUseCase = new GestionEventosUseCase({
+    const gestionEventosUseCase: PuertoGestionEventos = new GestionEventosUseCase({
       repositorioEventos,
       gestorTransacciones,
       reloj,
     });
 
     const servidor = Fastify({ logger: true });
-    await servidor.register(cors, { origin: true });
+    await servidor.register(cors, {
+      origin: true,
+      methods: ['GET', 'HEAD', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
+    });
+
+    servidor.setNotFoundHandler((solicitud, respuesta) => {
+      return respuesta.code(404).send({
+        mensaje: `Operación o ruta no disponible (${solicitud.method} ${solicitud.url}).`,
+      });
+    });
 
     servidor.setErrorHandler((error: Error & { statusCode?: number }, _solicitud, respuesta) => {
       if (error.statusCode !== undefined && error.statusCode >= 400 && error.statusCode < 500) {

@@ -20,7 +20,7 @@
       Escenarios: "Publicar un evento en estado borrador con fecha y hora de inicio vigentes", "Rechazar la publicación cuando el evento no existe", "Garantizar que las localidades no se modifican tras publicar el evento"
       Depende de: T-02
 
-- [ ] T-05 Endpoint HTTP de publicación en ControladorHTTPOrganizador y verificación en ContenedorComposicion
+- [x] T-05 Endpoint HTTP de publicación en ControladorHTTPOrganizador y verificación en ContenedorComposicion
       Archivos: src/backend/adaptadores/entrada/http/controlador-organizador.ts, src/backend/configuracion/contenedor.ts
       Escenarios: "Publicar un evento en estado borrador con fecha y hora de inicio vigentes", "Rechazar la publicación cuando el evento no existe", "Rechazar la publicación de un evento que ya está publicado", "Rechazar la publicación de un evento cancelado", "Garantizar que las localidades no se modifican tras publicar el evento", "Rechazar la publicación cuando la fecha y hora de inicio del evento ya llegaron o pasaron", "EAC-03 Validar vigencia temporal al publicar adelantando el reloj controlable sin espera en tiempo real"
       Depende de: T-03, T-04

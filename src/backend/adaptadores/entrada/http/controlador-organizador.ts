@@ -31,6 +31,20 @@ const esquemaRegistroEvento = {
   },
 } as const;
 
+interface ParametrosRutaEvento {
+  id: string;
+}
+
+const esquemaPublicarEvento = {
+  params: {
+    type: 'object',
+    required: ['id'],
+    properties: {
+      id: { type: 'string', minLength: 1 },
+    },
+  },
+} as const;
+
 export class ControladorHTTPOrganizador {
   private readonly gestionEventos: PuertoGestionEventos;
 
@@ -59,6 +73,36 @@ export class ControladorHTTPOrganizador {
         } catch (error: unknown) {
           if (error instanceof Error && error.name === 'ErrorDominio') {
             return respuesta.code(400).send({ mensaje: error.message });
+          }
+          throw error;
+        }
+      }
+    );
+
+    servidor.post<{ Params: ParametrosRutaEvento }>(
+      '/api/organizador/eventos/:id/publicar',
+      {
+        schema: esquemaPublicarEvento,
+        attachValidation: true,
+      },
+      async (solicitud, respuesta) => {
+        if (solicitud.validationError) {
+          return respuesta.code(400).send({
+            mensaje: 'El identificador del evento a publicar es obligatorio.',
+          });
+        }
+
+        try {
+          const resultado = await this.gestionEventos.publicarEvento({
+            eventoId: solicitud.params.id,
+          });
+          return respuesta.code(200).send(resultado);
+        } catch (error: unknown) {
+          if (error instanceof Error && error.name === 'ErrorEventoNoEncontrado') {
+            return respuesta.code(404).send({ mensaje: error.message });
+          }
+          if (error instanceof Error && error.name === 'ErrorDominio') {
+            return respuesta.code(409).send({ mensaje: error.message });
           }
           throw error;
         }
