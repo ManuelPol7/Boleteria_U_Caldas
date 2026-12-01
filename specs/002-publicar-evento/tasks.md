@@ -5,7 +5,7 @@
       Escenarios: "Publicar un evento en estado borrador con fecha y hora de inicio vigentes", "Rechazar la publicación cuando el evento no existe", "Rechazar la publicación de un evento que ya está publicado", "Rechazar la publicación de un evento cancelado", "Garantizar que las localidades no se modifican tras publicar el evento", "Rechazar la publicación cuando la fecha y hora de inicio del evento ya llegaron o pasaron", "EAC-03 Validar vigencia temporal al publicar adelantando el reloj controlable sin espera en tiempo real"
       Depende de: ninguna
 
-- [ ] T-02 Ampliación de puertos PuertoGestionEventos y RepositorioEventos para publicar evento
+- [x] T-02 Ampliación de puertos PuertoGestionEventos y RepositorioEventos para publicar evento
       Archivos: src/backend/nucleo/puertos/entrada/puerto-gestion-eventos.ts, src/backend/nucleo/puertos/salida/repositorio-eventos.ts
       Escenarios: "Publicar un evento en estado borrador con fecha y hora de inicio vigentes", "Rechazar la publicación cuando el evento no existe"
       Depende de: T-01
