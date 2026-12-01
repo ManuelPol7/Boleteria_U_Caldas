@@ -4,21 +4,21 @@ import { Localidad } from './localidad';
 export type EstadoEvento = 'borrador' | 'publicado' | 'cancelado';
 
 export interface DatosNuevoEventoBorrador {
-  nombre: string;
-  fecha: string;
-  horaInicio: string;
-  lugar: string;
-  localidades: Localidad[];
+  readonly nombre: string;
+  readonly fecha: string;
+  readonly horaInicio: string;
+  readonly lugar: string;
+  readonly localidades: readonly Localidad[];
 }
 
 export interface DatosEventoPersistido {
-  id: number;
-  nombre: string;
-  fecha: string;
-  horaInicio: string;
-  lugar: string;
-  estado: EstadoEvento;
-  localidades: Localidad[];
+  readonly id: number;
+  readonly nombre: string;
+  readonly fecha: string;
+  readonly horaInicio: string;
+  readonly lugar: string;
+  readonly estado: EstadoEvento;
+  readonly localidades: readonly Localidad[];
 }
 
 const DESFASE_BOGOTA_UTC_HORAS = 5;
@@ -95,7 +95,7 @@ export class Evento {
     horaInicio: string;
     lugar: string;
     estado: EstadoEvento;
-    localidades: Localidad[];
+    localidades: readonly Localidad[];
   }) {
     if (datos.id !== null && (!Number.isInteger(datos.id) || datos.id <= 0)) {
       throw new ErrorDominio(
@@ -131,6 +131,11 @@ export class Evento {
 
     const nombresNormalizados = new Set<string>();
     for (const localidad of datos.localidades) {
+      if (!(localidad instanceof Localidad)) {
+        throw new ErrorDominio(
+          'Cada localidad del evento debe ser una instancia válida de Localidad.'
+        );
+      }
       const claveNombre = localidad.obtenerNombreNormalizado();
       if (nombresNormalizados.has(claveNombre)) {
         throw new ErrorDominio(
@@ -148,6 +153,17 @@ export class Evento {
     this._estado = datos.estado;
     this._localidades = Object.freeze([...datos.localidades]);
     this.instanteInicioBogotaMs = instanteInicioMs;
+
+    Object.defineProperties(this, {
+      id: { writable: false, configurable: false },
+      nombre: { writable: false, configurable: false },
+      fecha: { writable: false, configurable: false },
+      horaInicio: { writable: false, configurable: false },
+      lugar: { writable: false, configurable: false },
+      _localidades: { writable: false, configurable: false },
+      instanteInicioBogotaMs: { writable: false, configurable: false },
+    });
+    Object.seal(this);
   }
 
   public static crearBorrador(datos: DatosNuevoEventoBorrador, ahora: Date): Evento {
@@ -184,6 +200,32 @@ export class Evento {
       estado: datos.estado,
       localidades: datos.localidades,
     });
+  }
+
+  public publicar(ahora: Date): void {
+    if (!(ahora instanceof Date) || Number.isNaN(ahora.getTime())) {
+      throw new ErrorDominio('Se requiere una fecha y hora actual válida para publicar el evento.');
+    }
+
+    if (this._estado === 'cancelado') {
+      throw new ErrorDominio('Un evento en estado "cancelado" no puede publicarse.');
+    }
+
+    if (this._estado !== 'borrador') {
+      throw new ErrorDominio('Solo se pueden publicar eventos en estado "borrador".');
+    }
+
+    if (this.instanteInicioBogotaMs <= ahora.getTime()) {
+      throw new ErrorDominio(
+        'La fecha y hora de inicio del evento (America/Bogota) deben ser estrictamente posteriores a la fecha y hora actual.'
+      );
+    }
+
+    this._estado = 'publicado';
+  }
+
+  public estaPublicado(): boolean {
+    return this._estado === 'publicado';
   }
 
   public get estado(): EstadoEvento {
