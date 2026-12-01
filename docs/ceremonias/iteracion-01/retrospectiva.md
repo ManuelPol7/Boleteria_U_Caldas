@@ -2,6 +2,8 @@
 
 Fecha: lunes 30 de noviembre de 2026, inmediatamente después de la revisión
 
+> **Actualización (30/11/2026, en la tarde):** ver la nota equivalente en [`revision.md`](revision.md) — el cierre formal de la Iteración 1 se pospuso al miércoles 2 de diciembre de 2026 (se extendió para incluir la construcción completa de los 5 CU, en vez de abrir una Iteración 2 separada); no hubo contacto con el docente hoy, fue una decisión interna del equipo.
+
 Asistentes:
 - Carlos Daniel Cardona Acosta — Líder de equipo
 - Manuel Alejandro Hurtado González — Gerente de desarrollo
@@ -45,6 +47,8 @@ Formato: Bien, mejorar, acciones
 | *(propuesta a confirmar)* Revisar en pareja cada documento de Semana 0 y cada `spec.md`/`plan.md` antes de darlo por cerrado, no solo antes de la fusión del PR | Jacobo Arroyave | Ningún commit de "corrección" sobre un documento ya cerrado en la Iteración 2 | *(por crear)* |
 | *(propuesta a confirmar)* Empezar la implementación de `CU-01` (andamiaje base) el primer día de la Iteración 2, sin esperar a tener el resto de specs repasados | Daniel Cardona | Primer commit de código fuente dentro de las primeras 24 h de la Iteración 2 | *(por crear)* |
 | *(por definir en la ceremonia, según lo que el equipo discuta)* | | | |
+
+*(Actualización: la acción anterior quedó superada por los hechos — `CU-01` se implementó y validó por completo el mismo 30/11, dentro de la Iteración 1 extendida, no "el primer día de la Iteración 2".)*
 
 Cada acción se registra como issue con la etiqueta "mejora" y entra a la iteración 2.
 
