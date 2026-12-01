@@ -65,7 +65,7 @@
       Escenarios: "Registrar en un solo paso un evento en borrador con varias localidades válidas", "Registrar un evento en borrador con una única localidad válida", "Permitir registrar un nuevo evento aunque coincida en nombre, fecha, hora y lugar con otro previo", "Rechazar el registro cuando faltan datos obligatorios del evento", "Rechazar el registro cuando el evento no incluye al menos una localidad", "Rechazar el registro cuando una localidad tiene datos incompletos o aforo no positivo", "Rechazar el registro cuando una localidad tiene un precio en COP igual a cero o negativo", "Rechazar el registro cuando se repiten nombres de localidad en el mismo evento sin distinguir mayúsculas ni espacios extremos", "Rechazar el registro cuando la fecha y hora de inicio no son estrictamente posteriores a la fecha y hora actual"
       Depende de: T-12
 
-- [ ] T-14 Validación funcional y arquitectónica extremo a extremo de la spec 001
+- [x] T-14 Validación funcional y arquitectónica extremo a extremo de la spec 001
       Archivos: specs/001-registrar-evento/validacion.md
       Escenarios: Todos los 10 escenarios de specs/001-registrar-evento/spec.md y verificación de reglas arquitectónicas (RT-02, RT-05, ADR-001..ADR-006)
       Depende de: T-13
