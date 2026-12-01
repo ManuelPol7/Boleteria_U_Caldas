@@ -1,0 +1,157 @@
+import cors from '@fastify/cors';
+import Fastify, { FastifyInstance } from 'fastify';
+import { Pool } from 'pg';
+import { ControladorHTTPOrganizador } from '../adaptadores/entrada/http/controlador-organizador';
+import { ControladorRelojDemo } from '../adaptadores/entrada/http/controlador-reloj-demo';
+import { GestorTransaccionesPostgres } from '../adaptadores/salida/persistencia-postgres/gestor-transacciones-postgres';
+import { RepositorioEventosPostgres } from '../adaptadores/salida/persistencia-postgres/repositorio-eventos-postgres';
+import { AdaptadorRelojControlable } from '../adaptadores/salida/reloj/adaptador-reloj-controlable';
+import { AdaptadorRelojSistema } from '../adaptadores/salida/reloj/adaptador-reloj-sistema';
+import { ControlRelojDemo } from '../adaptadores/salida/reloj/control-reloj-demo';
+import { GestionEventosUseCase } from '../nucleo/casos-uso/gestion-eventos';
+import { PuertoReloj } from '../nucleo/puertos/salida/puerto-reloj';
+
+export type ModoRelojConfig = 'sistema' | 'controlable';
+export type PasarelaActivaConfig = 'pasarela_a' | 'pasarela_b';
+export type MensajeriaActivaConfig = 'consola' | 'archivo';
+
+export interface ConfiguracionAplicacion {
+  puerto: number;
+  databaseUrl: string;
+  modoReloj: ModoRelojConfig;
+  pasarelaActiva: PasarelaActivaConfig;
+  mensajeriaActiva: MensajeriaActivaConfig;
+  rutaArchivoMensajeria: string;
+}
+
+export interface AplicacionEnsamblada {
+  servidor: FastifyInstance;
+  configuracion: ConfiguracionAplicacion;
+  pool: Pool;
+}
+
+const MODOS_RELOJ_VALIDOS: readonly ModoRelojConfig[] = ['sistema', 'controlable'];
+const PASARELAS_VALIDAS: readonly PasarelaActivaConfig[] = ['pasarela_a', 'pasarela_b'];
+const MENSAJERIAS_VALIDAS: readonly MensajeriaActivaConfig[] = ['consola', 'archivo'];
+
+function esValorPermitido<T extends string>(
+  valor: string,
+  permitidos: readonly T[]
+): valor is T {
+  return (permitidos as readonly string[]).includes(valor);
+}
+
+export class ContenedorComposicion {
+  public static leerYValidarConfiguracion(
+    entorno: NodeJS.ProcessEnv = process.env
+  ): ConfiguracionAplicacion {
+    const puertoTexto = (entorno.PORT ?? '3000').trim();
+    const puerto = Number(puertoTexto);
+    if (!Number.isInteger(puerto) || puerto < 1 || puerto > 65535) {
+      throw new Error(
+        `Configuración inválida en .env: PORT="${puertoTexto}" debe ser un entero entre 1 y 65535.`
+      );
+    }
+
+    const databaseUrl = (entorno.DATABASE_URL ?? '').trim();
+    if (databaseUrl.length === 0) {
+      throw new Error(
+        'Configuración inválida en .env: DATABASE_URL es obligatoria (ejemplo: postgresql://usuario:clave@localhost:5432/boleteria_db).'
+      );
+    }
+
+    const modoRelojTexto = (entorno.MODO_RELOJ ?? 'sistema').trim();
+    if (!esValorPermitido(modoRelojTexto, MODOS_RELOJ_VALIDOS)) {
+      throw new Error(
+        `Configuración inválida en .env: MODO_RELOJ="${modoRelojTexto}". Valores permitidos: ${MODOS_RELOJ_VALIDOS.join(' | ')}.`
+      );
+    }
+
+    const pasarelaTexto = (entorno.PASARELA_ACTIVA ?? 'pasarela_a').trim();
+    if (!esValorPermitido(pasarelaTexto, PASARELAS_VALIDAS)) {
+      throw new Error(
+        `Configuración inválida en .env: PASARELA_ACTIVA="${pasarelaTexto}". Valores permitidos: ${PASARELAS_VALIDAS.join(' | ')}.`
+      );
+    }
+
+    const mensajeriaTexto = (entorno.MENSAJERIA_ACTIVA ?? 'consola').trim();
+    if (!esValorPermitido(mensajeriaTexto, MENSAJERIAS_VALIDAS)) {
+      throw new Error(
+        `Configuración inválida en .env: MENSAJERIA_ACTIVA="${mensajeriaTexto}". Valores permitidos: ${MENSAJERIAS_VALIDAS.join(' | ')}.`
+      );
+    }
+
+    const rutaArchivoMensajeria = (entorno.RUTA_ARCHIVO_MENSAJERIA ?? './mensajeria.log').trim();
+    if (mensajeriaTexto === 'archivo' && rutaArchivoMensajeria.length === 0) {
+      throw new Error(
+        'Configuración inválida en .env: RUTA_ARCHIVO_MENSAJERIA no puede estar vacía cuando MENSAJERIA_ACTIVA=archivo.'
+      );
+    }
+
+    return {
+      puerto,
+      databaseUrl,
+      modoReloj: modoRelojTexto,
+      pasarelaActiva: pasarelaTexto,
+      mensajeriaActiva: mensajeriaTexto,
+      rutaArchivoMensajeria,
+    };
+  }
+
+  public static async construir(
+    entorno: NodeJS.ProcessEnv = process.env
+  ): Promise<AplicacionEnsamblada> {
+    const configuracion = ContenedorComposicion.leerYValidarConfiguracion(entorno);
+
+    const pool = new Pool({ connectionString: configuracion.databaseUrl });
+    const gestorTransacciones = new GestorTransaccionesPostgres(pool);
+    const repositorioEventos = new RepositorioEventosPostgres(gestorTransacciones);
+
+    let reloj: PuertoReloj;
+    let controlRelojDemo: ControlRelojDemo | null = null;
+
+    if (configuracion.modoReloj === 'controlable') {
+      const relojControlable = new AdaptadorRelojControlable();
+      reloj = relojControlable;
+      controlRelojDemo = relojControlable;
+    } else {
+      reloj = new AdaptadorRelojSistema();
+    }
+
+    const gestionEventosUseCase = new GestionEventosUseCase({
+      repositorioEventos,
+      gestorTransacciones,
+      reloj,
+    });
+
+    const servidor = Fastify({ logger: true });
+    await servidor.register(cors, { origin: true });
+
+    servidor.setErrorHandler((error: Error & { statusCode?: number }, _solicitud, respuesta) => {
+      if (error.statusCode !== undefined && error.statusCode >= 400 && error.statusCode < 500) {
+        return respuesta.code(error.statusCode).send({
+          mensaje: 'Solicitud HTTP mal formada o cuerpo JSON inválido.',
+        });
+      }
+
+      servidor.log.error(error);
+      return respuesta.code(500).send({
+        mensaje: 'Error interno del servidor al procesar la solicitud.',
+      });
+    });
+
+    const controladorOrganizador = new ControladorHTTPOrganizador(gestionEventosUseCase);
+    controladorOrganizador.registrarRutas(servidor);
+
+    if (controlRelojDemo !== null) {
+      const controladorReloj = new ControladorRelojDemo(controlRelojDemo);
+      controladorReloj.registrarRutas(servidor);
+    }
+
+    servidor.addHook('onClose', async () => {
+      await pool.end();
+    });
+
+    return { servidor, configuracion, pool };
+  }
+}

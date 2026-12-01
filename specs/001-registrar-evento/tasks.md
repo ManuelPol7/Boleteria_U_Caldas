@@ -25,32 +25,32 @@
       Escenarios: "Registrar en un solo paso un evento en borrador con varias localidades válidas", "Registrar un evento en borrador con una única localidad válida"
       Depende de: T-03
 
-- [ ] T-06 Caso de uso GestionEventosUseCase para registrar evento en borrador
+- [x] T-06 Caso de uso GestionEventosUseCase para registrar evento en borrador
       Archivos: src/backend/nucleo/casos-uso/gestion-eventos.ts
       Escenarios: "Registrar en un solo paso un evento en borrador con varias localidades válidas", "Registrar un evento en borrador con una única localidad válida", "Permitir registrar un nuevo evento aunque coincida en nombre, fecha, hora y lugar con otro previo", "Rechazar el registro cuando faltan datos obligatorios del evento", "Rechazar el registro cuando el evento no incluye al menos una localidad", "Rechazar el registro cuando una localidad tiene datos incompletos o aforo no positivo", "Rechazar el registro cuando una localidad tiene un precio en COP igual a cero o negativo", "Rechazar el registro cuando se repiten nombres de localidad en el mismo evento sin distinguir mayúsculas ni espacios extremos", "Rechazar el registro cuando la fecha y hora de inicio no son estrictamente posteriores a la fecha y hora actual", "EAC-03 Validar vigencia temporal al registrar borrador adelantando el reloj controlable sin espera en tiempo real"
       Depende de: T-04, T-05
 
-- [ ] T-07 Adaptadores de reloj del sistema y reloj controlable de demostración
+- [x] T-07 Adaptadores de reloj del sistema y reloj controlable de demostración
       Archivos: src/backend/adaptadores/salida/reloj/control-reloj-demo.ts, src/backend/adaptadores/salida/reloj/adaptador-reloj-sistema.ts, src/backend/adaptadores/salida/reloj/adaptador-reloj-controlable.ts
       Escenarios: "Rechazar el registro cuando la fecha y hora de inicio no son estrictamente posteriores a la fecha y hora actual", "EAC-03 Validar vigencia temporal al registrar borrador adelantando el reloj controlable sin espera en tiempo real"
       Depende de: T-04
 
-- [ ] T-08 Esquema SQL de eventos/localidades, script db:setup y GestorTransaccionesPostgres
+- [x] T-08 Esquema SQL de eventos/localidades, script db:setup y GestorTransaccionesPostgres
       Archivos: src/backend/adaptadores/salida/persistencia-postgres/esquema.sql, src/backend/adaptadores/salida/persistencia-postgres/setup-db.ts, src/backend/adaptadores/salida/persistencia-postgres/gestor-transacciones-postgres.ts
       Escenarios: "Registrar en un solo paso un evento en borrador con varias localidades válidas", "Permitir registrar un nuevo evento aunque coincida en nombre, fecha, hora y lugar con otro previo", "Rechazar el registro cuando una localidad tiene datos incompletos o aforo no positivo", "Rechazar el registro cuando una localidad tiene un precio en COP igual a cero o negativo"
       Depende de: T-04
 
-- [ ] T-09 Mapeador explícito y RepositorioEventosPostgres con SQL parametrizado
+- [x] T-09 Mapeador explícito y RepositorioEventosPostgres con SQL parametrizado
       Archivos: src/backend/adaptadores/salida/persistencia-postgres/mapeador-evento.ts, src/backend/adaptadores/salida/persistencia-postgres/repositorio-eventos-postgres.ts
       Escenarios: "Registrar en un solo paso un evento en borrador con varias localidades válidas", "Registrar un evento en borrador con una única localidad válida", "Permitir registrar un nuevo evento aunque coincida en nombre, fecha, hora y lugar con otro previo"
       Depende de: T-08
 
-- [ ] T-10 Controladores HTTP Fastify de organizador y reloj de demostración
+- [x] T-10 Controladores HTTP Fastify de organizador y reloj de demostración
       Archivos: src/backend/adaptadores/entrada/http/controlador-organizador.ts, src/backend/adaptadores/entrada/http/controlador-reloj-demo.ts
       Escenarios: "Registrar en un solo paso un evento en borrador con varias localidades válidas", "Rechazar el registro cuando faltan datos obligatorios del evento", "Rechazar el registro cuando el evento no incluye al menos una localidad", "Rechazar el registro cuando una localidad tiene datos incompletos o aforo no positivo", "Rechazar el registro cuando una localidad tiene un precio en COP igual a cero o negativo", "Rechazar el registro cuando se repiten nombres de localidad en el mismo evento sin distinguir mayúsculas ni espacios extremos", "Rechazar el registro cuando la fecha y hora de inicio no son estrictamente posteriores a la fecha y hora actual", "EAC-03 Validar vigencia temporal al registrar borrador adelantando el reloj controlable sin espera en tiempo real"
       Depende de: T-05, T-07
 
-- [ ] T-11 Raíz de composición ContenedorComposicion y servidor Fastify
+- [x] T-11 Raíz de composición ContenedorComposicion y servidor Fastify
       Archivos: src/backend/configuracion/contenedor.ts, src/backend/servidor.ts
       Escenarios: "Registrar en un solo paso un evento en borrador con varias localidades válidas", "EAC-03 Validar vigencia temporal al registrar borrador adelantando el reloj controlable sin espera en tiempo real"
       Depende de: T-06, T-07, T-09, T-10
