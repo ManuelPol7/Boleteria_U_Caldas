@@ -1,15 +1,20 @@
-import { ErrorDominio } from '../dominio/errores';
+import { ErrorDominio, ErrorEventoNoEncontrado } from '../dominio/errores';
 import { Evento } from '../dominio/evento';
 import { Localidad } from '../dominio/localidad';
 import {
+  EventoPublicadoSalidaDTO,
   EventoRegistradoSalidaDTO,
   LocalidadSalidaDTO,
+  PublicarEventoEntradaDTO,
   PuertoGestionEventos,
   RegistrarEventoEntradaDTO,
 } from '../puertos/entrada/puerto-gestion-eventos';
 import { GestorTransacciones } from '../puertos/salida/gestor-transacciones';
 import { PuertoReloj } from '../puertos/salida/puerto-reloj';
 import { RepositorioEventos } from '../puertos/salida/repositorio-eventos';
+
+const MAX_ID_ENTERO_POSTGRES = 2147483647;
+const PATRON_ENTERO_POSITIVO = /^\d+$/;
 
 export interface DependenciasGestionEventos {
   repositorioEventos: RepositorioEventos;
@@ -69,7 +74,68 @@ export class GestionEventosUseCase implements PuertoGestionEventos {
     return this.mapearASalidaDTO(eventoPersistido);
   }
 
-  private mapearASalidaDTO(evento: Evento): EventoRegistradoSalidaDTO {
+  public async publicarEvento(
+    comando: PublicarEventoEntradaDTO
+  ): Promise<EventoPublicadoSalidaDTO> {
+    if (!comando || typeof comando !== 'object') {
+      throw new ErrorDominio('El identificador del evento a publicar es obligatorio.');
+    }
+
+    const eventoId = this.resolverIdentificadorEvento(comando.eventoId);
+
+    const eventoActualizado = await this.gestorTransacciones.ejecutarEnTransaccion(async () => {
+      const eventoExistente =
+        await this.repositorioEventos.buscarEventoPorIdParaActualizar(eventoId);
+
+      if (eventoExistente === null) {
+        throw new ErrorEventoNoEncontrado();
+      }
+
+      const ahora = this.reloj.ahora();
+      eventoExistente.publicar(ahora);
+
+      return this.repositorioEventos.actualizarEstadoEvento(eventoExistente);
+    });
+
+    return this.mapearASalidaDTO(eventoActualizado);
+  }
+
+  private resolverIdentificadorEvento(identificador: number | string): number {
+    if (typeof identificador === 'number') {
+      if (Number.isNaN(identificador)) {
+        throw new ErrorDominio('El identificador del evento a publicar no es válido.');
+      }
+      if (
+        !Number.isInteger(identificador) ||
+        identificador <= 0 ||
+        identificador > MAX_ID_ENTERO_POSTGRES
+      ) {
+        throw new ErrorEventoNoEncontrado();
+      }
+      return identificador;
+    }
+
+    if (typeof identificador === 'string') {
+      const texto = identificador.trim();
+      if (texto.length === 0) {
+        throw new ErrorDominio('El identificador del evento a publicar es obligatorio.');
+      }
+      if (!PATRON_ENTERO_POSITIVO.test(texto)) {
+        throw new ErrorEventoNoEncontrado();
+      }
+      const numero = Number(texto);
+      if (!Number.isSafeInteger(numero) || numero <= 0 || numero > MAX_ID_ENTERO_POSTGRES) {
+        throw new ErrorEventoNoEncontrado();
+      }
+      return numero;
+    }
+
+    throw new ErrorDominio('El identificador del evento a publicar es obligatorio.');
+  }
+
+  private mapearASalidaDTO(
+    evento: Evento
+  ): EventoRegistradoSalidaDTO & EventoPublicadoSalidaDTO {
     if (evento.id === null) {
       throw new Error('El evento persistido no cuenta con identificador asignado.');
     }

@@ -10,7 +10,7 @@
       Escenarios: "Publicar un evento en estado borrador con fecha y hora de inicio vigentes", "Rechazar la publicación cuando el evento no existe"
       Depende de: T-01
 
-- [ ] T-03 Caso de uso GestionEventosUseCase para publicar evento
+- [x] T-03 Caso de uso GestionEventosUseCase para publicar evento
       Archivos: src/backend/nucleo/casos-uso/gestion-eventos.ts
       Escenarios: "Publicar un evento en estado borrador con fecha y hora de inicio vigentes", "Rechazar la publicación cuando el evento no existe", "Rechazar la publicación de un evento que ya está publicado", "Rechazar la publicación de un evento cancelado", "Rechazar la publicación cuando la fecha y hora de inicio del evento ya llegaron o pasaron", "EAC-03 Validar vigencia temporal al publicar adelantando el reloj controlable sin espera en tiempo real"
       Depende de: T-02
