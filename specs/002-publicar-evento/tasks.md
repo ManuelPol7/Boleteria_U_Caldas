@@ -15,7 +15,7 @@
       Escenarios: "Publicar un evento en estado borrador con fecha y hora de inicio vigentes", "Rechazar la publicación cuando el evento no existe", "Rechazar la publicación de un evento que ya está publicado", "Rechazar la publicación de un evento cancelado", "Rechazar la publicación cuando la fecha y hora de inicio del evento ya llegaron o pasaron", "EAC-03 Validar vigencia temporal al publicar adelantando el reloj controlable sin espera en tiempo real"
       Depende de: T-02
 
-- [ ] T-04 Búsqueda con bloqueo y actualización de estado en RepositorioEventosPostgres
+- [x] T-04 Búsqueda con bloqueo y actualización de estado en RepositorioEventosPostgres
       Archivos: src/backend/adaptadores/salida/persistencia-postgres/repositorio-eventos-postgres.ts, src/backend/adaptadores/salida/persistencia-postgres/mapeador-evento.ts
       Escenarios: "Publicar un evento en estado borrador con fecha y hora de inicio vigentes", "Rechazar la publicación cuando el evento no existe", "Garantizar que las localidades no se modifican tras publicar el evento"
       Depende de: T-02

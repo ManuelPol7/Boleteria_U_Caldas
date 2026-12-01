@@ -19,6 +19,11 @@ export interface FilaLocalidadSQL {
   precio_cop: number;
 }
 
+export interface ParametrosActualizacionEstadoEventoSQL {
+  readonly id: number;
+  readonly estado: EstadoEvento;
+}
+
 function esEstadoEvento(valor: string): valor is EstadoEvento {
   return valor === 'borrador' || valor === 'publicado' || valor === 'cancelado';
 }
@@ -34,7 +39,7 @@ export function mapearFilaALocalidad(fila: FilaLocalidadSQL): Localidad {
 
 export function mapearFilasAEvento(
   filaEvento: FilaEventoSQL,
-  filasLocalidades: FilaLocalidadSQL[]
+  filasLocalidades: readonly FilaLocalidadSQL[]
 ): Evento {
   if (!esEstadoEvento(filaEvento.estado)) {
     throw new ErrorDominio(`Estado de evento desconocido en persistencia: ${filaEvento.estado}`);
@@ -51,4 +56,19 @@ export function mapearFilasAEvento(
     estado: filaEvento.estado,
     localidades,
   });
+}
+
+export function mapearEventoAParametrosActualizacionEstado(
+  evento: Evento
+): ParametrosActualizacionEstadoEventoSQL {
+  if (evento.id === null) {
+    throw new Error(
+      'No se puede actualizar en PostgreSQL el estado de un evento sin identificador persistido.'
+    );
+  }
+
+  return {
+    id: evento.id,
+    estado: evento.estado,
+  };
 }
