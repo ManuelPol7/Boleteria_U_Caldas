@@ -1,6 +1,7 @@
 import { Link, Route, Routes } from 'react-router-dom';
 import { BarraRelojDemo } from './componentes/BarraRelojDemo';
 import { PaginaCartelera } from './paginas/PaginaCartelera';
+import { PaginaOrganizador } from './paginas/PaginaOrganizador';
 
 export default function App() {
   return (
@@ -16,10 +17,7 @@ export default function App() {
       <main className="app-main">
         <Routes>
           <Route path="/" element={<PaginaCartelera />} />
-          <Route
-            path="/organizador"
-            element={<p className="tarjeta">Pantalla de organizador en construcción (T-13).</p>}
-          />
+          <Route path="/organizador" element={<PaginaOrganizador />} />
         </Routes>
       </main>
     </div>
