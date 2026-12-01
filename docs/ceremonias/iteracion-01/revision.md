@@ -2,6 +2,8 @@
 
 Fecha: lunes 30 de noviembre de 2026 *(hora a confirmar con el docente — la Iteración 1 se comprimió a sábado 28, domingo 29 y lunes 30, en vez de extenderse hasta el viernes 4/12 como se había previsto originalmente en [planeacion.md](planeacion.md))*
 
+> **Actualización (30/11/2026, en la tarde):** horas después de esta revisión, el equipo decidió no abrir una Iteración 2 separada sino extender esta misma Iteración 1 para incluir la construcción completa de los 5 casos de uso, reorganizando `planeacion.md` en bloques continuos por integrante (ver ese documento, reestructurado el mismo día). El cierre formal de la Iteración 1 se pospone al **miércoles 2 de diciembre de 2026**, alineado con el plazo de commit informado por el docente para la revisión de avance del jueves 3 de diciembre. Hoy, 30/11, no hubo ningún contacto con el docente; este ajuste fue una decisión interna del equipo. `CU-01` quedó completamente implementado y validado ese mismo día (ver [`validacion.md`](../../../specs/001-registrar-evento/validacion.md)).
+
 Asistentes: todo el equipo *(y el docente como evaluador — confirmar si asiste alguien más)*
 
 Presenta: Carlos Daniel Cardona Acosta (líder de equipo)
@@ -44,4 +46,4 @@ Cerrar la Semana 0 de preparación (visión, drivers, los 6 ADR y las vistas 4+1
 ## Próximos pasos
 
 - Retrospectiva de la iteración 1: hoy, después de esta revisión.
-- Planeación de la iteración 2: se recomienda hacerla hoy mismo o lo antes posible, dado que la Iteración 1 se comprimió a 3 días. La capacidad del equipo, la selección de ítems y el desglose de los 57 sub-issues ya están preparados en `planeacion.md` (secciones 3 a 6) — falta confirmarlos formalmente como el plan de la Iteración 2 y fijar su fecha real de cierre.
+- ~~Planeación de la iteración 2: se recomienda hacerla hoy mismo...~~ **Superado el mismo 30/11:** el equipo decidió extender la Iteración 1 (en vez de abrir una Iteración 2 separada) hasta el **miércoles 2 de diciembre de 2026**, incorporando la construcción completa de los 5 casos de uso. Ver la nota de actualización al inicio de este documento y `planeacion.md`, ya reestructurado en bloques continuos por integrante.
