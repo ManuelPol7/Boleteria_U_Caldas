@@ -30,7 +30,7 @@
       Escenarios: "Publicar un evento en estado borrador con fecha y hora de inicio vigentes", "Rechazar la publicación cuando el evento no existe", "Rechazar la publicación de un evento que ya está publicado", "Rechazar la publicación de un evento cancelado", "Garantizar que las localidades no se modifican tras publicar el evento", "Rechazar la publicación cuando la fecha y hora de inicio del evento ya llegaron o pasaron", "EAC-03 Validar vigencia temporal al publicar adelantando el reloj controlable sin espera en tiempo real"
       Depende de: T-05
 
-- [ ] T-07 Validación funcional y arquitectónica extremo a extremo de la spec 002
+- [x] T-07 Validación funcional y arquitectónica extremo a extremo de la spec 002
       Archivos: specs/002-publicar-evento/validacion.md
       Escenarios: Todos los 7 escenarios de specs/002-publicar-evento/spec.md y verificación de reglas arquitectónicas (RT-02, RT-05, ADR-001..ADR-006)
       Depende de: T-06
