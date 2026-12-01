@@ -136,7 +136,7 @@ export function PaginaOrganizador() {
           : 'No se pudo conectar con el servidor. Verifique que el backend esté en ejecución.'
       );
     } finally {
-      setIdPublicando(null);
+        setIdPublicando(null);
     }
   }
 
