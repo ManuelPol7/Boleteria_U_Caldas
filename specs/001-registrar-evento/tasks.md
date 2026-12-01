@@ -55,7 +55,7 @@
       Escenarios: "Registrar en un solo paso un evento en borrador con varias localidades válidas", "EAC-03 Validar vigencia temporal al registrar borrador adelantando el reloj controlable sin espera en tiempo real"
       Depende de: T-06, T-07, T-09, T-10
 
-- [ ] T-12 Base SPA React + Vite, cliente API, barra de reloj demo y ruta de cartelera sin borradores
+- [x] T-12 Base SPA React + Vite, cliente API, barra de reloj demo y ruta de cartelera sin borradores
       Archivos: src/frontend/package.json, src/frontend/tsconfig.json, src/frontend/vite.config.ts, src/frontend/index.html, src/frontend/src/main.tsx, src/frontend/src/App.tsx, src/frontend/src/servicios/api.ts, src/frontend/src/componentes/BarraRelojDemo.tsx, src/frontend/src/paginas/PaginaCartelera.tsx
       Escenarios: "Registrar en un solo paso un evento en borrador con varias localidades válidas", "EAC-03 Validar vigencia temporal al registrar borrador adelantando el reloj controlable sin espera en tiempo real"
       Depende de: T-11
