@@ -34,7 +34,7 @@ export function mapearFilaALocalidad(fila: FilaLocalidadSQL): Localidad {
 
 export function mapearFilasAEvento(
   filaEvento: FilaEventoSQL,
-  filasLocalidades: FilaLocalidadSQL[]
+  filasLocalidades: readonly FilaLocalidadSQL[]
 ): Evento {
   if (!esEstadoEvento(filaEvento.estado)) {
     throw new ErrorDominio(`Estado de evento desconocido en persistencia: ${filaEvento.estado}`);
@@ -50,5 +50,29 @@ export function mapearFilasAEvento(
     lugar: filaEvento.lugar,
     estado: filaEvento.estado,
     localidades,
+  });
+}
+
+/** Reconstruye múltiples eventos agrupando sus localidades en el orden recibido de PostgreSQL. */
+export function mapearFilasAEventos(
+  filasEventos: readonly FilaEventoSQL[],
+  filasLocalidades: readonly FilaLocalidadSQL[]
+): Evento[] {
+  const localidadesPorEvento = new Map<number, FilaLocalidadSQL[]>();
+
+  for (const filaLocalidad of filasLocalidades) {
+    const eventoId = Number(filaLocalidad.evento_id);
+    const lista = localidadesPorEvento.get(eventoId);
+    if (lista === undefined) {
+      localidadesPorEvento.set(eventoId, [filaLocalidad]);
+    } else {
+      lista.push(filaLocalidad);
+    }
+  }
+
+  return filasEventos.map((filaEvento) => {
+    const eventoId = Number(filaEvento.id);
+    const localidadesEvento = localidadesPorEvento.get(eventoId) ?? [];
+    return mapearFilasAEvento(filaEvento, localidadesEvento);
   });
 }

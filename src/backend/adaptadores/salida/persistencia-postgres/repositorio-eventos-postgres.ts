@@ -1,7 +1,12 @@
 import { Evento } from '../../../nucleo/dominio/evento';
 import { RepositorioEventos } from '../../../nucleo/puertos/salida/repositorio-eventos';
 import { GestorTransaccionesPostgres } from './gestor-transacciones-postgres';
-import { FilaEventoSQL, FilaLocalidadSQL, mapearFilasAEvento } from './mapeador-evento';
+import {
+  FilaEventoSQL,
+  FilaLocalidadSQL,
+  mapearFilasAEvento,
+  mapearFilasAEventos,
+} from './mapeador-evento';
 
 export class RepositorioEventosPostgres implements RepositorioEventos {
   private readonly gestorTransacciones: GestorTransaccionesPostgres;
@@ -42,5 +47,32 @@ export class RepositorioEventosPostgres implements RepositorioEventos {
     }
 
     return mapearFilasAEvento(filaEvento, filasLocalidades);
+  }
+
+  public async listarEventosPublicados(): Promise<Evento[]> {
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+
+    const resultadoEventos = await ejecutor.query<FilaEventoSQL>(
+      `SELECT id, nombre, fecha, hora_inicio, lugar, estado
+       FROM eventos
+       WHERE estado = $1
+       ORDER BY fecha ASC, hora_inicio ASC, id ASC`,
+      ['publicado']
+    );
+
+    if (resultadoEventos.rows.length === 0) {
+      return [];
+    }
+
+    const eventoIds = resultadoEventos.rows.map((fila) => Number(fila.id));
+    const resultadoLocalidades = await ejecutor.query<FilaLocalidadSQL>(
+      `SELECT id, evento_id, nombre, aforo, precio_cop
+       FROM localidades
+       WHERE evento_id = ANY($1::int[])
+       ORDER BY evento_id ASC, id ASC`,
+      [eventoIds]
+    );
+
+    return mapearFilasAEventos(resultadoEventos.rows, resultadoLocalidades.rows);
   }
 }
