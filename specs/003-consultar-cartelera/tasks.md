@@ -15,7 +15,7 @@
       Escenarios: "Consultar la cartelera pública con eventos publicados vigentes en orden cronológico y localidades en orden de registro", "Mostrar cartelera vacía cuando no existen eventos publicados", "Mantener visibles en la cartelera el evento y la localidad cuando el cupo disponible llega a cero", "Mantener visible con indicación de venta cerrada un evento publicado cuya hora de inicio ya llegó o pasó"
       Depende de: T-01
 
-- [ ] T-04 Caso de uso ConsultarBoleteriaUseCase para consultar cartelera pública
+- [x] T-04 Caso de uso ConsultarBoleteriaUseCase para consultar cartelera pública
       Archivos: src/backend/nucleo/casos-uso/consultar-boleteria.ts
       Escenarios: "Consultar la cartelera pública con eventos publicados vigentes en orden cronológico y localidades en orden de registro", "Desempatar por identificador de registro cuando dos eventos publicados coinciden en fecha y hora de inicio", "Mostrar cartelera vacía cuando no existen eventos publicados", "Ocultar en la cartelera pública únicamente los eventos en estado borrador y los eventos cancelados", "Calcular el cupo disponible por localidad descontando solo boletas pagadas y reservas vigentes no expiradas", "Mantener visibles en la cartelera el evento y la localidad cuando el cupo disponible llega a cero", "Mantener visible con indicación de venta cerrada un evento publicado cuya hora de inicio ya llegó o pasó", "EAC-03 Reflejar de inmediato en la cartelera la liberación de cupo vencido y el cierre de venta adelantando el reloj controlable sin espera en tiempo real"
       Depende de: T-02, T-03
