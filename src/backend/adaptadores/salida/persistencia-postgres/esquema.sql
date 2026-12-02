@@ -25,3 +25,32 @@ CREATE INDEX IF NOT EXISTS idx_localidades_evento_id
 
 CREATE INDEX IF NOT EXISTS idx_eventos_estado_fecha
   ON eventos (estado, fecha, hora_inicio, id);
+
+CREATE TABLE IF NOT EXISTS compradores (
+  id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  documento TEXT NOT NULL UNIQUE CHECK (char_length(btrim(documento)) > 0),
+  correo TEXT NOT NULL CHECK (char_length(btrim(correo)) > 0),
+  celular TEXT NOT NULL CHECK (char_length(btrim(celular)) > 0),
+  tipo_publico VARCHAR(20) NOT NULL CHECK (tipo_publico IN ('ESTUDIANTE', 'EGRESADO', 'AMBOS', 'EXTERNO')),
+  consentimiento_datos BOOLEAN NOT NULL CHECK (consentimiento_datos = TRUE)
+);
+
+CREATE TABLE IF NOT EXISTS reservas (
+  id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  codigo VARCHAR(64) NOT NULL UNIQUE CHECK (char_length(btrim(codigo)) > 0),
+  evento_id INTEGER NOT NULL REFERENCES eventos(id) ON DELETE CASCADE,
+  localidad_id INTEGER NOT NULL REFERENCES localidades(id) ON DELETE CASCADE,
+  comprador_id INTEGER NOT NULL REFERENCES compradores(id) ON DELETE RESTRICT,
+  cantidad_boletas INTEGER NOT NULL CHECK (cantidad_boletas BETWEEN 1 AND 4),
+  valor_total_cop INTEGER NOT NULL CHECK (valor_total_cop >= 0),
+  descuento_aplicado_cop INTEGER NOT NULL DEFAULT 0 CHECK (descuento_aplicado_cop >= 0),
+  fecha_creacion TIMESTAMPTZ NOT NULL,
+  expira_en TIMESTAMPTZ NOT NULL,
+  estado VARCHAR(20) NOT NULL CHECK (estado IN ('vigente', 'pagada', 'vencida', 'cancelada'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_reservas_localidad_estado_expira
+  ON reservas (localidad_id, estado, expira_en);
+
+CREATE INDEX IF NOT EXISTS idx_reservas_evento_comprador_estado
+  ON reservas (evento_id, comprador_id, estado);

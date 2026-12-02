@@ -25,7 +25,7 @@
       Escenarios: "Consultar la cartelera pública con eventos publicados vigentes en orden cronológico y localidades en orden de registro", "Desempatar por identificador de registro cuando dos eventos publicados coinciden en fecha y hora de inicio", "Mostrar cartelera vacía cuando no existen eventos publicados", "Ocultar en la cartelera pública únicamente los eventos en estado borrador y los eventos cancelados"
       Depende de: T-02
 
-- [ ] T-06 Tablas idempotentes de reservas en esquema SQL y RepositorioReservasPostgres con SQL parametrizado
+- [x] T-06 Tablas idempotentes de reservas en esquema SQL y RepositorioReservasPostgres con SQL parametrizado
       Archivos: src/backend/adaptadores/salida/persistencia-postgres/esquema.sql, src/backend/adaptadores/salida/persistencia-postgres/setup-db.ts, src/backend/adaptadores/salida/persistencia-postgres/repositorio-reservas-postgres.ts
       Escenarios: "Calcular el cupo disponible por localidad descontando solo boletas pagadas y reservas vigentes no expiradas", "Mantener visibles en la cartelera el evento y la localidad cuando el cupo disponible llega a cero", "EAC-03 Reflejar de inmediato en la cartelera la liberación de cupo vencido y el cierre de venta adelantando el reloj controlable sin espera en tiempo real"
       Depende de: T-02
