@@ -20,7 +20,7 @@
       Escenarios: "Reservar boletas exitosamente para comprador externo a tarifa plena", "Reservar boletas aplicando el 50 % de descuento a estudiante verificado en el SIA en máximo 1 boleta", "Rechazar la reserva si el comprador no autoriza el tratamiento de datos personales Ley 1581", "Rechazar la reserva cuando los datos de contacto del comprador son incompletos o inválidos"
       Depende de: T-01, T-02
 
-- [ ] T-05 Puerto secundario PuertoSIA y ampliación de RepositorioEventos y RepositorioReservas para reserva atómica
+- [x] T-05 Puerto secundario PuertoSIA y ampliación de RepositorioEventos y RepositorioReservas para reserva atómica
       Archivos: src/backend/nucleo/puertos/salida/puerto-sia.ts, src/backend/nucleo/puertos/salida/repositorio-eventos.ts, src/backend/nucleo/puertos/salida/repositorio-reservas.ts
       Escenarios: "Liberar automáticamente el cupo de reservas expiradas al evaluar la disponibilidad", "EAC-02 Garantizar cero sobreventa ante solicitudes concurrentes sobre el último cupo", "EAC-03 Validar vencimiento de reservas y cierre de venta con reloj controlable sin espera real", "EAC-05 Consulta al SIA y aplicación estricta del descuento en el núcleo"
       Depende de: T-01, T-02, T-03
