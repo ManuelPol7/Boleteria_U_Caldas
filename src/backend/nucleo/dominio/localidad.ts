@@ -1,13 +1,13 @@
 import { ErrorDominio } from './errores';
 
 export interface DatosNuevaLocalidad {
-  nombre: string;
-  aforo: number;
-  precioCOP: number;
+  readonly nombre: string;
+  readonly aforo: number;
+  readonly precioCOP: number;
 }
 
 export interface DatosLocalidadPersistida extends DatosNuevaLocalidad {
-  id: number;
+  readonly id: number;
 }
 
 export class Localidad {
@@ -59,6 +59,12 @@ export class Localidad {
   }
 
   public static crearNueva(datos: DatosNuevaLocalidad): Localidad {
+    if (!datos || typeof datos !== 'object') {
+      throw new ErrorDominio(
+        'Cada localidad debe tener nombre no vacío y un aforo entero estrictamente mayor que 0.'
+      );
+    }
+
     return new Localidad({
       id: null,
       nombre: datos.nombre,
@@ -68,6 +74,12 @@ export class Localidad {
   }
 
   public static reconstruir(datos: DatosLocalidadPersistida): Localidad {
+    if (!datos || typeof datos !== 'object') {
+      throw new ErrorDominio(
+        'El identificador de la localidad persistida debe ser un entero positivo.'
+      );
+    }
+
     return new Localidad({
       id: datos.id,
       nombre: datos.nombre,
@@ -98,5 +110,14 @@ export class Localidad {
   /** Indica si la localidad quedó sin cupo disponible (agotada). */
   public estaAgotada(boletasOcupadas: number): boolean {
     return this.calcularCupoDisponible(boletasOcupadas) === 0;
+  }
+
+  public esIgualA(otra: Localidad): boolean {
+    return (
+      this.id === otra.id &&
+      this.nombre === otra.nombre &&
+      this.aforo === otra.aforo &&
+      this.precioCOP === otra.precioCOP
+    );
   }
 }

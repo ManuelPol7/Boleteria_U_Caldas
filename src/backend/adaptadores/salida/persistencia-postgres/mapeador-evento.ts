@@ -19,6 +19,11 @@ export interface FilaLocalidadSQL {
   precio_cop: number;
 }
 
+export interface ParametrosActualizacionEstadoEventoSQL {
+  readonly id: number;
+  readonly estado: EstadoEvento;
+}
+
 function esEstadoEvento(valor: string): valor is EstadoEvento {
   return valor === 'borrador' || valor === 'publicado' || valor === 'cancelado';
 }
@@ -51,6 +56,21 @@ export function mapearFilasAEvento(
     estado: filaEvento.estado,
     localidades,
   });
+}
+
+export function mapearEventoAParametrosActualizacionEstado(
+  evento: Evento
+): ParametrosActualizacionEstadoEventoSQL {
+  if (evento.id === null) {
+    throw new Error(
+      'No se puede actualizar en PostgreSQL el estado de un evento sin identificador persistido.'
+    );
+  }
+
+  return {
+    id: evento.id,
+    estado: evento.estado,
+  };
 }
 
 /** Reconstruye múltiples eventos agrupando sus localidades en el orden recibido de PostgreSQL. */

@@ -5,3 +5,11 @@ export class ErrorDominio extends Error {
     Object.setPrototypeOf(this, new.target.prototype);
   }
 }
+
+export class ErrorEventoNoEncontrado extends ErrorDominio {
+  public constructor(mensaje = 'El evento indicado no existe.') {
+    super(mensaje);
+    this.name = 'ErrorEventoNoEncontrado';
+    Object.setPrototypeOf(this, new.target.prototype);
+  }
+}

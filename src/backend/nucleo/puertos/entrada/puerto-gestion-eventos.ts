@@ -31,8 +31,26 @@ export interface EventoRegistradoSalidaDTO {
   localidades: LocalidadSalidaDTO[];
 }
 
+export interface PublicarEventoEntradaDTO {
+  eventoId: number | string;
+}
+
+export interface EventoPublicadoSalidaDTO {
+  id: number;
+  nombre: string;
+  fecha: string;
+  horaInicio: string;
+  lugar: string;
+  estado: EstadoEvento;
+  localidades: LocalidadSalidaDTO[];
+}
+
 export interface PuertoGestionEventos {
   registrarEventoEnBorrador(
     comando: RegistrarEventoEntradaDTO
   ): Promise<EventoRegistradoSalidaDTO>;
+
+  publicarEvento(
+    comando: PublicarEventoEntradaDTO
+  ): Promise<EventoPublicadoSalidaDTO>;
 }
