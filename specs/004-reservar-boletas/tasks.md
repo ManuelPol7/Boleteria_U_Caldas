@@ -5,7 +5,7 @@
       Escenarios: "Reservar boletas exitosamente para comprador externo a tarifa plena", "Rechazar la reserva si el comprador no autoriza el tratamiento de datos personales Ley 1581", "Rechazar la reserva cuando los datos de contacto del comprador son incompletos o inválidos", "EAC-05 Consulta al SIA y aplicación estricta del descuento en el núcleo"
       Depende de: ninguna
 
-- [ ] T-02 Entidad Reserva e invariantes de cantidad (1..4), vigencia de 10 minutos y liquidación de tarifas en COP
+- [x] T-02 Entidad Reserva e invariantes de cantidad (1..4), vigencia de 10 minutos y liquidación de tarifas en COP
       Archivos: src/backend/nucleo/dominio/reserva.ts
       Escenarios: "Reservar boletas exitosamente para comprador externo a tarifa plena", "Reservar boletas aplicando el 50 % de descuento a estudiante verificado en el SIA en máximo 1 boleta", "Reservar boletas aplicando el 30 % de descuento a egresado verificado en el SIA en máximo 1 boleta", "Reservar boletas con doble vínculo estudiante y egresado aplicando el beneficio mayor (50 %) en 1 boleta", "No aplicar descuento en una segunda reserva del mismo evento si el comprador ya usó el beneficio", "Rechazar la reserva cuando la cantidad de boletas por reserva está fuera del rango permitido de 1 a 4", "EAC-03 Validar vencimiento de reservas y cierre de venta con reloj controlable sin espera real"
       Depende de: T-01
