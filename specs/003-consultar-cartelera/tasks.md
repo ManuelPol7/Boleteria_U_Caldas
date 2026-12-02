@@ -40,7 +40,7 @@
       Escenarios: "Consultar la cartelera pública con eventos publicados vigentes en orden cronológico y localidades en orden de registro", "EAC-03 Reflejar de inmediato en la cartelera la liberación de cupo vencido y el cierre de venta adelantando el reloj controlable sin espera en tiempo real"
       Depende de: T-04, T-05, T-06, T-07
 
-- [ ] T-09 Vista pública PaginaCartelera en ruta raíz /, cliente API y sincronización inmediata con BarraRelojDemo
+- [x] T-09 Vista pública PaginaCartelera en ruta raíz /, cliente API y sincronización inmediata con BarraRelojDemo
       Archivos: src/frontend/src/servicios/api.ts, src/frontend/src/paginas/PaginaCartelera.tsx, src/frontend/src/componentes/BarraRelojDemo.tsx, src/frontend/src/App.tsx
       Escenarios: "Consultar la cartelera pública con eventos publicados vigentes en orden cronológico y localidades en orden de registro", "Desempatar por identificador de registro cuando dos eventos publicados coinciden en fecha y hora de inicio", "Mostrar cartelera vacía cuando no existen eventos publicados", "Ocultar en la cartelera pública únicamente los eventos en estado borrador y los eventos cancelados", "Calcular el cupo disponible por localidad descontando solo boletas pagadas y reservas vigentes no expiradas", "Mantener visibles en la cartelera el evento y la localidad cuando el cupo disponible llega a cero", "Mantener visible con indicación de venta cerrada un evento publicado cuya hora de inicio ya llegó o pasó", "EAC-03 Reflejar de inmediato en la cartelera la liberación de cupo vencido y el cierre de venta adelantando el reloj controlable sin espera en tiempo real"
       Depende de: T-08

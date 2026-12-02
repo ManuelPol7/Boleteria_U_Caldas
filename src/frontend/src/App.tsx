@@ -1,12 +1,19 @@
+import { useState } from 'react';
 import { Link, Route, Routes } from 'react-router-dom';
 import { BarraRelojDemo } from './componentes/BarraRelojDemo';
 import { PaginaCartelera } from './paginas/PaginaCartelera';
 import { PaginaOrganizador } from './paginas/PaginaOrganizador';
 
 export default function App() {
+  const [revisionReloj, setRevisionReloj] = useState(0);
+
+  function notificarCambioReloj() {
+    setRevisionReloj((actual) => actual + 1);
+  }
+
   return (
     <div className="app">
-      <BarraRelojDemo />
+      <BarraRelojDemo alCambiarReloj={notificarCambioReloj} />
       <header className="app-header">
         <h1>Boletería U. Caldas</h1>
         <nav>
@@ -16,7 +23,7 @@ export default function App() {
       </header>
       <main className="app-main">
         <Routes>
-          <Route path="/" element={<PaginaCartelera />} />
+          <Route path="/" element={<PaginaCartelera revisionReloj={revisionReloj} />} />
           <Route path="/organizador" element={<PaginaOrganizador />} />
         </Routes>
       </main>
