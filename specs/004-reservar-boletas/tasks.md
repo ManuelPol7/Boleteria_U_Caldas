@@ -15,7 +15,7 @@
       Escenarios: "No aplicar descuento en una segunda reserva del mismo evento si el comprador ya usó el beneficio", "Rechazar la reserva cuando supera el tope acumulado de 4 boletas por comprador en el mismo evento", "Rechazar la reserva por falta de cupo disponible en la localidad", "Rechazar la reserva por cierre de venta al llegar o superar la hora de inicio del evento", "Rechazar la reserva si el evento no está en estado publicado"
       Depende de: T-02
 
-- [ ] T-04 Puerto primario PuertoReservarBoletas y DTO explícitos de entrada y salida
+- [x] T-04 Puerto primario PuertoReservarBoletas y DTO explícitos de entrada y salida
       Archivos: src/backend/nucleo/puertos/entrada/puerto-reservar-boletas.ts
       Escenarios: "Reservar boletas exitosamente para comprador externo a tarifa plena", "Reservar boletas aplicando el 50 % de descuento a estudiante verificado en el SIA en máximo 1 boleta", "Rechazar la reserva si el comprador no autoriza el tratamiento de datos personales Ley 1581", "Rechazar la reserva cuando los datos de contacto del comprador son incompletos o inválidos"
       Depende de: T-01, T-02
