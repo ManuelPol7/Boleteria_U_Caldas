@@ -1,6 +1,7 @@
-// Cliente fetch tipado hacia el backend Fastify (T-12).
+// Cliente fetch tipado hacia el backend Fastify (T-12, T-09).
 // Los tipos replican exactamente los DTO de
-// src/backend/nucleo/puertos/entrada/puerto-gestion-eventos.ts
+// src/backend/nucleo/puertos/entrada/puerto-gestion-eventos.ts,
+// src/backend/nucleo/puertos/entrada/puerto-consulta-boleteria.ts
 // y src/backend/adaptadores/salida/reloj/control-reloj-demo.ts.
 
 export interface LocalidadEntradaDTO {
@@ -56,6 +57,36 @@ export interface EstadoRelojDemo {
   fechaHoraBogota: string;
 }
 
+/** Réplica de LocalidadCarteleraSalidaDTO (puerto-consulta-boleteria.ts). */
+export interface LocalidadCarteleraSalidaDTO {
+  id: number;
+  nombre: string;
+  precioCOP: number;
+  cupoDisponible: number;
+  agotada: boolean;
+}
+
+export type EstadoComercialEvento = 'Disponible' | 'Venta cerrada';
+
+/** Réplica de EventoCarteleraSalidaDTO (puerto-consulta-boleteria.ts). */
+export interface EventoCarteleraSalidaDTO {
+  id: number;
+  nombre: string;
+  fecha: string;
+  horaInicio: string;
+  lugar: string;
+  estado: EstadoEvento;
+  ventaCerrada: boolean;
+  estadoComercial: EstadoComercialEvento;
+  localidades: LocalidadCarteleraSalidaDTO[];
+}
+
+/** Réplica de ConsultarCarteleraSalidaDTO (puerto-consulta-boleteria.ts). */
+export interface ConsultarCarteleraSalidaDTO {
+  eventos: EventoCarteleraSalidaDTO[];
+  mensaje: string | null;
+}
+
 interface RespuestaErrorAPI {
   mensaje: string;
 }
@@ -83,6 +114,11 @@ async function manejarRespuesta<T>(respuesta: Response): Promise<T> {
   }
 
   return cuerpo as T;
+}
+
+export async function obtenerCartelera(): Promise<ConsultarCarteleraSalidaDTO> {
+  const respuesta = await fetch(`${URL_BASE_API}/api/cartelera`);
+  return manejarRespuesta<ConsultarCarteleraSalidaDTO>(respuesta);
 }
 
 export async function registrarEventoEnBorrador(

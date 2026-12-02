@@ -72,3 +72,27 @@ export function mapearEventoAParametrosActualizacionEstado(
     estado: evento.estado,
   };
 }
+
+/** Reconstruye múltiples eventos agrupando sus localidades en el orden recibido de PostgreSQL. */
+export function mapearFilasAEventos(
+  filasEventos: readonly FilaEventoSQL[],
+  filasLocalidades: readonly FilaLocalidadSQL[]
+): Evento[] {
+  const localidadesPorEvento = new Map<number, FilaLocalidadSQL[]>();
+
+  for (const filaLocalidad of filasLocalidades) {
+    const eventoId = Number(filaLocalidad.evento_id);
+    const lista = localidadesPorEvento.get(eventoId);
+    if (lista === undefined) {
+      localidadesPorEvento.set(eventoId, [filaLocalidad]);
+    } else {
+      lista.push(filaLocalidad);
+    }
+  }
+
+  return filasEventos.map((filaEvento) => {
+    const eventoId = Number(filaEvento.id);
+    const localidadesEvento = localidadesPorEvento.get(eventoId) ?? [];
+    return mapearFilasAEvento(filaEvento, localidadesEvento);
+  });
+}

@@ -15,7 +15,12 @@ function convertirABogotaInputDateTime(fechaHoraBogota: string): string {
   return fechaHoraBogota.replace(' ', 'T');
 }
 
-export function BarraRelojDemo() {
+interface PropiedadesBarraRelojDemo {
+  /** Se invoca tras fijar o adelantar el reloj para que la cartelera vuelva a consultarse al instante. */
+  alCambiarReloj?: () => void;
+}
+
+export function BarraRelojDemo({ alCambiarReloj }: PropiedadesBarraRelojDemo) {
   const [estado, setEstado] = useState<EstadoRelojDemo | null>(null);
   const [disponible, setDisponible] = useState(true);
   const [valorFecha, setValorFecha] = useState('');
@@ -48,6 +53,7 @@ export function BarraRelojDemo() {
     try {
       const nuevoEstado = await fijarFechaHoraRelojDemo(valorFecha);
       setEstado(nuevoEstado);
+      alCambiarReloj?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo fijar la fecha y hora.');
     } finally {
@@ -62,6 +68,7 @@ export function BarraRelojDemo() {
       const nuevoEstado = await adelantarMinutosRelojDemo(minutos);
       setEstado(nuevoEstado);
       setValorFecha(convertirABogotaInputDateTime(nuevoEstado.fechaHoraBogota));
+      alCambiarReloj?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo adelantar el reloj.');
     } finally {

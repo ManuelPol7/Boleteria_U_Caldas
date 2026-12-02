@@ -239,5 +239,38 @@ export class Evento {
   public obtenerInstanteInicioBogotaMs(): number {
     return this.instanteInicioBogotaMs;
   }
+
+  /** Evalúa si la venta está cerrada cuando el instante actual alcanza o supera la hora de inicio. */
+  public estaVentaCerrada(ahora: Date): boolean {
+    if (!(ahora instanceof Date) || Number.isNaN(ahora.getTime())) {
+      throw new ErrorDominio(
+        'Se requiere una fecha y hora actual válida para evaluar el cierre de venta del evento.'
+      );
+    }
+
+    return ahora.getTime() >= this.instanteInicioBogotaMs;
+  }
+
+  /** Compara dos eventos en orden cronológico ascendente desempatando por identificador de registro. */
+  public static compararCronologicamente(primero: Evento, segundo: Evento): number {
+    if (!(primero instanceof Evento) || !(segundo instanceof Evento)) {
+      throw new ErrorDominio('Solo se pueden comparar instancias válidas de Evento.');
+    }
+
+    const diferenciaInicio = primero.instanteInicioBogotaMs - segundo.instanteInicioBogotaMs;
+    if (diferenciaInicio !== 0) {
+      return diferenciaInicio;
+    }
+
+    if (primero.id !== null && segundo.id !== null) {
+      return primero.id - segundo.id;
+    }
+
+    if (primero.id === null && segundo.id === null) {
+      return 0;
+    }
+
+    return primero.id === null ? 1 : -1;
+  }
 }
 

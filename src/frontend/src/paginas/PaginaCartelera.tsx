@@ -1,21 +1,121 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  ConsultarCarteleraSalidaDTO,
+  ErrorAPI,
+  EventoCarteleraSalidaDTO,
+  LocalidadCarteleraSalidaDTO,
+  obtenerCartelera,
+} from '../servicios/api';
 
-// Vista inicial "/" para el comprador (T-12). En este corte (CU-01) solo
-// confirma que los eventos en estado 'borrador' no se exponen públicamente;
-// el listado real de eventos publicados llega con CU-03.
-export function PaginaCartelera() {
+interface PropiedadesPaginaCartelera {
+  /** Cambia cuando el reloj de demostración se fija o se adelanta, para volver a consultar de inmediato. */
+  revisionReloj: number;
+}
+
+function formatearPrecioCOP(precioCOP: number): string {
+  return `$${precioCOP.toLocaleString('es-CO')} COP`;
+}
+
+function puedeIniciarReserva(
+  evento: EventoCarteleraSalidaDTO,
+  localidad: LocalidadCarteleraSalidaDTO
+): boolean {
+  return !evento.ventaCerrada && !localidad.agotada && localidad.cupoDisponible > 0;
+}
+
+function textoCupo(localidad: LocalidadCarteleraSalidaDTO): string {
+  if (localidad.cupoDisponible <= 0 || localidad.agotada) {
+    return '0 cupos disponibles — Agotado';
+  }
+  return `${localidad.cupoDisponible} cupos disponibles`;
+}
+
+export function PaginaCartelera({ revisionReloj }: PropiedadesPaginaCartelera) {
+  const [cartelera, setCartelera] = useState<ConsultarCarteleraSalidaDTO | null>(null);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelado = false;
+
+    async function cargarCartelera() {
+      setCargando(true);
+      setError(null);
+      try {
+        const resultado = await obtenerCartelera();
+        if (!cancelado) {
+          setCartelera(resultado);
+        }
+      } catch (err) {
+        if (!cancelado) {
+          setCartelera(null);
+          setError(
+            err instanceof ErrorAPI
+              ? err.message
+              : 'No se pudo conectar con el servidor. Verifique que el backend esté en ejecución.'
+          );
+        }
+      } finally {
+        if (!cancelado) {
+          setCargando(false);
+        }
+      }
+    }
+
+    void cargarCartelera();
+    return () => {
+      cancelado = true;
+    };
+  }, [revisionReloj]);
+
   return (
-    <div className="tarjeta">
+    <div>
       <h2>Cartelera de eventos</h2>
-      <p>
-        Todavía no hay eventos publicados para mostrar aquí. Los eventos que un
-        organizador registra quedan en estado <strong>borrador</strong> y no
-        son visibles en esta cartelera hasta que se publiquen (caso de uso
-        CU-02, pendiente de implementación).
-      </p>
-      <p>
-        ¿Eres organizador? <Link to="/organizador">Registra un evento</Link>.
-      </p>
+
+      {cargando && <p>Consultando la cartelera…</p>}
+      {error && <div className="mensaje-error">{error}</div>}
+
+      {!cargando && !error && cartelera && cartelera.eventos.length === 0 && (
+        <div className="tarjeta">
+          <p>{cartelera.mensaje ?? 'No hay eventos publicados disponibles en este momento.'}</p>
+          <p>
+            ¿Eres organizador? <Link to="/organizador">Registra un evento</Link>.
+          </p>
+        </div>
+      )}
+
+      {!cargando &&
+        !error &&
+        cartelera?.eventos.map((evento) => (
+          <article className="tarjeta" key={evento.id}>
+            <h3>{evento.nombre}</h3>
+            <p>
+              {evento.fecha} · {evento.horaInicio} (America/Bogota) · {evento.lugar}
+            </p>
+            {evento.ventaCerrada && (
+              <p>
+                <strong>Venta cerrada</strong>
+              </p>
+            )}
+            <ul>
+              {evento.localidades.map((localidad) => {
+                const reservaHabilitada = puedeIniciarReserva(evento, localidad);
+                return (
+                  <li key={localidad.id}>
+                    {localidad.nombre} — {formatearPrecioCOP(localidad.precioCOP)} —{' '}
+                    {textoCupo(localidad)}
+                    <div>
+                      <button type="button" className="boton boton-primario" disabled={!reservaHabilitada}>
+                        Iniciar reserva
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </article>
+        ))}
     </div>
   );
 }

@@ -47,7 +47,9 @@ async function ejecutarDesdeCLI(): Promise<void> {
   const pool = new Pool({ connectionString: urlBaseDatos });
   try {
     await aplicarEsquemaPostgres(pool);
-    console.log('Esquema PostgreSQL aplicado correctamente (tablas eventos y localidades listas).');
+    console.log(
+      'Esquema PostgreSQL aplicado correctamente (tablas eventos, localidades, compradores y reservas listas).'
+    );
   } finally {
     await pool.end();
   }
