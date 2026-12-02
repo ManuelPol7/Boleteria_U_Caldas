@@ -35,7 +35,7 @@
       Escenarios: "Consultar la cartelera pública con eventos publicados vigentes en orden cronológico y localidades en orden de registro", "Mostrar cartelera vacía cuando no existen eventos publicados", "Ocultar en la cartelera pública únicamente los eventos en estado borrador y los eventos cancelados", "Mantener visibles en la cartelera el evento y la localidad cuando el cupo disponible llega a cero", "Mantener visible con indicación de venta cerrada un evento publicado cuya hora de inicio ya llegó o pasó"
       Depende de: T-03
 
-- [ ] T-08 Ensamblaje de ConsultarBoleteriaUseCase, RepositorioReservasPostgres y ControladorHTTPComprador en ContenedorComposicion
+- [x] T-08 Ensamblaje de ConsultarBoleteriaUseCase, RepositorioReservasPostgres y ControladorHTTPComprador en ContenedorComposicion
       Archivos: src/backend/configuracion/contenedor.ts
       Escenarios: "Consultar la cartelera pública con eventos publicados vigentes en orden cronológico y localidades en orden de registro", "EAC-03 Reflejar de inmediato en la cartelera la liberación de cupo vencido y el cierre de venta adelantando el reloj controlable sin espera en tiempo real"
       Depende de: T-04, T-05, T-06, T-07

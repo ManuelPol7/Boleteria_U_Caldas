@@ -1,14 +1,18 @@
 import cors from '@fastify/cors';
 import Fastify, { FastifyInstance } from 'fastify';
 import { Pool } from 'pg';
+import { ControladorHTTPComprador } from '../adaptadores/entrada/http/controlador-comprador';
 import { ControladorHTTPOrganizador } from '../adaptadores/entrada/http/controlador-organizador';
 import { ControladorRelojDemo } from '../adaptadores/entrada/http/controlador-reloj-demo';
 import { GestorTransaccionesPostgres } from '../adaptadores/salida/persistencia-postgres/gestor-transacciones-postgres';
 import { RepositorioEventosPostgres } from '../adaptadores/salida/persistencia-postgres/repositorio-eventos-postgres';
+import { RepositorioReservasPostgres } from '../adaptadores/salida/persistencia-postgres/repositorio-reservas-postgres';
 import { AdaptadorRelojControlable } from '../adaptadores/salida/reloj/adaptador-reloj-controlable';
 import { AdaptadorRelojSistema } from '../adaptadores/salida/reloj/adaptador-reloj-sistema';
 import { ControlRelojDemo } from '../adaptadores/salida/reloj/control-reloj-demo';
+import { ConsultarBoleteriaUseCase } from '../nucleo/casos-uso/consultar-boleteria';
 import { GestionEventosUseCase } from '../nucleo/casos-uso/gestion-eventos';
+import { PuertoConsultaBoleteria } from '../nucleo/puertos/entrada/puerto-consulta-boleteria';
 import { PuertoReloj } from '../nucleo/puertos/salida/puerto-reloj';
 
 export type ModoRelojConfig = 'sistema' | 'controlable';
@@ -106,6 +110,7 @@ export class ContenedorComposicion {
     const pool = new Pool({ connectionString: configuracion.databaseUrl });
     const gestorTransacciones = new GestorTransaccionesPostgres(pool);
     const repositorioEventos = new RepositorioEventosPostgres(gestorTransacciones);
+    const repositorioReservas = new RepositorioReservasPostgres(gestorTransacciones);
 
     let reloj: PuertoReloj;
     let controlRelojDemo: ControlRelojDemo | null = null;
@@ -121,6 +126,11 @@ export class ContenedorComposicion {
     const gestionEventosUseCase = new GestionEventosUseCase({
       repositorioEventos,
       gestorTransacciones,
+      reloj,
+    });
+    const consultarBoleteriaUseCase: PuertoConsultaBoleteria = new ConsultarBoleteriaUseCase({
+      repositorioEventos,
+      repositorioReservas,
       reloj,
     });
 
@@ -142,6 +152,9 @@ export class ContenedorComposicion {
 
     const controladorOrganizador = new ControladorHTTPOrganizador(gestionEventosUseCase);
     controladorOrganizador.registrarRutas(servidor);
+
+    const controladorComprador = new ControladorHTTPComprador(consultarBoleteriaUseCase);
+    controladorComprador.registrarRutas(servidor);
 
     if (controlRelojDemo !== null) {
       const controladorReloj = new ControladorRelojDemo(controlRelojDemo);
