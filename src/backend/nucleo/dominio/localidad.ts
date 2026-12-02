@@ -79,4 +79,24 @@ export class Localidad {
   public obtenerNombreNormalizado(): string {
     return this.nombre.toLowerCase();
   }
+
+  /** Calcula el cupo disponible sin permitir valores negativos tras descontar ocupación. */
+  public calcularCupoDisponible(boletasOcupadas: number): number {
+    if (
+      typeof boletasOcupadas !== 'number' ||
+      !Number.isInteger(boletasOcupadas) ||
+      boletasOcupadas < 0
+    ) {
+      throw new ErrorDominio(
+        'La cantidad de boletas ocupadas debe ser un número entero mayor o igual a 0.'
+      );
+    }
+
+    return Math.max(0, this.aforo - boletasOcupadas);
+  }
+
+  /** Indica si la localidad quedó sin cupo disponible (agotada). */
+  public estaAgotada(boletasOcupadas: number): boolean {
+    return this.calcularCupoDisponible(boletasOcupadas) === 0;
+  }
 }

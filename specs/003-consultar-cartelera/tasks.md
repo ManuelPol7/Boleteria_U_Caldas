@@ -1,6 +1,6 @@
 # Tareas: 003 Consultar cartelera
 
-- [ ] T-01 Cálculo de cupo disponible en Localidad y reglas de cierre de venta y orden cronológico en Evento
+- [x] T-01 Cálculo de cupo disponible en Localidad y reglas de cierre de venta y orden cronológico en Evento
       Archivos: src/backend/nucleo/dominio/localidad.ts, src/backend/nucleo/dominio/evento.ts
       Escenarios: "Consultar la cartelera pública con eventos publicados vigentes en orden cronológico y localidades en orden de registro", "Desempatar por identificador de registro cuando dos eventos publicados coinciden en fecha y hora de inicio", "Calcular el cupo disponible por localidad descontando solo boletas pagadas y reservas vigentes no expiradas", "Mantener visibles en la cartelera el evento y la localidad cuando el cupo disponible llega a cero", "Mantener visible con indicación de venta cerrada un evento publicado cuya hora de inicio ya llegó o pasó", "EAC-03 Reflejar de inmediato en la cartelera la liberación de cupo vencido y el cierre de venta adelantando el reloj controlable sin espera en tiempo real"
       Depende de: ninguna
