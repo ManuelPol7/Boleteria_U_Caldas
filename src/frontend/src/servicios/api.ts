@@ -36,6 +36,20 @@ export interface EventoRegistradoSalidaDTO {
   localidades: LocalidadSalidaDTO[];
 }
 
+export interface PublicarEventoEntradaDTO {
+  eventoId: number | string;
+}
+
+export interface EventoPublicadoSalidaDTO {
+  id: number;
+  nombre: string;
+  fecha: string;
+  horaInicio: string;
+  lugar: string;
+  estado: EstadoEvento;
+  localidades: LocalidadSalidaDTO[];
+}
+
 export interface EstadoRelojDemo {
   modo: 'controlable';
   ahoraISO: string;
@@ -80,6 +94,19 @@ export async function registrarEventoEnBorrador(
     body: JSON.stringify(comando),
   });
   return manejarRespuesta<EventoRegistradoSalidaDTO>(respuesta);
+}
+
+export async function publicarEvento(
+  eventoId: number | string
+): Promise<EventoPublicadoSalidaDTO> {
+  const idCodificado = encodeURIComponent(String(eventoId).trim());
+  const respuesta = await fetch(
+    `${URL_BASE_API}/api/organizador/eventos/${idCodificado}/publicar`,
+    {
+      method: 'POST',
+    }
+  );
+  return manejarRespuesta<EventoPublicadoSalidaDTO>(respuesta);
 }
 
 export async function obtenerEstadoRelojDemo(): Promise<EstadoRelojDemo> {

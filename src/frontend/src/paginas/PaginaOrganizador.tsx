@@ -1,7 +1,9 @@
 import { FormEvent, useState } from 'react';
 import {
   ErrorAPI,
+  EventoPublicadoSalidaDTO,
   EventoRegistradoSalidaDTO,
+  publicarEvento,
   registrarEventoEnBorrador,
 } from '../servicios/api';
 
@@ -11,17 +13,20 @@ interface FilaLocalidad {
   precioCOP: string;
 }
 
+type EventoVistaOrganizador = EventoRegistradoSalidaDTO | EventoPublicadoSalidaDTO;
+
 const LOCALIDAD_VACIA: FilaLocalidad = { nombre: '', aforo: '', precioCOP: '' };
 
 function crearLocalidadVacia(): FilaLocalidad {
   return { ...LOCALIDAD_VACIA };
 }
 
-// Pantalla /organizador (T-13): registra en un solo paso un evento en
-// borrador con 1..* localidades. Las validaciones aquí son solo de
-// usabilidad (HTML5): las invariantes reales (RT-02) viven en
-// src/backend/nucleo/dominio/evento.ts y localidad.ts, y el backend
-// responde 400 con un "mensaje" claro cuando se incumple alguna.
+// Vista administrativa /organizador (CU-01 y CU-02):
+// - Registra en un solo paso un evento en borrador con 1..* localidades.
+// - Permite solicitar la publicación de un evento (desde su tarjeta o por identificador).
+// - Muestra las localidades de los eventos creados/publicados estrictamente en solo lectura
+//   (sin controles para modificar, agregar ni eliminar localidades).
+// Las invariantes reales residen en src/backend/nucleo/ (ADR-001, ADR-003).
 export function PaginaOrganizador() {
   const [nombre, setNombre] = useState('');
   const [fecha, setFecha] = useState('');
@@ -29,11 +34,15 @@ export function PaginaOrganizador() {
   const [lugar, setLugar] = useState('');
   const [localidades, setLocalidades] = useState<FilaLocalidad[]>([crearLocalidadVacia()]);
 
-  const [enviando, setEnviando] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [eventoRegistrado, setEventoRegistrado] = useState<EventoRegistradoSalidaDTO | null>(
-    null
-  );
+  const [enviandoRegistro, setEnviandoRegistro] = useState(false);
+  const [errorRegistro, setErrorRegistro] = useState<string | null>(null);
+  const [mensajeRegistro, setMensajeRegistro] = useState<string | null>(null);
+
+  const [eventosGestionados, setEventosGestionados] = useState<EventoVistaOrganizador[]>([]);
+  const [identificadorPublicar, setIdentificadorPublicar] = useState('');
+  const [idPublicando, setIdPublicando] = useState<string | null>(null);
+  const [errorPublicacion, setErrorPublicacion] = useState<string | null>(null);
+  const [mensajePublicacion, setMensajePublicacion] = useState<string | null>(null);
 
   function actualizarLocalidad(indice: number, campo: keyof FilaLocalidad, valor: string) {
     setLocalidades((actuales) =>
@@ -59,11 +68,23 @@ export function PaginaOrganizador() {
     setLocalidades([crearLocalidadVacia()]);
   }
 
-  async function manejarEnvio(evento: FormEvent<HTMLFormElement>) {
+  function incorporarEventoEnLista(eventoActualizado: EventoVistaOrganizador) {
+    setEventosGestionados((actuales) => {
+      const existe = actuales.some((item) => item.id === eventoActualizado.id);
+      if (existe) {
+        return actuales.map((item) =>
+          item.id === eventoActualizado.id ? eventoActualizado : item
+        );
+      }
+      return [eventoActualizado, ...actuales];
+    });
+  }
+
+  async function manejarEnvioRegistro(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    setError(null);
-    setEventoRegistrado(null);
-    setEnviando(true);
+    setErrorRegistro(null);
+    setMensajeRegistro(null);
+    setEnviandoRegistro(true);
 
     try {
       const resultado = await registrarEventoEnBorrador({
@@ -77,144 +98,263 @@ export function PaginaOrganizador() {
           precioCOP: Number(fila.precioCOP),
         })),
       });
-      setEventoRegistrado(resultado);
+      incorporarEventoEnLista(resultado);
+      setMensajeRegistro(
+        `Evento #${resultado.id} «${resultado.nombre}» registrado en estado ${resultado.estado}.`
+      );
       limpiarFormularioParaNuevoEvento();
     } catch (err) {
-      setError(
+      setErrorRegistro(
         err instanceof ErrorAPI
           ? err.message
           : 'No se pudo conectar con el servidor. Verifique que el backend esté en ejecución.'
       );
     } finally {
-      setEnviando(false);
+      setEnviandoRegistro(false);
     }
+  }
+
+  async function ejecutarPublicacion(eventoId: number | string) {
+    const clave = String(eventoId).trim();
+    setErrorPublicacion(null);
+    setMensajePublicacion(null);
+    setIdPublicando(clave);
+
+    try {
+      const publicado = await publicarEvento(clave);
+      incorporarEventoEnLista(publicado);
+      setMensajePublicacion(
+        `Evento #${publicado.id} «${publicado.nombre}» cambiado a estado ${publicado.estado}.`
+      );
+      if (identificadorPublicar.trim() === clave) {
+        setIdentificadorPublicar('');
+      }
+    } catch (err) {
+      setErrorPublicacion(
+        err instanceof ErrorAPI
+          ? err.message
+          : 'No se pudo conectar con el servidor. Verifique que el backend esté en ejecución.'
+      );
+    } finally {
+        setIdPublicando(null);
+    }
+  }
+
+  async function manejarEnvioPublicarPorId(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    await ejecutarPublicacion(identificadorPublicar);
   }
 
   return (
     <div>
-      <h2>Registrar evento</h2>
+      <h2>Gestión de eventos (Organizador)</h2>
 
-      {error && <div className="mensaje-error">{error}</div>}
+      <section aria-labelledby="titulo-publicar-evento">
+        <h3 id="titulo-publicar-evento">Publicar evento</h3>
 
-      {eventoRegistrado && (
-        <div className="mensaje-exito">
-          <p>
-            Evento <strong>#{eventoRegistrado.id}</strong> «{eventoRegistrado.nombre}» registrado
-            en estado <strong>{eventoRegistrado.estado}</strong>.
-          </p>
-          <ul>
-            {eventoRegistrado.localidades.map((loc) => (
-              <li key={loc.id}>
-                {loc.nombre} — aforo {loc.aforo} — ${loc.precioCOP.toLocaleString('es-CO')} COP
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+        {errorPublicacion && <div className="mensaje-error">{errorPublicacion}</div>}
+        {mensajePublicacion && <div className="mensaje-exito">{mensajePublicacion}</div>}
 
-      <form className="tarjeta" onSubmit={manejarEnvio}>
-        <div className="campo">
-          <label htmlFor="nombre">Nombre del evento</label>
-          <input
-            id="nombre"
-            type="text"
-            value={nombre}
-            onChange={(e) => setNombre(e.target.value)}
-            required
-          />
-        </div>
+        <form className="tarjeta" onSubmit={manejarEnvioPublicarPorId}>
+          <div className="campo">
+            <label htmlFor="identificadorPublicar">
+              Publicar evento existente por identificador
+            </label>
+            <input
+              id="identificadorPublicar"
+              type="text"
+              placeholder="Ej: 1"
+              value={identificadorPublicar}
+              onChange={(e) => setIdentificadorPublicar(e.target.value)}
+              required
+            />
+          </div>
+          <button
+            type="submit"
+            className="boton boton-primario"
+            disabled={idPublicando !== null}
+          >
+            {idPublicando !== null ? 'Publicando…' : 'Publicar por identificador'}
+          </button>
+        </form>
 
-        <div className="campo">
-          <label htmlFor="fecha">Fecha</label>
-          <input
-            id="fecha"
-            type="date"
-            value={fecha}
-            onChange={(e) => setFecha(e.target.value)}
-            required
-          />
-        </div>
+        {eventosGestionados.length > 0 && (
+          <div>
+            <h3>Eventos en esta sesión</h3>
+            {eventosGestionados.map((ev) => {
+              const estaPublicandoEste = idPublicando === String(ev.id);
+              return (
+                <article className="tarjeta" key={ev.id}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: '0.75rem',
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    <div>
+                      <strong>
+                        #{ev.id} — {ev.nombre}
+                      </strong>
+                      <div style={{ fontSize: '0.9rem', marginTop: '0.25rem' }}>
+                        Fecha: {ev.fecha} · Hora de inicio: {ev.horaInicio} (America/Bogota) ·
+                        Lugar: {ev.lugar}
+                      </div>
+                    </div>
+                    <span>
+                      Estado: <strong>{ev.estado}</strong>
+                    </span>
+                  </div>
 
-        <div className="campo">
-          <label htmlFor="horaInicio">Hora de inicio</label>
-          <input
-            id="horaInicio"
-            type="time"
-            value={horaInicio}
-            onChange={(e) => setHoraInicio(e.target.value)}
-            required
-          />
-        </div>
+                  <div style={{ marginTop: '0.85rem' }}>
+                    <strong>Localidades registradas (solo lectura):</strong>
+                    <ul>
+                      {ev.localidades.map((loc) => (
+                        <li key={loc.id}>
+                          {loc.nombre} — aforo {loc.aforo} — $
+                          {loc.precioCOP.toLocaleString('es-CO')} COP
+                        </li>
+                      ))}
+                    </ul>
+                    {ev.estado === 'publicado' && (
+                      <p style={{ fontSize: '0.85rem', margin: '0.4rem 0 0 0' }}>
+                        Evento publicado en cartelera: sus localidades son definitivas y no admiten
+                        modificaciones.
+                      </p>
+                    )}
+                  </div>
 
-        <div className="campo">
-          <label htmlFor="lugar">Lugar</label>
-          <input
-            id="lugar"
-            type="text"
-            value={lugar}
-            onChange={(e) => setLugar(e.target.value)}
-            required
-          />
-        </div>
+                  {ev.estado === 'borrador' && (
+                    <div style={{ marginTop: '0.85rem' }}>
+                      <button
+                        type="button"
+                        className="boton boton-primario"
+                        disabled={idPublicando !== null}
+                        onClick={() => void ejecutarPublicacion(ev.id)}
+                      >
+                        {estaPublicandoEste ? 'Publicando…' : 'Publicar evento'}
+                      </button>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
-        <h3>Localidades</h3>
-        {localidades.map((fila, indice) => (
-          <div className="fila-localidad" key={indice}>
-            <div className="campo">
-              <label htmlFor={`localidad-nombre-${indice}`}>Nombre</label>
-              <input
-                id={`localidad-nombre-${indice}`}
-                type="text"
-                value={fila.nombre}
-                onChange={(e) => actualizarLocalidad(indice, 'nombre', e.target.value)}
-                required
-              />
+      <section aria-labelledby="titulo-registrar-evento">
+        <h3 id="titulo-registrar-evento">Registrar nuevo evento en borrador</h3>
+
+        {errorRegistro && <div className="mensaje-error">{errorRegistro}</div>}
+        {mensajeRegistro && <div className="mensaje-exito">{mensajeRegistro}</div>}
+
+        <form className="tarjeta" onSubmit={manejarEnvioRegistro}>
+          <div className="campo">
+            <label htmlFor="nombre">Nombre del evento</label>
+            <input
+              id="nombre"
+              type="text"
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="campo">
+            <label htmlFor="fecha">Fecha</label>
+            <input
+              id="fecha"
+              type="date"
+              value={fecha}
+              onChange={(e) => setFecha(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="campo">
+            <label htmlFor="horaInicio">Hora de inicio</label>
+            <input
+              id="horaInicio"
+              type="time"
+              value={horaInicio}
+              onChange={(e) => setHoraInicio(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="campo">
+            <label htmlFor="lugar">Lugar</label>
+            <input
+              id="lugar"
+              type="text"
+              value={lugar}
+              onChange={(e) => setLugar(e.target.value)}
+              required
+            />
+          </div>
+
+          <h4>Localidades</h4>
+          {localidades.map((fila, indice) => (
+            <div className="fila-localidad" key={indice}>
+              <div className="campo">
+                <label htmlFor={`localidad-nombre-${indice}`}>Nombre</label>
+                <input
+                  id={`localidad-nombre-${indice}`}
+                  type="text"
+                  value={fila.nombre}
+                  onChange={(e) => actualizarLocalidad(indice, 'nombre', e.target.value)}
+                  required
+                />
+              </div>
+              <div className="campo">
+                <label htmlFor={`localidad-aforo-${indice}`}>Aforo</label>
+                <input
+                  id={`localidad-aforo-${indice}`}
+                  type="number"
+                  min={1}
+                  step={1}
+                  value={fila.aforo}
+                  onChange={(e) => actualizarLocalidad(indice, 'aforo', e.target.value)}
+                  required
+                />
+              </div>
+              <div className="campo">
+                <label htmlFor={`localidad-precio-${indice}`}>Precio (COP)</label>
+                <input
+                  id={`localidad-precio-${indice}`}
+                  type="number"
+                  min={1}
+                  step={1}
+                  value={fila.precioCOP}
+                  onChange={(e) => actualizarLocalidad(indice, 'precioCOP', e.target.value)}
+                  required
+                />
+              </div>
+              <button
+                type="button"
+                className="boton boton-peligro"
+                onClick={() => quitarLocalidad(indice)}
+                disabled={localidades.length <= 1}
+              >
+                Quitar
+              </button>
             </div>
-            <div className="campo">
-              <label htmlFor={`localidad-aforo-${indice}`}>Aforo</label>
-              <input
-                id={`localidad-aforo-${indice}`}
-                type="number"
-                min={1}
-                step={1}
-                value={fila.aforo}
-                onChange={(e) => actualizarLocalidad(indice, 'aforo', e.target.value)}
-                required
-              />
-            </div>
-            <div className="campo">
-              <label htmlFor={`localidad-precio-${indice}`}>Precio (COP)</label>
-              <input
-                id={`localidad-precio-${indice}`}
-                type="number"
-                min={1}
-                step={1}
-                value={fila.precioCOP}
-                onChange={(e) => actualizarLocalidad(indice, 'precioCOP', e.target.value)}
-                required
-              />
-            </div>
-            <button
-              type="button"
-              className="boton boton-peligro"
-              onClick={() => quitarLocalidad(indice)}
-              disabled={localidades.length <= 1}
-            >
-              Quitar
+          ))}
+
+          <button type="button" className="boton boton-secundario" onClick={agregarLocalidad}>
+            Agregar localidad
+          </button>
+
+          <div style={{ marginTop: '1.25rem' }}>
+            <button type="submit" className="boton boton-primario" disabled={enviandoRegistro}>
+              {enviandoRegistro ? 'Registrando…' : 'Registrar evento en borrador'}
             </button>
           </div>
-        ))}
-
-        <button type="button" className="boton boton-secundario" onClick={agregarLocalidad}>
-          Agregar localidad
-        </button>
-
-        <div style={{ marginTop: '1.25rem' }}>
-          <button type="submit" className="boton boton-primario" disabled={enviando}>
-            {enviando ? 'Registrando…' : 'Registrar evento en borrador'}
-          </button>
-        </div>
-      </form>
+        </form>
+      </section>
     </div>
   );
 }
