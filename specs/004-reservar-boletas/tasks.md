@@ -10,7 +10,7 @@
       Escenarios: "Reservar boletas exitosamente para comprador externo a tarifa plena", "Reservar boletas aplicando el 50 % de descuento a estudiante verificado en el SIA en máximo 1 boleta", "Reservar boletas aplicando el 30 % de descuento a egresado verificado en el SIA en máximo 1 boleta", "Reservar boletas con doble vínculo estudiante y egresado aplicando el beneficio mayor (50 %) en 1 boleta", "No aplicar descuento en una segunda reserva del mismo evento si el comprador ya usó el beneficio", "Rechazar la reserva cuando la cantidad de boletas por reserva está fuera del rango permitido de 1 a 4", "EAC-03 Validar vencimiento de reservas y cierre de venta con reloj controlable sin espera real"
       Depende de: T-01
 
-- [ ] T-03 Ampliación de invariantes en Evento para elegibilidad de reserva, tope de 4 boletas y 1 descuento por evento
+- [x] T-03 Ampliación de invariantes en Evento para elegibilidad de reserva, tope de 4 boletas y 1 descuento por evento
       Archivos: src/backend/nucleo/dominio/evento.ts
       Escenarios: "No aplicar descuento en una segunda reserva del mismo evento si el comprador ya usó el beneficio", "Rechazar la reserva cuando supera el tope acumulado de 4 boletas por comprador en el mismo evento", "Rechazar la reserva por falta de cupo disponible en la localidad", "Rechazar la reserva por cierre de venta al llegar o superar la hora de inicio del evento", "Rechazar la reserva si el evento no está en estado publicado"
       Depende de: T-02
