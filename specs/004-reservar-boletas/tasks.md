@@ -1,6 +1,6 @@
 # Tareas: 004 Reservar boletas
 
-- [ ] T-01 Entidad Comprador, TipoPublico y validación de contacto y consentimiento Ley 1581
+- [x] T-01 Entidad Comprador, TipoPublico y validación de contacto y consentimiento Ley 1581
       Archivos: src/backend/nucleo/dominio/comprador.ts, src/backend/nucleo/dominio/errores.ts
       Escenarios: "Reservar boletas exitosamente para comprador externo a tarifa plena", "Rechazar la reserva si el comprador no autoriza el tratamiento de datos personales Ley 1581", "Rechazar la reserva cuando los datos de contacto del comprador son incompletos o inválidos", "EAC-05 Consulta al SIA y aplicación estricta del descuento en el núcleo"
       Depende de: ninguna
