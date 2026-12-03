@@ -1,12 +1,52 @@
-import { RepositorioReservas } from '../../../nucleo/puertos/salida/repositorio-reservas';
+import { randomBytes } from 'node:crypto';
+import { Comprador } from '../../../nucleo/dominio/comprador';
+import { Reserva } from '../../../nucleo/dominio/reserva';
+import {
+  RepositorioReservas,
+  ReservaGuardadaResultado,
+  ResumenCompradorEvento,
+} from '../../../nucleo/puertos/salida/repositorio-reservas';
 import { GestorTransaccionesPostgres } from './gestor-transacciones-postgres';
+import {
+  FilaCompradorSQL,
+  mapearCompradorAParametrosUpsert,
+  mapearFilaAComprador,
+} from './mapeador-comprador';
+import {
+  FilaReservaSQL,
+  mapearFilaAReserva,
+  mapearReservaAParametrosInsert,
+} from './mapeador-reserva';
 
 interface FilaOcupacionLocalidadSQL {
   localidad_id: number;
   boletas_ocupadas: string | number;
 }
 
-/** Adaptador PostgreSQL para consultar boletas ocupadas por localidad en tiempo vigente. */
+interface FilaConteoOcupacionSQL {
+  boletas_ocupadas: string | number;
+}
+
+interface FilaResumenCompradorSQL {
+  boletas_acumuladas: string | number;
+  ya_uso_descuento: boolean;
+}
+
+const MAX_INTENTOS_CODIGO_RESERVA = 3;
+
+function generarCodigoReservaUnico(): string {
+  return `RES-${randomBytes(6).toString('hex').toUpperCase()}`;
+}
+
+function esColisionCodigoUnico(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) {
+    return false;
+  }
+  const detalle = error as { code?: string; constraint?: string };
+  return detalle.code === '23505' && (detalle.constraint?.includes('codigo') ?? false);
+}
+
+/** Adaptador PostgreSQL para ocupación de localidades y persistencia transaccional de reservas. */
 export class RepositorioReservasPostgres implements RepositorioReservas {
   private readonly gestorTransacciones: GestorTransaccionesPostgres;
 
@@ -38,5 +78,171 @@ export class RepositorioReservasPostgres implements RepositorioReservas {
     }
 
     return ocupacion;
+  }
+
+  public async vencerReservasExpiradasPorEvento(eventoId: number, ahora: Date): Promise<number> {
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+    const resultado = await ejecutor.query(
+      `UPDATE reservas
+       SET estado = 'vencida'
+       WHERE evento_id = $1
+         AND estado = 'vigente'
+         AND expira_en <= $2`,
+      [eventoId, ahora]
+    );
+
+    return resultado.rowCount ?? 0;
+  }
+
+  public async contarBoletasOcupadasEnLocalidad(
+    localidadId: number,
+    ahora: Date
+  ): Promise<number> {
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+    const resultado = await ejecutor.query<FilaConteoOcupacionSQL>(
+      `SELECT COALESCE(SUM(cantidad_boletas), 0) AS boletas_ocupadas
+       FROM reservas
+       WHERE localidad_id = $1
+         AND (estado = 'pagada' OR (estado = 'vigente' AND expira_en > $2))`,
+      [localidadId, ahora]
+    );
+
+    const fila = resultado.rows[0];
+    return fila === undefined ? 0 : Number(fila.boletas_ocupadas);
+  }
+
+  public async consultarResumenCompradorEnEvento(
+    eventoId: number,
+    documento: string,
+    ahora: Date
+  ): Promise<ResumenCompradorEvento> {
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+    const resultado = await ejecutor.query<FilaResumenCompradorSQL>(
+      `SELECT
+         COALESCE(SUM(r.cantidad_boletas), 0) AS boletas_acumuladas,
+         COALESCE(BOOL_OR(r.descuento_aplicado_cop > 0), FALSE) AS ya_uso_descuento
+       FROM reservas r
+       INNER JOIN compradores c ON c.id = r.comprador_id
+       WHERE r.evento_id = $1
+         AND c.documento = $2
+         AND (r.estado = 'pagada' OR (r.estado = 'vigente' AND r.expira_en > $3))`,
+      [eventoId, documento, ahora]
+    );
+
+    const fila = resultado.rows[0];
+    return {
+      boletasAcumuladas: fila === undefined ? 0 : Number(fila.boletas_acumuladas),
+      yaUsoDescuento: fila === undefined ? false : Boolean(fila.ya_uso_descuento),
+    };
+  }
+
+  public async guardarCompradorYReserva(
+    comprador: Comprador,
+    reserva: Reserva
+  ): Promise<ReservaGuardadaResultado> {
+    if (!this.gestorTransacciones.estaEnTransaccion()) {
+      throw new Error('El registro de comprador y reserva requiere una transacción activa.');
+    }
+
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+    const paramsComprador = mapearCompradorAParametrosUpsert(comprador);
+
+    const resultadoComprador = await ejecutor.query<FilaCompradorSQL>(
+      `INSERT INTO compradores (documento, correo, celular, tipo_publico, consentimiento_datos)
+       VALUES ($1, $2, $3, $4, $5)
+       ON CONFLICT (documento) DO UPDATE
+         SET correo = EXCLUDED.correo,
+             celular = EXCLUDED.celular,
+             tipo_publico = EXCLUDED.tipo_publico,
+             consentimiento_datos = EXCLUDED.consentimiento_datos
+       RETURNING id, documento, correo, celular, tipo_publico, consentimiento_datos`,
+      [
+        paramsComprador.documento,
+        paramsComprador.correo,
+        paramsComprador.celular,
+        paramsComprador.tipoPublico,
+        paramsComprador.consentimientoDatos,
+      ]
+    );
+
+    const filaComprador = resultadoComprador.rows[0];
+    if (filaComprador === undefined) {
+      throw new Error('No fue posible obtener la fila persistida del comprador en PostgreSQL.');
+    }
+    const compradorPersistido = mapearFilaAComprador(filaComprador);
+    if (compradorPersistido.id === null) {
+      throw new Error('El comprador persistido no cuenta con identificador asignado.');
+    }
+
+    let filaReservaGuardada: FilaReservaSQL | undefined;
+    for (let intento = 1; intento <= MAX_INTENTOS_CODIGO_RESERVA; intento += 1) {
+      const codigo = generarCodigoReservaUnico();
+      const paramsReserva = mapearReservaAParametrosInsert(
+        reserva,
+        compradorPersistido.id,
+        codigo
+      );
+
+      await ejecutor.query('SAVEPOINT sp_insert_reserva');
+      try {
+        const resultadoReserva = await ejecutor.query<FilaReservaSQL>(
+          `INSERT INTO reservas (
+             codigo,
+             evento_id,
+             localidad_id,
+             comprador_id,
+             cantidad_boletas,
+             valor_total_cop,
+             descuento_aplicado_cop,
+             fecha_creacion,
+             expira_en,
+             estado
+           )
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+           RETURNING
+             id,
+             codigo,
+             evento_id,
+             localidad_id,
+             comprador_id,
+             cantidad_boletas,
+             valor_total_cop,
+             descuento_aplicado_cop,
+             fecha_creacion,
+             expira_en,
+             estado`,
+          [
+            paramsReserva.codigo,
+            paramsReserva.eventoId,
+            paramsReserva.localidadId,
+            paramsReserva.compradorId,
+            paramsReserva.cantidadBoletas,
+            paramsReserva.valorTotalCOP,
+            paramsReserva.descuentoAplicadoCOP,
+            paramsReserva.fechaCreacion,
+            paramsReserva.expiraEn,
+            paramsReserva.estado,
+          ]
+        );
+        await ejecutor.query('RELEASE SAVEPOINT sp_insert_reserva');
+        filaReservaGuardada = resultadoReserva.rows[0];
+        break;
+      } catch (error: unknown) {
+        await ejecutor.query('ROLLBACK TO SAVEPOINT sp_insert_reserva');
+        await ejecutor.query('RELEASE SAVEPOINT sp_insert_reserva');
+        if (!esColisionCodigoUnico(error) || intento === MAX_INTENTOS_CODIGO_RESERVA) {
+          throw error;
+        }
+      }
+    }
+
+    if (filaReservaGuardada === undefined) {
+      throw new Error('No fue posible obtener la fila insertada de la reserva en PostgreSQL.');
+    }
+
+    return {
+      comprador: compradorPersistido,
+      reserva: mapearFilaAReserva(filaReservaGuardada),
+    };
   }
 }

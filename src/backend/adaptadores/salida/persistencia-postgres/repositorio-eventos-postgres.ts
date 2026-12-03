@@ -140,4 +140,11 @@ export class RepositorioEventosPostgres implements RepositorioEventos {
 
     return mapearFilasAEventos(resultadoEventos.rows, resultadoLocalidades.rows);
   }
+
+  public async buscarEventoYLocalidadParaActualizar(
+    eventoId: number,
+    _localidadId: number
+  ): Promise<Evento | null> {
+    return this.buscarEventoPorIdParaActualizar(eventoId);
+  }
 }

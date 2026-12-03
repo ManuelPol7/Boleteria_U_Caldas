@@ -40,7 +40,7 @@
       Escenarios: "Reservar boletas exitosamente para comprador externo a tarifa plena", "Rechazar la reserva si el comprador no autoriza el tratamiento de datos personales Ley 1581"
       Depende de: T-05
 
-- [ ] T-09 Bloqueo canónico SELECT ... FOR UPDATE en RepositorioEventosPostgres y persistencia atómica en RepositorioReservasPostgres
+- [x] T-09 Bloqueo canónico SELECT ... FOR UPDATE en RepositorioEventosPostgres y persistencia atómica en RepositorioReservasPostgres
       Archivos: src/backend/adaptadores/salida/persistencia-postgres/repositorio-eventos-postgres.ts, src/backend/adaptadores/salida/persistencia-postgres/repositorio-reservas-postgres.ts
       Escenarios: "Reservar boletas exitosamente para comprador externo a tarifa plena", "No aplicar descuento en una segunda reserva del mismo evento si el comprador ya usó el beneficio", "Rechazar la reserva cuando supera el tope acumulado de 4 boletas por comprador en el mismo evento", "Rechazar la reserva por falta de cupo disponible en la localidad", "Liberar automáticamente el cupo de reservas expiradas al evaluar la disponibilidad", "EAC-02 Garantizar cero sobreventa ante solicitudes concurrentes sobre el último cupo"
       Depende de: T-08
