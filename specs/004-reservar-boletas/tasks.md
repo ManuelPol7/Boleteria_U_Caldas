@@ -35,7 +35,7 @@
       Escenarios: "Reservar boletas exitosamente para comprador externo a tarifa plena", "Reservar boletas aplicando el 50 % de descuento a estudiante verificado en el SIA en máximo 1 boleta", "Reservar boletas aplicando el 30 % de descuento a egresado verificado en el SIA en máximo 1 boleta", "Reservar boletas con doble vínculo estudiante y egresado aplicando el beneficio mayor (50 %) en 1 boleta", "EAC-05 Consulta al SIA y aplicación estricta del descuento en el núcleo"
       Depende de: T-05
 
-- [ ] T-08 Restricciones e índices de compradores/reservas en esquema.sql y mapeadores explícitos de Comprador y Reserva
+- [x] T-08 Restricciones e índices de compradores/reservas en esquema.sql y mapeadores explícitos de Comprador y Reserva
       Archivos: src/backend/adaptadores/salida/persistencia-postgres/esquema.sql, src/backend/adaptadores/salida/persistencia-postgres/mapeador-comprador.ts, src/backend/adaptadores/salida/persistencia-postgres/mapeador-reserva.ts
       Escenarios: "Reservar boletas exitosamente para comprador externo a tarifa plena", "Rechazar la reserva si el comprador no autoriza el tratamiento de datos personales Ley 1581"
       Depende de: T-05
