@@ -60,7 +60,7 @@
       Escenarios: "Aprobar el pago de una reserva vigente y emitir sus boletas", "Rechazar el cobro y conservar la reserva vigente para reintentar", "Mantener el pago pendiente y bloquear nuevos intentos", "Rechazar un nuevo cobro mientras exista un pago pendiente", "Rechazar el pago de una reserva vencida", "Rechazar el pago después de iniciarse la hora del evento", "EAC-03 Validar vencimiento y cierre de venta con reloj controlable sin espera real", "Rechazar un intento aprobado o pendiente si la reserva ya está pagada", "Información económica obligatoria antes de cobrar"
       Depende de: T-11
 
-- [ ] T-13 Validación funcional y arquitectónica extremo a extremo de la spec 005
+- [x] T-13 Validación funcional y arquitectónica extremo a extremo de la spec 005
       Archivos: specs/005-pagar-reserva/validacion.md
       Escenarios: Todos los 13 escenarios de specs/005-pagar-reserva/spec.md (incluyendo cambio de PASARELA_ACTIVA y MENSAJERIA_ACTIVA en .env con 0 cambios en nucleo/)
       Depende de: T-12
