@@ -18,6 +18,12 @@ export interface BloqueadorReservaParaPago {
    * La implementación debe respetar el orden canónico de bloqueos definido por ADR-005.
    */
   buscarReservaPorCodigoParaPago(codigo: string): Promise<Reserva | null>;
+
+  /** Persiste una transición de estado realizada sobre una reserva bloqueada. */
+  actualizarEstadoReserva(reserva: Reserva): Promise<Reserva>;
+
+  /** Obtiene el correo del comprador asociado a una reserva para notificar sus boletas. */
+  obtenerCorreoCompradorPorReserva(reservaId: number): Promise<string | null>;
 }
 
 /** Contrato segregado de solo lectura para ocupación en cartelera (ISP). */

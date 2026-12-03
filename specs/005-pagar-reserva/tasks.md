@@ -20,7 +20,7 @@
       Escenarios: "Aprobar el pago de una reserva vigente y emitir sus boletas", "Impedir pagos simultáneos duplicados sobre la misma reserva", "EAC-06 Evitar cobro duplicado ante cualquier pago pendiente"
       Depende de: T-01
 
-- [ ] T-05 Caso de uso PagarReservaUseCase con bloqueo corto, cobro en pasarela, emisión QR y mensajería
+- [x] T-05 Caso de uso PagarReservaUseCase con bloqueo corto, cobro en pasarela, emisión QR y mensajería
       Archivos: src/backend/nucleo/casos-uso/pagar-reserva.ts
       Escenarios: "Aprobar el pago de una reserva vigente y emitir sus boletas", "Rechazar el cobro y conservar la reserva vigente para reintentar", "Mantener el pago pendiente y bloquear nuevos intentos", "Rechazar un nuevo cobro mientras exista un pago pendiente", "Rechazar el pago de una reserva vencida", "Rechazar el pago después de iniciarse la hora del evento", "Impedir pagos simultáneos duplicados sobre la misma reserva", "EAC-01 Cambiar pasarela y mensajería por configuración sin modificar el núcleo", "EAC-03 Validar vencimiento y cierre de venta con reloj controlable sin espera real", "EAC-04 Generar códigos y QR seguros en cada boleta aprobada", "EAC-06 Evitar cobro duplicado ante cualquier pago pendiente", "Rechazar un intento aprobado o pendiente si la reserva ya está pagada", "Información económica obligatoria antes de cobrar"
       Depende de: T-02, T-03, T-04
