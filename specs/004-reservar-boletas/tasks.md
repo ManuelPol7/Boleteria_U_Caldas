@@ -45,7 +45,7 @@
       Escenarios: "Reservar boletas exitosamente para comprador externo a tarifa plena", "No aplicar descuento en una segunda reserva del mismo evento si el comprador ya usó el beneficio", "Rechazar la reserva cuando supera el tope acumulado de 4 boletas por comprador en el mismo evento", "Rechazar la reserva por falta de cupo disponible en la localidad", "Liberar automáticamente el cupo de reservas expiradas al evaluar la disponibilidad", "EAC-02 Garantizar cero sobreventa ante solicitudes concurrentes sobre el último cupo"
       Depende de: T-08
 
-- [ ] T-10 Endpoint POST /api/reservas en ControladorHTTPComprador y traducción de errores HTTP
+- [x] T-10 Endpoint POST /api/reservas en ControladorHTTPComprador y traducción de errores HTTP
       Archivos: src/backend/adaptadores/entrada/http/controlador-comprador.ts
       Escenarios: "Reservar boletas exitosamente para comprador externo a tarifa plena", "Rechazar la reserva cuando la cantidad de boletas por reserva está fuera del rango permitido de 1 a 4", "Rechazar la reserva por falta de cupo disponible en la localidad", "Rechazar la reserva por cierre de venta al llegar o superar la hora de inicio del evento", "Rechazar la reserva si el evento no está en estado publicado", "Rechazar la reserva si el comprador no autoriza el tratamiento de datos personales Ley 1581", "Rechazar la reserva cuando los datos de contacto del comprador son incompletos o inválidos"
       Depende de: T-04, T-06
