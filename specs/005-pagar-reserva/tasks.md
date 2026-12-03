@@ -30,7 +30,7 @@
       Escenarios: "Aprobar el pago de una reserva vigente y emitir sus boletas", "Impedir pagos simultáneos duplicados sobre la misma reserva", "EAC-04 Generar códigos y QR seguros en cada boleta aprobada", "EAC-06 Evitar cobro duplicado ante cualquier pago pendiente"
       Depende de: T-04
 
-- [ ] T-07 RepositorioPagosYBoletasPostgres y ampliación de bloqueo canónico SELECT ... FOR UPDATE en RepositorioReservasPostgres
+- [x] T-07 RepositorioPagosYBoletasPostgres y ampliación de bloqueo canónico SELECT ... FOR UPDATE en RepositorioReservasPostgres
       Archivos: src/backend/adaptadores/salida/persistencia-postgres/repositorio-pagos-y-boletas-postgres.ts, src/backend/adaptadores/salida/persistencia-postgres/repositorio-reservas-postgres.ts
       Escenarios: "Aprobar el pago de una reserva vigente y emitir sus boletas", "Rechazar el cobro y conservar la reserva vigente para reintentar", "Mantener el pago pendiente y bloquear nuevos intentos", "Rechazar un nuevo cobro mientras exista un pago pendiente", "Impedir pagos simultáneos duplicados sobre la misma reserva", "EAC-06 Evitar cobro duplicado ante cualquier pago pendiente", "Rechazar un intento aprobado o pendiente si la reserva ya está pagada"
       Depende de: T-06

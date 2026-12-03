@@ -1,8 +1,9 @@
 import { randomBytes } from 'node:crypto';
 import { Comprador } from '../../../nucleo/dominio/comprador';
+import { ErrorDominio } from '../../../nucleo/dominio/errores';
 import { Reserva } from '../../../nucleo/dominio/reserva';
 import {
-  RepositorioReservas,
+  RepositorioReservasParaPago,
   ReservaGuardadaResultado,
   ResumenCompradorEvento,
 } from '../../../nucleo/puertos/salida/repositorio-reservas';
@@ -32,7 +33,18 @@ interface FilaResumenCompradorSQL {
   ya_uso_descuento: boolean;
 }
 
+interface FilaReservaParaBloqueoSQL {
+  id: number;
+  evento_id: number;
+  localidad_id: number;
+}
+
+interface FilaCorreoCompradorSQL {
+  correo: string;
+}
+
 const MAX_INTENTOS_CODIGO_RESERVA = 3;
+const MAX_ID_ENTERO_POSTGRES = 2147483647;
 
 function generarCodigoReservaUnico(): string {
   return `RES-${randomBytes(6).toString('hex').toUpperCase()}`;
@@ -47,11 +59,125 @@ function esColisionCodigoUnico(error: unknown): boolean {
 }
 
 /** Adaptador PostgreSQL para ocupación de localidades y persistencia transaccional de reservas. */
-export class RepositorioReservasPostgres implements RepositorioReservas {
+export class RepositorioReservasPostgres implements RepositorioReservasParaPago {
   private readonly gestorTransacciones: GestorTransaccionesPostgres;
 
   public constructor(gestorTransacciones: GestorTransaccionesPostgres) {
     this.gestorTransacciones = gestorTransacciones;
+  }
+
+  public async buscarReservaPorCodigoParaPago(codigo: string): Promise<Reserva | null> {
+    if (!this.gestorTransacciones.estaEnTransaccion()) {
+      throw new Error(
+        'La búsqueda con bloqueo de fila (FOR UPDATE) requiere una transacción activa.'
+      );
+    }
+    if (typeof codigo !== 'string' || codigo.trim().length === 0) {
+      return null;
+    }
+
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+    const resultadoReferencia = await ejecutor.query<FilaReservaParaBloqueoSQL>(
+      `SELECT id, evento_id, localidad_id
+       FROM reservas
+       WHERE codigo = $1`,
+      [codigo]
+    );
+    const filaReferencia = resultadoReferencia.rows[0];
+    if (filaReferencia === undefined) {
+      return null;
+    }
+
+    const resultadoEvento = await ejecutor.query<{ id: number }>(
+      `SELECT id
+       FROM eventos
+       WHERE id = $1
+       FOR UPDATE`,
+      [filaReferencia.evento_id]
+    );
+    if (resultadoEvento.rows[0] === undefined) {
+      return null;
+    }
+
+    await ejecutor.query<{ id: number }>(
+      `SELECT id
+       FROM localidades
+       WHERE evento_id = $1
+       ORDER BY id ASC
+       FOR UPDATE`,
+      [filaReferencia.evento_id]
+    );
+
+    const resultadoReserva = await ejecutor.query<FilaReservaSQL>(
+      `SELECT
+         id,
+         codigo,
+         evento_id,
+         localidad_id,
+         comprador_id,
+         cantidad_boletas,
+         valor_total_cop,
+         descuento_aplicado_cop,
+         fecha_creacion,
+         expira_en,
+         estado
+       FROM reservas
+       WHERE id = $1 AND codigo = $2
+       FOR UPDATE`,
+      [filaReferencia.id, codigo]
+    );
+
+    const filaReserva = resultadoReserva.rows[0];
+    return filaReserva === undefined ? null : mapearFilaAReserva(filaReserva);
+  }
+
+  public async actualizarEstadoReserva(reserva: Reserva): Promise<Reserva> {
+    if (reserva.id === null) {
+      throw new ErrorDominio('La reserva que se actualizará no cuenta con identificador persistido.');
+    }
+
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+    const resultado = await ejecutor.query<FilaReservaSQL>(
+      `UPDATE reservas
+       SET estado = $1
+       WHERE id = $2
+       RETURNING
+         id,
+         codigo,
+         evento_id,
+         localidad_id,
+         comprador_id,
+         cantidad_boletas,
+         valor_total_cop,
+         descuento_aplicado_cop,
+         fecha_creacion,
+         expira_en,
+         estado`,
+      [reserva.estado, reserva.id]
+    );
+
+    const filaReserva = resultado.rows[0];
+    if (filaReserva === undefined) {
+      throw new Error('No fue posible actualizar la reserva porque no existe en PostgreSQL.');
+    }
+    return mapearFilaAReserva(filaReserva);
+  }
+
+  public async obtenerCorreoCompradorPorReserva(reservaId: number): Promise<string | null> {
+    if (!Number.isInteger(reservaId) || reservaId <= 0 || reservaId > MAX_ID_ENTERO_POSTGRES) {
+      return null;
+    }
+
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+    const resultado = await ejecutor.query<FilaCorreoCompradorSQL>(
+      `SELECT c.correo
+       FROM reservas r
+       INNER JOIN compradores c ON c.id = r.comprador_id
+       WHERE r.id = $1`,
+      [reservaId]
+    );
+    const fila = resultado.rows[0];
+    return fila === undefined ? null : fila.correo;
   }
 
   public async contarBoletasOcupadasPorLocalidades(
