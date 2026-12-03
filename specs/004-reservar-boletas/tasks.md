@@ -50,7 +50,7 @@
       Escenarios: "Reservar boletas exitosamente para comprador externo a tarifa plena", "Rechazar la reserva cuando la cantidad de boletas por reserva está fuera del rango permitido de 1 a 4", "Rechazar la reserva por falta de cupo disponible en la localidad", "Rechazar la reserva por cierre de venta al llegar o superar la hora de inicio del evento", "Rechazar la reserva si el evento no está en estado publicado", "Rechazar la reserva si el comprador no autoriza el tratamiento de datos personales Ley 1581", "Rechazar la reserva cuando los datos de contacto del comprador son incompletos o inválidos"
       Depende de: T-04, T-06
 
-- [ ] T-11 Ensamblaje de AdaptadorSIASimulado y ReservarBoletasUseCase en ContenedorComposicion
+- [x] T-11 Ensamblaje de AdaptadorSIASimulado y ReservarBoletasUseCase en ContenedorComposicion
       Archivos: src/backend/configuracion/contenedor.ts
       Escenarios: "Reservar boletas exitosamente para comprador externo a tarifa plena", "EAC-02 Garantizar cero sobreventa ante solicitudes concurrentes sobre el último cupo", "EAC-03 Validar vencimiento de reservas y cierre de venta con reloj controlable sin espera real", "EAC-05 Consulta al SIA y aplicación estricta del descuento en el núcleo"
       Depende de: T-07, T-09, T-10

@@ -10,10 +10,13 @@ import { RepositorioReservasPostgres } from '../adaptadores/salida/persistencia-
 import { AdaptadorRelojControlable } from '../adaptadores/salida/reloj/adaptador-reloj-controlable';
 import { AdaptadorRelojSistema } from '../adaptadores/salida/reloj/adaptador-reloj-sistema';
 import { ControlRelojDemo } from '../adaptadores/salida/reloj/control-reloj-demo';
+import { AdaptadorSIASimulado } from '../adaptadores/salida/sia/adaptador-sia-simulado';
 import { ConsultarBoleteriaUseCase } from '../nucleo/casos-uso/consultar-boleteria';
 import { GestionEventosUseCase } from '../nucleo/casos-uso/gestion-eventos';
+import { ReservarBoletasUseCase } from '../nucleo/casos-uso/reservar-boletas';
 import { PuertoConsultaBoleteria } from '../nucleo/puertos/entrada/puerto-consulta-boleteria';
 import { PuertoGestionEventos } from '../nucleo/puertos/entrada/puerto-gestion-eventos';
+import { PuertoReservarBoletas } from '../nucleo/puertos/entrada/puerto-reservar-boletas';
 import { PuertoReloj } from '../nucleo/puertos/salida/puerto-reloj';
 
 export type ModoRelojConfig = 'sistema' | 'controlable';
@@ -112,6 +115,7 @@ export class ContenedorComposicion {
     const gestorTransacciones = new GestorTransaccionesPostgres(pool);
     const repositorioEventos = new RepositorioEventosPostgres(gestorTransacciones);
     const repositorioReservas = new RepositorioReservasPostgres(gestorTransacciones);
+    const puertoSIA = new AdaptadorSIASimulado();
 
     let reloj: PuertoReloj;
     let controlRelojDemo: ControlRelojDemo | null = null;
@@ -132,6 +136,13 @@ export class ContenedorComposicion {
     const consultarBoleteriaUseCase: PuertoConsultaBoleteria = new ConsultarBoleteriaUseCase({
       repositorioEventos,
       repositorioReservas,
+      reloj,
+    });
+    const reservarBoletasUseCase: PuertoReservarBoletas = new ReservarBoletasUseCase({
+      puertoSIA,
+      repositorioEventos,
+      repositorioReservas,
+      gestorTransacciones,
       reloj,
     });
 
@@ -163,7 +174,10 @@ export class ContenedorComposicion {
     const controladorOrganizador = new ControladorHTTPOrganizador(gestionEventosUseCase);
     controladorOrganizador.registrarRutas(servidor);
 
-    const controladorComprador = new ControladorHTTPComprador(consultarBoleteriaUseCase);
+    const controladorComprador = new ControladorHTTPComprador(
+      consultarBoleteriaUseCase,
+      reservarBoletasUseCase
+    );
     controladorComprador.registrarRutas(servidor);
 
     if (controlRelojDemo !== null) {
