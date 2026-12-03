@@ -10,7 +10,7 @@
       Escenarios: "Aprobar el pago de una reserva vigente y emitir sus boletas", "Rechazar el cobro y conservar la reserva vigente para reintentar", "Mantener el pago pendiente y bloquear nuevos intentos", "Información económica obligatoria antes de cobrar"
       Depende de: T-01
 
-- [ ] T-03 Puertos secundarios PuertoPasarelaPago, PuertoMensajeria y PuertoGeneradorCodigo/QR
+- [x] T-03 Puertos secundarios PuertoPasarelaPago, PuertoMensajeria y PuertoGeneradorCodigo/QR
       Archivos: src/backend/nucleo/puertos/salida/puerto-pasarela-pago.ts, src/backend/nucleo/puertos/salida/puerto-mensajeria.ts, src/backend/nucleo/puertos/salida/puerto-generador-qr.ts
       Escenarios: "Aprobar el pago de una reserva vigente y emitir sus boletas", "EAC-01 Cambiar pasarela y mensajería por configuración sin modificar el núcleo", "EAC-04 Generar códigos y QR seguros en cada boleta aprobada"
       Depende de: T-01
