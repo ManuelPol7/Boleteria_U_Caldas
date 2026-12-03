@@ -23,10 +23,11 @@ Formato: Bien, mejorar, acciones
 
 | Dato | Valor |
 |---|---|
-| Horas planeadas | No se estimó aparte para esta fase: las 47.5 h calculadas en [planeacion.md](planeacion.md#3-capacidad-del-equipo-en-la-iteración-1) corresponden a la implementación (Iteración 2), no a Especificar/Planear/Descomponer |
-| Horas reales | *(autoreportar por integrante en la ceremonia)* |
-| Ítems terminados | 5 de 5 especificaciones (CU-01 a CU-05: spec+plan+tasks completos), más visión, drivers, 6 ADR y vistas 4+1 |
-| Pull requests revisados en un día hábil | 12 de 12 fusionadas — todas revisadas y fusionadas el mismo día de su última actualización (según el historial de Git) |
+| Horas planeadas (especificación) | No se estimó aparte para esta fase: las 47.5 h calculadas en [planeacion.md](planeacion.md#3-capacidad-del-equipo-en-la-iteración-1) corresponden a la implementación |
+| Horas planeadas (implementación) | 47.5 h (CU-01 a CU-05, según balance final de `planeacion.md` §6) |
+| Horas reales | *(autoreportar por integrante en la ceremonia — pendiente de consolidación)* |
+| Ítems terminados | 5 de 5 CU especificados (spec+plan+tasks) + 5 de 5 CU implementados y 4 de 5 validados (`CU-05` pendiente validación). Además: visión, drivers, 6 ADR y vistas 4+1 |
+| Pull requests fusionadas | 11 PRs de implementación (`#84`..`#94`), más 7 PRs previas de especificación — todas revisadas y fusionadas el mismo día de su última actualización |
 
 ## Qué salió bien
 
@@ -42,15 +43,11 @@ Formato: Bien, mejorar, acciones
 
 ## Acciones
 
-| Acción | Responsable | Verificación | Issue |
+| Acción | Responsable | Verificación | Estado |
 |---|---|---|---|
-| *(propuesta a confirmar)* Revisar en pareja cada documento de Semana 0 y cada `spec.md`/`plan.md` antes de darlo por cerrado, no solo antes de la fusión del PR | Jacobo Arroyave | Ningún commit de "corrección" sobre un documento ya cerrado en la Iteración 2 | *(por crear)* |
-| *(propuesta a confirmar)* Empezar la implementación de `CU-01` (andamiaje base) el primer día de la Iteración 2, sin esperar a tener el resto de specs repasados | Daniel Cardona | Primer commit de código fuente dentro de las primeras 24 h de la Iteración 2 | *(por crear)* |
-| *(por definir en la ceremonia, según lo que el equipo discuta)* | | | |
+| **Confirmada.** Revisar en pareja cada documento de Semana 0 y cada `spec.md`/`plan.md` antes de darlo por cerrado, no solo antes de la fusión del PR | Jacobo Arroyave / Manuel Hurtado | Ningún commit de "corrección" sobre un documento ya cerrado en la Iteración 2 | Vigente — se traslada como `MEJ-01` a la [planeación de Iteración 2](../iteracion-02/planeacion.md#42-entregables-transversales-de-cierre-v10-y-mejoras-de-retrospectiva) |
+| **Superada por los hechos.** Empezar la implementación de `CU-01` el primer día de la Iteración 2 | Daniel Cardona | Primer commit de código fuente dentro de las primeras 24 h | `CU-01` se implementó y validó el mismo 30/11 dentro de la Iteración 1 extendida (PR `#84`, `#85`) |
 
-*(Actualización: la acción anterior quedó superada por los hechos — `CU-01` se implementó y validó por completo el mismo 30/11, dentro de la Iteración 1 extendida, no "el primer día de la Iteración 2".)*
-
-Cada acción se registra como issue con la etiqueta "mejora" y entra a la iteración 2.
 
 ## Seguimiento de acciones anteriores
 
