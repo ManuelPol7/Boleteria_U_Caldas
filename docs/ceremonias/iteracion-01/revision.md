@@ -47,4 +47,6 @@ Cerrar la Semana 0 de preparación (visión, drivers, los 6 ADR y las vistas 4+1
 
 - ~~Retrospectiva de la iteración 1:~~ realizada el 30/11/2026 — ver [`retrospectiva.md`](retrospectiva.md).
 - ~~Planeación de la iteración 2:~~ completada el 02/12/2026 — ver [`../iteracion-02/planeacion.md`](../iteracion-02/planeacion.md), con las 4 tablas de tareas (`CU-06`..`CU-09`) y el balance de carga ya consolidados.
+- ~~Etiqueta `v0.1`:~~ creada el 03/12/2026 sobre el commit `db0bc76` (último merge a `main`, con `CU-01`..`CU-05` implementados y validados — los 4 artefactos de `CU-05` quedaron completos con la validación fusionada en `#95`). **Pendiente:** algún integrante con acceso de escritura debe ejecutar `git push origin v0.1` desde su máquina, porque este entorno en la nube no tiene permiso de push a GitHub.
+- **Revisión en clase con demostración:** pendiente — es un evento presencial/sincrónico que el equipo debe realizar en la fecha programada (03/12/2026); no puede documentarse aquí de antemano.
 - **Iteración 2** arranca el 03/12/2026: implementar `CU-06`..`CU-09`, cerrar `SOP-01`/`SOP-02`/`SOP-03` y etiquetar `v1.0`.
