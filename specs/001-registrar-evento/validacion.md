@@ -3,6 +3,7 @@
 **Fecha de validación:** 30 de noviembre de 2026
 **Validado por:** Carlos Daniel Cardona Acosta (líder de equipo)
 **Spec validada:** [`spec.md`](./spec.md) · **Tareas cubiertas:** T-01 a T-14 (`tasks.md`)
+**Revisión humana de calidad:** Aprobado por Jacobo Arroyave Ortiz (Gerente de calidad y proceso) — 2 de diciembre de 2026 ([PR #85](https://github.com/ManuelPol7/Boleteria_U_Caldas/pull/85#issuecomment-7363365594))
 
 ## 1. Entorno de ejecución
 
@@ -15,7 +16,7 @@
 
 Se verificaron los 10 escenarios Gherkin de `spec.md` por dos vías complementarias:
 
-1. **Automatizada (`validar-cu01.ps1`):** script de PowerShell (no forma parte de la suite comprometida al repo — `RT-08`/`DT-04` dejan la suite automatizada fuera de alcance de CU-01) que ejecuta cada escenario contra la API real vía `Invoke-WebRequest`, fija/adelanta el reloj controlable cuando el escenario lo requiere, y verifica código HTTP y cuerpo de respuesta.
+1. **Automatizada (`ps1/validar-cu01.ps1`):** script auxiliar de PowerShell de ejecución manual (no constituye una suite automatizada de pruebas, conforme a `RT-08`/`DT-04`) que ejecuta cada escenario contra la API real vía `Invoke-WebRequest`, fija/adelanta el reloj controlable cuando el escenario lo requiere, y verifica código HTTP y cuerpo de respuesta.
 2. **Manual, extremo a extremo por la interfaz web (`/organizador`):** registro real de un evento desde `PaginaOrganizador.tsx`, y manipulación del reloj controlable desde `BarraRelojDemo.tsx` para confirmar visualmente el escenario `EAC-03` (T-12/T-13).
 
 ## 3. Resultado por escenario

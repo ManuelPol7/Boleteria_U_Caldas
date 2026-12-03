@@ -2,7 +2,7 @@
 
 **Fecha de validación:** 1 de diciembre de 2026
 **Spec validada:** [`spec.md`](./spec.md) · **Tareas cubiertas:** T-01 a T-06 (`tasks.md`); T-07 es esta validación
-**Pendiente de revisión humana:** Gerente de calidad y proceso (aprueba cada `validacion.md`, [convenciones §5.2](../../docs/equipo/convenciones-git-sdd-calidad.md))
+**Revisión humana de calidad:** Aprobada en backend y base de datos por Jacobo Arroyave Ortiz (Gerente de calidad y proceso) — 2 de diciembre de 2026 ([PR #87](https://github.com/ManuelPol7/Boleteria_U_Caldas/pull/87#issuecomment-7363366164)). La verificación en interfaz de los escenarios 2, 4, 6 y `EAC-03` sigue pendiente (ver sección 6).
 
 ## 1. Entorno de ejecución
 

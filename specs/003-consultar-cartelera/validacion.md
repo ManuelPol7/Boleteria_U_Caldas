@@ -1,5 +1,9 @@
 # Validación: CU-03 Consultar cartelera
 
+**Fecha de validación:** 2 de diciembre de 2026
+**Spec validada:** [`spec.md`](./spec.md) · **Tareas cubiertas:** T-01 a T-10 (`tasks.md`)
+**Revisión humana de calidad:** Aprobado por Jacobo Arroyave Ortiz (Gerente de calidad y proceso) — 2 de diciembre de 2026 ([PR #88](https://github.com/ManuelPol7/Boleteria_U_Caldas/pull/88#issuecomment-7363372290))
+
 ## Validación funcional
 
 | Escenario | Resultado (Cumple o No cumple) | Evidencia |
@@ -23,3 +27,7 @@ Las ocho pruebas de API se ejecutaron contra una base PostgreSQL temporal con el
 - **ADR-003:** `npm run build --prefix src/frontend` pasó y la SPA Vite se abrió en navegador; se verificaron renderizado de eventos, precio y cupo, botones según estado y nueva consulta al fijar el reloj.
 - **Compilación backend:** `npm run build` pasó.
 - **Compilación frontend y TypeScript:** `npm run build --prefix src/frontend` pasó.
+
+## Conclusión
+
+Los 8 escenarios de `spec.md` cumplen contra PostgreSQL real y las reglas `RT-02` y `RT-05` se verificaron sin coincidencias. Limitación registrada: en navegador, los estados agotado/cerrado y el refresco por reloj se comprobaron con respuestas HTTP controladas, no con el backend en `MODO_RELOJ=controlable`. Recomendación para la demostración de `v0.1`: levantar el backend en ese modo para evidenciarlo en vivo. Aprobada por Gerencia de Calidad y Proceso.
