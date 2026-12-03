@@ -40,7 +40,7 @@
       Escenarios: "Aprobar el pago de una reserva vigente y emitir sus boletas", "Rechazar el cobro y conservar la reserva vigente para reintentar", "Mantener el pago pendiente y bloquear nuevos intentos", "EAC-01 Cambiar pasarela y mensajería por configuración sin modificar el núcleo"
       Depende de: T-03
 
-- [ ] T-09 Adaptadores simulados intercambiables AdaptadorMensajeriaConsola y AdaptadorMensajeriaArchivo
+- [x] T-09 Adaptadores simulados intercambiables AdaptadorMensajeriaConsola y AdaptadorMensajeriaArchivo
       Archivos: src/backend/adaptadores/salida/mensajeria/adaptador-mensajeria-consola.ts, src/backend/adaptadores/salida/mensajeria/adaptador-mensajeria-archivo.ts
       Escenarios: "Aprobar el pago de una reserva vigente y emitir sus boletas", "EAC-01 Cambiar pasarela y mensajería por configuración sin modificar el núcleo"
       Depende de: T-03
