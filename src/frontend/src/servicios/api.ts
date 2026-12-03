@@ -1,7 +1,8 @@
 // Cliente fetch tipado hacia el backend Fastify (T-12, T-09).
 // Los tipos replican exactamente los DTO de
 // src/backend/nucleo/puertos/entrada/puerto-gestion-eventos.ts,
-// src/backend/nucleo/puertos/entrada/puerto-consulta-boleteria.ts
+// src/backend/nucleo/puertos/entrada/puerto-consulta-boleteria.ts,
+// src/backend/nucleo/puertos/entrada/puerto-reservar-boletas.ts
 // y src/backend/adaptadores/salida/reloj/control-reloj-demo.ts.
 
 export interface LocalidadEntradaDTO {
@@ -87,6 +88,37 @@ export interface ConsultarCarteleraSalidaDTO {
   mensaje: string | null;
 }
 
+export type TipoPublico = 'ESTUDIANTE' | 'EGRESADO' | 'AMBOS' | 'EXTERNO';
+export type EstadoReserva = 'vigente' | 'pagada' | 'vencida' | 'cancelada';
+
+/** Réplica de ReservarBoletasEntradaDTO (puerto-reservar-boletas.ts). */
+export interface ReservarBoletasEntradaDTO {
+  eventoId: number;
+  localidadId: number;
+  documento: string;
+  correo: string;
+  celular: string;
+  cantidadBoletas: number;
+  consentimientoDatos: boolean;
+}
+
+/** Réplica de ReservaCreadaSalidaDTO (puerto-reservar-boletas.ts). */
+export interface ReservaCreadaSalidaDTO {
+  id: number;
+  codigo: string;
+  eventoId: number;
+  localidadId: number;
+  localidadNombre: string;
+  documento: string;
+  tipoPublico: TipoPublico;
+  cantidadBoletas: number;
+  valorTotalCOP: number;
+  descuentoAplicadoCOP: number;
+  fechaCreacion: string;
+  expiraEn: string;
+  estado: EstadoReserva;
+}
+
 interface RespuestaErrorAPI {
   mensaje: string;
 }
@@ -119,6 +151,17 @@ async function manejarRespuesta<T>(respuesta: Response): Promise<T> {
 export async function obtenerCartelera(): Promise<ConsultarCarteleraSalidaDTO> {
   const respuesta = await fetch(`${URL_BASE_API}/api/cartelera`);
   return manejarRespuesta<ConsultarCarteleraSalidaDTO>(respuesta);
+}
+
+export async function crearReserva(
+  comando: ReservarBoletasEntradaDTO
+): Promise<ReservaCreadaSalidaDTO> {
+  const respuesta = await fetch(`${URL_BASE_API}/api/reservas`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(comando),
+  });
+  return manejarRespuesta<ReservaCreadaSalidaDTO>(respuesta);
 }
 
 export async function registrarEventoEnBorrador(

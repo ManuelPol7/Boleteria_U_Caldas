@@ -55,7 +55,7 @@
       Escenarios: "Reservar boletas exitosamente para comprador externo a tarifa plena", "EAC-02 Garantizar cero sobreventa ante solicitudes concurrentes sobre el último cupo", "EAC-03 Validar vencimiento de reservas y cierre de venta con reloj controlable sin espera real", "EAC-05 Consulta al SIA y aplicación estricta del descuento en el núcleo"
       Depende de: T-07, T-09, T-10
 
-- [ ] T-12 Flujo y formulario de reserva en React conectado desde PaginaCartelera con autorización Ley 1581 y resumen en COP
+- [x] T-12 Flujo y formulario de reserva en React conectado desde PaginaCartelera con autorización Ley 1581 y resumen en COP
       Archivos: src/frontend/src/servicios/api.ts, src/frontend/src/paginas/PaginaCartelera.tsx, src/frontend/src/componentes/FormularioReserva.tsx, src/frontend/src/paginas/PaginaReserva.tsx, src/frontend/src/App.tsx
       Escenarios: "Reservar boletas exitosamente para comprador externo a tarifa plena", "Reservar boletas aplicando el 50 % de descuento a estudiante verificado en el SIA en máximo 1 boleta", "Reservar boletas aplicando el 30 % de descuento a egresado verificado en el SIA en máximo 1 boleta", "Reservar boletas con doble vínculo estudiante y egresado aplicando el beneficio mayor (50 %) en 1 boleta", "Rechazar la reserva si el comprador no autoriza el tratamiento de datos personales Ley 1581", "Rechazar la reserva por falta de cupo disponible en la localidad", "Rechazar la reserva por cierre de venta al llegar o superar la hora de inicio del evento", "EAC-03 Validar vencimiento de reservas y cierre de venta con reloj controlable sin espera real"
       Depende de: T-11
