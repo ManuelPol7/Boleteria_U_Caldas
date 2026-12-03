@@ -15,7 +15,7 @@
       Escenarios: "Aprobar el pago de una reserva vigente y emitir sus boletas", "EAC-01 Cambiar pasarela y mensajería por configuración sin modificar el núcleo", "EAC-04 Generar códigos y QR seguros en cada boleta aprobada"
       Depende de: T-01
 
-- [ ] T-04 Puerto RepositorioPagosYBoletas y ampliación de RepositorioReservas para bloqueo de pago
+- [x] T-04 Puerto RepositorioPagosYBoletas y ampliación de RepositorioReservas para bloqueo de pago
       Archivos: src/backend/nucleo/puertos/salida/repositorio-pagos-y-boletas.ts, src/backend/nucleo/puertos/salida/repositorio-reservas.ts
       Escenarios: "Aprobar el pago de una reserva vigente y emitir sus boletas", "Impedir pagos simultáneos duplicados sobre la misma reserva", "EAC-06 Evitar cobro duplicado ante cualquier pago pendiente"
       Depende de: T-01
