@@ -50,7 +50,7 @@
       Escenarios: "Aprobar el pago de una reserva vigente y emitir sus boletas", "EAC-04 Generar códigos y QR seguros en cada boleta aprobada"
       Depende de: T-03
 
-- [ ] T-11 Endpoints de resumen y POST /api/reservas/:codigo/pagos en ControladorHTTPComprador y cableado por .env en ContenedorComposicion
+- [x] T-11 Endpoints de resumen y POST /api/reservas/:codigo/pagos en ControladorHTTPComprador y cableado por .env en ContenedorComposicion
       Archivos: .env.example, src/backend/adaptadores/entrada/http/controlador-comprador.ts, src/backend/configuracion/contenedor.ts
       Escenarios: "Aprobar el pago de una reserva vigente y emitir sus boletas", "Rechazar el cobro y conservar la reserva vigente para reintentar", "Mantener el pago pendiente y bloquear nuevos intentos", "Rechazar el pago de una reserva vencida", "Rechazar el pago después de iniciarse la hora del evento", "EAC-01 Cambiar pasarela y mensajería por configuración sin modificar el núcleo", "EAC-06 Evitar cobro duplicado ante cualquier pago pendiente", "Información económica obligatoria antes de cobrar"
       Depende de: T-05, T-07, T-08, T-09, T-10

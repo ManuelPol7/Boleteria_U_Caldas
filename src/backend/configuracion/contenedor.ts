@@ -7,13 +7,20 @@ import { ControladorRelojDemo } from '../adaptadores/entrada/http/controlador-re
 import { TRADUCTOR_ERRORES_HTTP_POR_DEFECTO } from '../adaptadores/entrada/http/traductor-errores-http';
 import { GestorTransaccionesPostgres } from '../adaptadores/salida/persistencia-postgres/gestor-transacciones-postgres';
 import { RepositorioEventosPostgres } from '../adaptadores/salida/persistencia-postgres/repositorio-eventos-postgres';
+import { RepositorioPagosYBoletasPostgres } from '../adaptadores/salida/persistencia-postgres/repositorio-pagos-y-boletas-postgres';
 import { RepositorioReservasPostgres } from '../adaptadores/salida/persistencia-postgres/repositorio-reservas-postgres';
+import { AdaptadorMensajeriaArchivo } from '../adaptadores/salida/mensajeria/adaptador-mensajeria-archivo';
+import { AdaptadorMensajeriaConsola } from '../adaptadores/salida/mensajeria/adaptador-mensajeria-consola';
+import { AdaptadorPasarelaA } from '../adaptadores/salida/pasarelas/adaptador-pasarela-a';
+import { AdaptadorPasarelaB } from '../adaptadores/salida/pasarelas/adaptador-pasarela-b';
+import { AdaptadorGeneradorBoletaQR } from '../adaptadores/salida/qr/adaptador-generador-boleta-qr';
 import { AdaptadorRelojControlable } from '../adaptadores/salida/reloj/adaptador-reloj-controlable';
 import { AdaptadorRelojSistema } from '../adaptadores/salida/reloj/adaptador-reloj-sistema';
 import { ControlRelojDemo } from '../adaptadores/salida/reloj/control-reloj-demo';
 import { AdaptadorSIASimulado } from '../adaptadores/salida/sia/adaptador-sia-simulado';
 import { ConsultarBoleteriaUseCase } from '../nucleo/casos-uso/consultar-boleteria';
 import { GestionEventosUseCase } from '../nucleo/casos-uso/gestion-eventos';
+import { PagarReservaUseCase } from '../nucleo/casos-uso/pagar-reserva';
 import { ReservarBoletasUseCase } from '../nucleo/casos-uso/reservar-boletas';
 import {
   PoliticaDescuentoDobleVinculo,
@@ -25,11 +32,18 @@ import {
 } from '../nucleo/dominio/politica-descuento';
 import { PuertoConsultaBoleteria } from '../nucleo/puertos/entrada/puerto-consulta-boleteria';
 import { PuertoGestionEventos } from '../nucleo/puertos/entrada/puerto-gestion-eventos';
+import { PuertoPagarReserva } from '../nucleo/puertos/entrada/puerto-pagar-reserva';
 import { PuertoReservarBoletas } from '../nucleo/puertos/entrada/puerto-reservar-boletas';
+import { PuertoMensajeria } from '../nucleo/puertos/salida/puerto-mensajeria';
+import { PuertoPasarelaPago } from '../nucleo/puertos/salida/puerto-pasarela-pago';
 import { PuertoReloj } from '../nucleo/puertos/salida/puerto-reloj';
+import {
+  PuertoGeneradorCodigo,
+  PuertoGeneradorQR,
+} from '../nucleo/puertos/salida/puerto-generador-qr';
 
 export type ModoRelojConfig = 'sistema' | 'controlable';
-export type PasarelaActivaConfig = 'pasarela_a' | 'pasarela_b';
+export type PasarelaActivaConfig = 'pasarela-a' | 'pasarela-b';
 export type MensajeriaActivaConfig = 'consola' | 'archivo';
 
 export interface ConfiguracionAplicacion {
@@ -48,7 +62,7 @@ export interface AplicacionEnsamblada {
 }
 
 const MODOS_RELOJ_VALIDOS: readonly ModoRelojConfig[] = ['sistema', 'controlable'];
-const PASARELAS_VALIDAS: readonly PasarelaActivaConfig[] = ['pasarela_a', 'pasarela_b'];
+const PASARELAS_VALIDAS: readonly PasarelaActivaConfig[] = ['pasarela-a', 'pasarela-b'];
 const MENSAJERIAS_VALIDAS: readonly MensajeriaActivaConfig[] = ['consola', 'archivo'];
 
 function esValorPermitido<T extends string>(
@@ -84,7 +98,7 @@ export class ContenedorComposicion {
       );
     }
 
-    const pasarelaTexto = (entorno.PASARELA_ACTIVA ?? 'pasarela_a').trim();
+    const pasarelaTexto = (entorno.PASARELA_ACTIVA ?? 'pasarela-a').trim();
     if (!esValorPermitido(pasarelaTexto, PASARELAS_VALIDAS)) {
       throw new Error(
         `Configuración inválida en .env: PASARELA_ACTIVA="${pasarelaTexto}". Valores permitidos: ${PASARELAS_VALIDAS.join(' | ')}.`
@@ -124,6 +138,7 @@ export class ContenedorComposicion {
     const gestorTransacciones = new GestorTransaccionesPostgres(pool);
     const repositorioEventos = new RepositorioEventosPostgres(gestorTransacciones);
     const repositorioReservas = new RepositorioReservasPostgres(gestorTransacciones);
+    const repositorioPagosYBoletas = new RepositorioPagosYBoletasPostgres(gestorTransacciones);
     const puertoSIA = new AdaptadorSIASimulado();
 
     let reloj: PuertoReloj;
@@ -168,6 +183,30 @@ export class ContenedorComposicion {
       resolvedorPoliticaDescuento,
     });
 
+    const pasarelaPago: PuertoPasarelaPago =
+      configuracion.pasarelaActiva === 'pasarela-a'
+        ? new AdaptadorPasarelaA()
+        : new AdaptadorPasarelaB();
+    const mensajeria: PuertoMensajeria =
+      configuracion.mensajeriaActiva === 'consola'
+        ? new AdaptadorMensajeriaConsola()
+        : new AdaptadorMensajeriaArchivo(configuracion.rutaArchivoMensajeria);
+    const generadorBoletaQR = new AdaptadorGeneradorBoletaQR();
+    const generadorCodigo: PuertoGeneradorCodigo = generadorBoletaQR;
+    const generadorQR: PuertoGeneradorQR = generadorBoletaQR;
+
+    const pagarReservaUseCase: PuertoPagarReserva = new PagarReservaUseCase({
+      bloqueadorReservas: repositorioReservas,
+      bloqueadorEventos: repositorioEventos,
+      repositorioPagosYBoletas,
+      gestorTransacciones,
+      reloj,
+      pasarelaPago,
+      mensajeria,
+      generadorCodigo,
+      generadorQR,
+    });
+
     const servidor = Fastify({ logger: true });
     await servidor.register(cors, {
       origin: true,
@@ -199,6 +238,7 @@ export class ContenedorComposicion {
     const controladorComprador = new ControladorHTTPComprador(
       consultarBoleteriaUseCase,
       reservarBoletasUseCase,
+      pagarReservaUseCase,
       TRADUCTOR_ERRORES_HTTP_POR_DEFECTO
     );
     controladorComprador.registrarRutas(servidor);
