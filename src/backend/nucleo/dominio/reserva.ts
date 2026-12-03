@@ -1,5 +1,6 @@
-import { ErrorDominio } from './errores';
+import { ErrorConflictoDominio, ErrorDominio } from './errores';
 import { PoliticaDescuento } from './politica-descuento';
+import { Evento } from './evento';
 
 /** Ciclo de vida de la reserva temporal de boletas (Glosario, 01-logica.md). */
 export type EstadoReserva = 'vigente' | 'pagada' | 'vencida' | 'cancelada';
@@ -305,5 +306,64 @@ export class Reserva {
 
   public tieneDescuentoAplicado(): boolean {
     return this.descuentoAplicadoCOP > 0;
+  }
+
+  public validarElegibleParaIniciarPago(
+    ahora: Date,
+    evento: Evento,
+    existePagoPendiente: boolean
+  ): void {
+    validarFechaInstante(
+      ahora,
+      'Se requiere una fecha y hora actual válida para iniciar el pago de la reserva.'
+    );
+    if (!(evento instanceof Evento)) {
+      throw new ErrorDominio('Se requiere el evento asociado a la reserva para pagar.');
+    }
+    if (typeof existePagoPendiente !== 'boolean') {
+      throw new ErrorDominio(
+        'Se requiere indicar si existe un pago pendiente para iniciar el pago.'
+      );
+    }
+
+    if (this._estado === 'pagada') {
+      throw new ErrorConflictoDominio('La reserva ya fue pagada.');
+    }
+    if (this._estado !== 'vigente') {
+      throw new ErrorConflictoDominio('La reserva no está vigente para iniciar el pago.');
+    }
+    if (this.estaExpirada(ahora)) {
+      this.marcarComoVencida();
+      throw new ErrorConflictoDominio('La reserva venció antes de iniciar el pago.');
+    }
+    if (!evento.estaPublicado()) {
+      throw new ErrorConflictoDominio('El evento no está habilitado para pagos.');
+    }
+    if (evento.estaVentaCerrada(ahora)) {
+      throw new ErrorConflictoDominio('La venta está cerrada por inicio del evento.');
+    }
+    if (existePagoPendiente) {
+      throw new ErrorConflictoDominio(
+        'La reserva tiene un pago pendiente y no admite nuevos intentos.'
+      );
+    }
+  }
+
+  public marcarComoPagada(): void {
+    if (this._estado !== 'vigente') {
+      throw new ErrorConflictoDominio(
+        'Solo una reserva vigente puede pasar al estado pagada.'
+      );
+    }
+    this._estado = 'pagada';
+  }
+
+  public marcarComoVencida(): void {
+    if (this._estado !== 'vigente') {
+      throw new ErrorConflictoDominio(
+        'Solo una reserva vigente puede pasar al estado vencida.'
+      );
+    }
+    this._estado = 'vencida';
   }
 }
