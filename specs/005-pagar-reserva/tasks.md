@@ -5,7 +5,7 @@
       Escenarios: "Aprobar el pago de una reserva vigente y emitir sus boletas", "Rechazar el cobro y conservar la reserva vigente para reintentar", "Mantener el pago pendiente y bloquear nuevos intentos", "Rechazar un nuevo cobro mientras exista un pago pendiente", "Rechazar el pago de una reserva vencida", "Rechazar el pago después de iniciarse la hora del evento", "Rechazar un intento aprobado o pendiente si la reserva ya está pagada", "EAC-06 Evitar cobro duplicado ante cualquier pago pendiente"
       Depende de: ninguna
 
-- [ ] T-02 Puerto primario PuertoPagarReserva y DTO explícitos de resumen económico y cobro
+- [x] T-02 Puerto primario PuertoPagarReserva y DTO explícitos de resumen económico y cobro
       Archivos: src/backend/nucleo/puertos/entrada/puerto-pagar-reserva.ts
       Escenarios: "Aprobar el pago de una reserva vigente y emitir sus boletas", "Rechazar el cobro y conservar la reserva vigente para reintentar", "Mantener el pago pendiente y bloquear nuevos intentos", "Información económica obligatoria antes de cobrar"
       Depende de: T-01
