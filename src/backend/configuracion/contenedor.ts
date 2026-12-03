@@ -4,6 +4,7 @@ import { Pool } from 'pg';
 import { ControladorHTTPComprador } from '../adaptadores/entrada/http/controlador-comprador';
 import { ControladorHTTPOrganizador } from '../adaptadores/entrada/http/controlador-organizador';
 import { ControladorRelojDemo } from '../adaptadores/entrada/http/controlador-reloj-demo';
+import { TRADUCTOR_ERRORES_HTTP_POR_DEFECTO } from '../adaptadores/entrada/http/traductor-errores-http';
 import { GestorTransaccionesPostgres } from '../adaptadores/salida/persistencia-postgres/gestor-transacciones-postgres';
 import { RepositorioEventosPostgres } from '../adaptadores/salida/persistencia-postgres/repositorio-eventos-postgres';
 import { RepositorioReservasPostgres } from '../adaptadores/salida/persistencia-postgres/repositorio-reservas-postgres';
@@ -14,6 +15,14 @@ import { AdaptadorSIASimulado } from '../adaptadores/salida/sia/adaptador-sia-si
 import { ConsultarBoleteriaUseCase } from '../nucleo/casos-uso/consultar-boleteria';
 import { GestionEventosUseCase } from '../nucleo/casos-uso/gestion-eventos';
 import { ReservarBoletasUseCase } from '../nucleo/casos-uso/reservar-boletas';
+import {
+  PoliticaDescuentoDobleVinculo,
+  PoliticaDescuentoEgresado,
+  PoliticaDescuentoEstudiante,
+  PoliticaSinDescuento,
+  RegistroPoliticasDescuento,
+  ResolvedorPoliticaDescuento,
+} from '../nucleo/dominio/politica-descuento';
 import { PuertoConsultaBoleteria } from '../nucleo/puertos/entrada/puerto-consulta-boleteria';
 import { PuertoGestionEventos } from '../nucleo/puertos/entrada/puerto-gestion-eventos';
 import { PuertoReservarBoletas } from '../nucleo/puertos/entrada/puerto-reservar-boletas';
@@ -138,12 +147,25 @@ export class ContenedorComposicion {
       repositorioReservas,
       reloj,
     });
+    const politicaEstudiante = new PoliticaDescuentoEstudiante();
+    const politicaEgresado = new PoliticaDescuentoEgresado();
+    const politicaDobleVinculo = new PoliticaDescuentoDobleVinculo([
+      politicaEstudiante,
+      politicaEgresado,
+    ]);
+    const politicaSinDescuento = new PoliticaSinDescuento();
+    const resolvedorPoliticaDescuento: ResolvedorPoliticaDescuento = new RegistroPoliticasDescuento(
+      [politicaEstudiante, politicaEgresado, politicaDobleVinculo, politicaSinDescuento],
+      politicaSinDescuento
+    );
+
     const reservarBoletasUseCase: PuertoReservarBoletas = new ReservarBoletasUseCase({
       puertoSIA,
-      repositorioEventos,
-      repositorioReservas,
+      bloqueadorEventos: repositorioEventos,
+      escrituraReservas: repositorioReservas,
       gestorTransacciones,
       reloj,
+      resolvedorPoliticaDescuento,
     });
 
     const servidor = Fastify({ logger: true });
@@ -176,7 +198,8 @@ export class ContenedorComposicion {
 
     const controladorComprador = new ControladorHTTPComprador(
       consultarBoleteriaUseCase,
-      reservarBoletasUseCase
+      reservarBoletasUseCase,
+      TRADUCTOR_ERRORES_HTTP_POR_DEFECTO
     );
     controladorComprador.registrarRutas(servidor);
 

@@ -1,9 +1,10 @@
-import { Comprador } from '../dominio/comprador';
+import { Comprador, DatosContactoValidados } from '../dominio/comprador';
 import {
   ErrorDominio,
   ErrorEventoNoEncontrado,
   ErrorLocalidadNoEncontrada,
 } from '../dominio/errores';
+import { ResolvedorPoliticaDescuento } from '../dominio/politica-descuento';
 import { Reserva } from '../dominio/reserva';
 import {
   PuertoReservarBoletas,
@@ -13,20 +14,29 @@ import {
 import { GestorTransacciones } from '../puertos/salida/gestor-transacciones';
 import { PuertoReloj } from '../puertos/salida/puerto-reloj';
 import { PuertoSIA } from '../puertos/salida/puerto-sia';
-import { RepositorioEventos } from '../puertos/salida/repositorio-eventos';
-import { RepositorioReservas } from '../puertos/salida/repositorio-reservas';
-
-const MAX_ID_ENTERO_POSTGRES = 2147483647;
+import { BloqueadorEventoParaActualizar } from '../puertos/salida/repositorio-eventos';
+import {
+  EscrituraReservas,
+  ReservaGuardadaResultado,
+} from '../puertos/salida/repositorio-reservas';
 
 export interface DependenciasReservarBoletas {
   readonly puertoSIA: PuertoSIA;
-  readonly repositorioEventos: RepositorioEventos;
-  readonly repositorioReservas: RepositorioReservas;
+  readonly bloqueadorEventos: BloqueadorEventoParaActualizar;
+  readonly escrituraReservas: EscrituraReservas;
   readonly gestorTransacciones: GestorTransacciones;
   readonly reloj: PuertoReloj;
+  readonly resolvedorPoliticaDescuento: ResolvedorPoliticaDescuento;
 }
 
-function validarIdentificadorEntero(
+interface SolicitudValidadaReserva {
+  readonly eventoId: number;
+  readonly localidadId: number;
+  readonly cantidadBoletas: number;
+  readonly datosComprador: DatosContactoValidados;
+}
+
+function validarIdentificadorPositivo(
   valor: number,
   mensajeTipoInvalido: string,
   errorNoEncontrado: () => ErrorDominio
@@ -34,7 +44,7 @@ function validarIdentificadorEntero(
   if (typeof valor !== 'number' || Number.isNaN(valor)) {
     throw new ErrorDominio(mensajeTipoInvalido);
   }
-  if (!Number.isInteger(valor) || valor <= 0 || valor > MAX_ID_ENTERO_POSTGRES) {
+  if (!Number.isInteger(valor) || valor <= 0) {
     throw errorNoEncontrado();
   }
   return valor;
@@ -43,32 +53,51 @@ function validarIdentificadorEntero(
 /** Caso de uso CU-04: consulta al SIA fuera de bloqueo, bloquea en orden canónico y aparta 10 minutos. */
 export class ReservarBoletasUseCase implements PuertoReservarBoletas {
   private readonly puertoSIA: PuertoSIA;
-  private readonly repositorioEventos: RepositorioEventos;
-  private readonly repositorioReservas: RepositorioReservas;
+  private readonly bloqueadorEventos: BloqueadorEventoParaActualizar;
+  private readonly escrituraReservas: EscrituraReservas;
   private readonly gestorTransacciones: GestorTransacciones;
   private readonly reloj: PuertoReloj;
+  private readonly resolvedorPoliticaDescuento: ResolvedorPoliticaDescuento;
 
   public constructor(dependencias: DependenciasReservarBoletas) {
     this.puertoSIA = dependencias.puertoSIA;
-    this.repositorioEventos = dependencias.repositorioEventos;
-    this.repositorioReservas = dependencias.repositorioReservas;
+    this.bloqueadorEventos = dependencias.bloqueadorEventos;
+    this.escrituraReservas = dependencias.escrituraReservas;
     this.gestorTransacciones = dependencias.gestorTransacciones;
     this.reloj = dependencias.reloj;
+    this.resolvedorPoliticaDescuento = dependencias.resolvedorPoliticaDescuento;
   }
 
   public async reservarBoletas(
     comando: ReservarBoletasEntradaDTO
   ): Promise<ReservaCreadaSalidaDTO> {
+    const solicitud = this.validarEntrada(comando);
+
+    // Consulta externa fuera de la transacción de base de datos (ADR-005, ADR-006).
+    const tipoPublico = await this.puertoSIA.consultarVinculoPorDocumento(
+      solicitud.datosComprador.documento
+    );
+
+    const comprador = Comprador.crearNuevo({
+      ...solicitud.datosComprador,
+      tipoPublico,
+    });
+
+    const resultado = await this.ejecutarReservaTransaccional(solicitud, comprador);
+    return this.mapearASalidaDTO(resultado.guardada, resultado.localidadNombre);
+  }
+
+  private validarEntrada(comando: ReservarBoletasEntradaDTO): SolicitudValidadaReserva {
     if (!comando || typeof comando !== 'object') {
       throw new ErrorDominio('Los datos de la solicitud de reserva son obligatorios.');
     }
 
-    const eventoId = validarIdentificadorEntero(
+    const eventoId = validarIdentificadorPositivo(
       comando.eventoId,
       'El identificador del evento es obligatorio y debe ser numérico.',
       () => new ErrorEventoNoEncontrado()
     );
-    const localidadId = validarIdentificadorEntero(
+    const localidadId = validarIdentificadorPositivo(
       comando.localidadId,
       'El identificador de la localidad es obligatorio y debe ser numérico.',
       () => new ErrorLocalidadNoEncontrada()
@@ -83,20 +112,21 @@ export class ReservarBoletasUseCase implements PuertoReservarBoletas {
       consentimientoDatos: comando.consentimientoDatos,
     });
 
-    // Consulta externa fuera de la transacción de base de datos (ADR-005, ADR-006).
-    const tipoPublico = await this.puertoSIA.consultarVinculoPorDocumento(
-      datosComprador.documento
-    );
+    return {
+      eventoId,
+      localidadId,
+      cantidadBoletas: comando.cantidadBoletas,
+      datosComprador,
+    };
+  }
 
-    const comprador = Comprador.crearNuevo({
-      ...datosComprador,
-      tipoPublico,
-    });
-
-    const resultado = await this.gestorTransacciones.ejecutarEnTransaccion(async () => {
-      const evento = await this.repositorioEventos.buscarEventoYLocalidadParaActualizar(
-        eventoId,
-        localidadId
+  private async ejecutarReservaTransaccional(
+    solicitud: SolicitudValidadaReserva,
+    comprador: Comprador
+  ): Promise<{ guardada: ReservaGuardadaResultado; localidadNombre: string }> {
+    return this.gestorTransacciones.ejecutarEnTransaccion(async () => {
+      const evento = await this.bloqueadorEventos.buscarEventoPorIdParaActualizar(
+        solicitud.eventoId
       );
 
       if (evento === null) {
@@ -105,49 +135,52 @@ export class ReservarBoletasUseCase implements PuertoReservarBoletas {
 
       const ahora = this.reloj.ahora();
       evento.validarHabilitadoParaReservar(ahora);
-      evento.buscarLocalidadPorId(localidadId);
+      evento.buscarLocalidadPorId(solicitud.localidadId);
 
-      await this.repositorioReservas.vencerReservasExpiradasPorEvento(eventoId, ahora);
+      await this.escrituraReservas.vencerReservasExpiradasPorEvento(solicitud.eventoId, ahora);
 
-      const boletasOcupadas = await this.repositorioReservas.contarBoletasOcupadasEnLocalidad(
-        localidadId,
+      const boletasOcupadas = await this.escrituraReservas.contarBoletasOcupadasEnLocalidad(
+        solicitud.localidadId,
         ahora
       );
 
       const localidad = evento.validarCupoDisponible(
-        localidadId,
+        solicitud.localidadId,
         boletasOcupadas,
-        comando.cantidadBoletas
+        solicitud.cantidadBoletas
       );
 
-      const resumenComprador = await this.repositorioReservas.consultarResumenCompradorEnEvento(
-        eventoId,
+      const resumenComprador = await this.escrituraReservas.consultarResumenCompradorEnEvento(
+        solicitud.eventoId,
         comprador.documento,
         ahora
       );
 
       evento.validarTopeBoletasComprador(
         resumenComprador.boletasAcumuladas,
-        comando.cantidadBoletas
+        solicitud.cantidadBoletas
       );
 
       const puedeAplicarDescuento = evento.compradorPuedeAplicarDescuento(
         resumenComprador.yaUsoDescuento
       );
+      const politicaDescuento = this.resolvedorPoliticaDescuento.resolver(
+        comprador.tipoPublico,
+        puedeAplicarDescuento
+      );
 
       const nuevaReserva = Reserva.crearVigente(
         {
-          eventoId,
-          localidadId,
+          eventoId: solicitud.eventoId,
+          localidadId: solicitud.localidadId,
           precioUnitarioCOP: localidad.precioCOP,
-          cantidadBoletas: comando.cantidadBoletas,
-          tipoPublico: comprador.tipoPublico,
-          puedeAplicarDescuento,
+          cantidadBoletas: solicitud.cantidadBoletas,
+          politicaDescuento,
         },
         ahora
       );
 
-      const guardada = await this.repositorioReservas.guardarCompradorYReserva(
+      const guardada = await this.escrituraReservas.guardarCompradorYReserva(
         comprador,
         nuevaReserva
       );
@@ -157,26 +190,31 @@ export class ReservarBoletasUseCase implements PuertoReservarBoletas {
         localidadNombre: localidad.nombre,
       };
     });
+  }
 
-    const { comprador: compradorPersistido, reserva: reservaPersistida } = resultado.guardada;
-    if (reservaPersistida.id === null || reservaPersistida.codigo === null) {
+  private mapearASalidaDTO(
+    guardada: ReservaGuardadaResultado,
+    localidadNombre: string
+  ): ReservaCreadaSalidaDTO {
+    const { comprador, reserva } = guardada;
+    if (reserva.id === null || reserva.codigo === null) {
       throw new Error('La reserva persistida no cuenta con identificador o código asignado.');
     }
 
     return {
-      id: reservaPersistida.id,
-      codigo: reservaPersistida.codigo,
-      eventoId: reservaPersistida.eventoId,
-      localidadId: reservaPersistida.localidadId,
-      localidadNombre: resultado.localidadNombre,
-      documento: compradorPersistido.documento,
-      tipoPublico: compradorPersistido.tipoPublico,
-      cantidadBoletas: reservaPersistida.cantidadBoletas,
-      valorTotalCOP: reservaPersistida.valorTotalCOP,
-      descuentoAplicadoCOP: reservaPersistida.descuentoAplicadoCOP,
-      fechaCreacion: reservaPersistida.fechaCreacion.toISOString(),
-      expiraEn: reservaPersistida.expiraEn.toISOString(),
-      estado: reservaPersistida.estado,
+      id: reserva.id,
+      codigo: reserva.codigo,
+      eventoId: reserva.eventoId,
+      localidadId: reserva.localidadId,
+      localidadNombre,
+      documento: comprador.documento,
+      tipoPublico: comprador.tipoPublico,
+      cantidadBoletas: reserva.cantidadBoletas,
+      valorTotalCOP: reserva.valorTotalCOP,
+      descuentoAplicadoCOP: reserva.descuentoAplicadoCOP,
+      fechaCreacion: reserva.fechaCreacion.toISOString(),
+      expiraEn: reserva.expiraEn.toISOString(),
+      estado: reserva.estado,
     };
   }
 }

@@ -4,6 +4,10 @@ import {
   PuertoReservarBoletas,
   ReservarBoletasEntradaDTO,
 } from '../../../nucleo/puertos/entrada/puerto-reservar-boletas';
+import {
+  TRADUCTOR_ERRORES_HTTP_POR_DEFECTO,
+  TraductorErroresHTTP,
+} from './traductor-errores-http';
 
 const esquemaReservarBoletas = {
   body: {
@@ -34,13 +38,16 @@ const esquemaReservarBoletas = {
 export class ControladorHTTPComprador {
   private readonly consultaBoleteria: PuertoConsultaBoleteria;
   private readonly reservarBoletas: PuertoReservarBoletas;
+  private readonly traductorErrores: TraductorErroresHTTP;
 
   public constructor(
     consultaBoleteria: PuertoConsultaBoleteria,
-    reservarBoletas: PuertoReservarBoletas
+    reservarBoletas: PuertoReservarBoletas,
+    traductorErrores: TraductorErroresHTTP = TRADUCTOR_ERRORES_HTTP_POR_DEFECTO
   ) {
     this.consultaBoleteria = consultaBoleteria;
     this.reservarBoletas = reservarBoletas;
+    this.traductorErrores = traductorErrores;
   }
 
   public registrarRutas(servidor: FastifyInstance): void {
@@ -67,19 +74,9 @@ export class ControladorHTTPComprador {
           const reservaCreada = await this.reservarBoletas.reservarBoletas(solicitud.body);
           return respuesta.code(201).send(reservaCreada);
         } catch (error: unknown) {
-          if (error instanceof Error) {
-            if (
-              error.name === 'ErrorEventoNoEncontrado' ||
-              error.name === 'ErrorLocalidadNoEncontrada'
-            ) {
-              return respuesta.code(404).send({ mensaje: error.message });
-            }
-            if (error.name === 'ErrorConflictoDominio') {
-              return respuesta.code(409).send({ mensaje: error.message });
-            }
-            if (error.name === 'ErrorDominio') {
-              return respuesta.code(400).send({ mensaje: error.message });
-            }
+          const traduccion = this.traductorErrores.traducir(error);
+          if (traduccion !== null) {
+            return respuesta.code(traduccion.statusCode).send({ mensaje: traduccion.mensaje });
           }
           throw error;
         }

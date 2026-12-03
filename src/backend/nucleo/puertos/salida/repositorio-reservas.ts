@@ -11,8 +11,8 @@ export interface ReservaGuardadaResultado {
   readonly reserva: Reserva;
 }
 
-/** Puerto secundario para consultar ocupación y persistir reservas con control transaccional. */
-export interface RepositorioReservas {
+/** Contrato segregado de solo lectura para ocupación en cartelera (ISP). */
+export interface ConsultaOcupacionReservas {
   /**
    * Retorna el total de boletas ocupadas por cada identificador de localidad,
    * sumando únicamente reservas 'pagada' y reservas 'vigente' con expiraEn > ahora.
@@ -21,7 +21,10 @@ export interface RepositorioReservas {
     localidadIds: readonly number[],
     ahora: Date
   ): Promise<Map<number, number>>;
+}
 
+/** Contrato segregado transaccional de reservas para vencimiento, validación y registro (ISP). */
+export interface EscrituraReservas {
   /** Marca como 'vencida' toda reserva 'vigente' del evento cuyo expiraEn <= ahora. */
   vencerReservasExpiradasPorEvento(eventoId: number, ahora: Date): Promise<number>;
 
@@ -41,3 +44,6 @@ export interface RepositorioReservas {
     reserva: Reserva
   ): Promise<ReservaGuardadaResultado>;
 }
+
+/** Puerto secundario para consultar ocupación y persistir reservas con control transaccional. */
+export interface RepositorioReservas extends ConsultaOcupacionReservas, EscrituraReservas {}

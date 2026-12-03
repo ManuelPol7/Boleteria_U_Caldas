@@ -10,6 +10,8 @@ import {
   mapearFilasAEventos,
 } from './mapeador-evento';
 
+const MAX_ID_ENTERO_POSTGRES = 2147483647;
+
 export class RepositorioEventosPostgres implements RepositorioEventos {
   private readonly gestorTransacciones: GestorTransaccionesPostgres;
 
@@ -56,6 +58,10 @@ export class RepositorioEventosPostgres implements RepositorioEventos {
       throw new Error(
         'La búsqueda con bloqueo de fila (FOR UPDATE) requiere una transacción activa.'
       );
+    }
+
+    if (!Number.isInteger(id) || id <= 0 || id > MAX_ID_ENTERO_POSTGRES) {
+      return null;
     }
 
     const ejecutor = this.gestorTransacciones.obtenerEjecutor();
@@ -139,12 +145,5 @@ export class RepositorioEventosPostgres implements RepositorioEventos {
     );
 
     return mapearFilasAEventos(resultadoEventos.rows, resultadoLocalidades.rows);
-  }
-
-  public async buscarEventoYLocalidadParaActualizar(
-    eventoId: number,
-    _localidadId: number
-  ): Promise<Evento | null> {
-    return this.buscarEventoPorIdParaActualizar(eventoId);
   }
 }

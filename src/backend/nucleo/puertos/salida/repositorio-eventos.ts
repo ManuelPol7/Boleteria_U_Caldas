@@ -1,11 +1,20 @@
 import { Evento } from '../../dominio/evento';
 
-export interface RepositorioEventos {
-  guardarEvento(evento: Evento): Promise<Evento>;
-  buscarEventoPorIdParaActualizar(id: number): Promise<Evento | null>;
-  actualizarEstadoEvento(evento: Evento): Promise<Evento>;
+/** Contrato segregado de lectura pública de cartelera (ISP). */
+export interface LectorEventosPublicados {
   /** Lista únicamente eventos en estado 'publicado' preservando el orden de sus localidades. */
   listarEventosPublicados(): Promise<Evento[]>;
-  /** Busca y bloquea en orden canónico el evento y sus localidades dentro de una transacción activa. */
-  buscarEventoYLocalidadParaActualizar(eventoId: number, localidadId: number): Promise<Evento | null>;
+}
+
+/** Contrato segregado para obtener y bloquear un evento antes de actualizar o reservar (ISP). */
+export interface BloqueadorEventoParaActualizar {
+  buscarEventoPorIdParaActualizar(id: number): Promise<Evento | null>;
+}
+
+/** Puerto secundario de persistencia de eventos para gestión completa y consultas. */
+export interface RepositorioEventos
+  extends LectorEventosPublicados,
+    BloqueadorEventoParaActualizar {
+  guardarEvento(evento: Evento): Promise<Evento>;
+  actualizarEstadoEvento(evento: Evento): Promise<Evento>;
 }

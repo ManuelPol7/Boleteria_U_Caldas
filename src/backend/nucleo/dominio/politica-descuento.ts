@@ -8,6 +8,11 @@ export interface PoliticaDescuento {
   calcularValorAPagarBoletaCOP(precioUnitarioCOP: number): number;
 }
 
+/** Abstracción (DIP) para resolver la política de descuento aplicable al vínculo del comprador. */
+export interface ResolvedorPoliticaDescuento {
+  resolver(tipoPublico: TipoPublico, puedeAplicarDescuento: boolean): PoliticaDescuento;
+}
+
 function validarPrecioUnitarioCOP(precioUnitarioCOP: number): void {
   if (
     typeof precioUnitarioCOP !== 'number' ||
@@ -56,12 +61,7 @@ export class PoliticaDescuentoDobleVinculo implements PoliticaDescuento {
   public readonly tipoPublico: TipoPublico = 'AMBOS';
   private readonly politicasAplicables: readonly PoliticaDescuento[];
 
-  public constructor(
-    politicasAplicables: readonly PoliticaDescuento[] = [
-      new PoliticaDescuentoEstudiante(),
-      new PoliticaDescuentoEgresado(),
-    ]
-  ) {
+  public constructor(politicasAplicables: readonly PoliticaDescuento[]) {
     if (!Array.isArray(politicasAplicables) || politicasAplicables.length === 0) {
       throw new ErrorDominio(
         'La política de doble vínculo requiere al menos una política de descuento aplicable.'
@@ -84,15 +84,18 @@ export class PoliticaDescuentoDobleVinculo implements PoliticaDescuento {
   }
 }
 
-/** Registro extensible por composición (OCP) para resolver políticas sin condicionales por tipo. */
-export class RegistroPoliticasDescuento {
+/** Registro extensible por composición (OCP/DIP) para resolver políticas sin condicionales por tipo. */
+export class RegistroPoliticasDescuento implements ResolvedorPoliticaDescuento {
   private readonly politicasPorTipo: ReadonlyMap<TipoPublico, PoliticaDescuento>;
   private readonly politicaSinDescuento: PoliticaDescuento;
 
   public constructor(
     politicas: readonly PoliticaDescuento[],
-    politicaSinDescuento: PoliticaDescuento = new PoliticaSinDescuento()
+    politicaSinDescuento: PoliticaDescuento
   ) {
+    if (!Array.isArray(politicas) || politicas.length === 0) {
+      throw new ErrorDominio('Se requiere al menos una política de descuento registrada.');
+    }
     const mapa = new Map<TipoPublico, PoliticaDescuento>();
     for (const politica of politicas) {
       mapa.set(politica.tipoPublico, politica);
@@ -115,9 +118,15 @@ export class RegistroPoliticasDescuento {
   }
 }
 
-export const REGISTRO_POLITICAS_DESCUENTO_POR_DEFECTO = new RegistroPoliticasDescuento([
-  new PoliticaDescuentoEstudiante(),
-  new PoliticaDescuentoEgresado(),
-  new PoliticaDescuentoDobleVinculo(),
-  new PoliticaSinDescuento(),
-]);
+/** Fábrica de composición por defecto con todas las políticas del reglamento universitario. */
+export function crearRegistroPoliticasDescuentoPorDefecto(): ResolvedorPoliticaDescuento {
+  const estudiante = new PoliticaDescuentoEstudiante();
+  const egresado = new PoliticaDescuentoEgresado();
+  const dobleVinculo = new PoliticaDescuentoDobleVinculo([estudiante, egresado]);
+  const sinDescuento = new PoliticaSinDescuento();
+
+  return new RegistroPoliticasDescuento(
+    [estudiante, egresado, dobleVinculo, sinDescuento],
+    sinDescuento
+  );
+}

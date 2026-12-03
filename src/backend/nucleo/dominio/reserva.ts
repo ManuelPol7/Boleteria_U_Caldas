@@ -1,9 +1,5 @@
-import { TipoPublico, TIPOS_PUBLICO_VALIDOS } from './comprador';
 import { ErrorDominio } from './errores';
-import {
-  PoliticaDescuento,
-  REGISTRO_POLITICAS_DESCUENTO_POR_DEFECTO,
-} from './politica-descuento';
+import { PoliticaDescuento } from './politica-descuento';
 
 /** Ciclo de vida de la reserva temporal de boletas (Glosario, 01-logica.md). */
 export type EstadoReserva = 'vigente' | 'pagada' | 'vencida' | 'cancelada';
@@ -23,9 +19,7 @@ export const DURACION_VIGENCIA_MS = DURACION_VIGENCIA_MINUTOS * 60 * 1000;
 export interface ParametrosLiquidacionReserva {
   readonly precioUnitarioCOP: number;
   readonly cantidadBoletas: number;
-  readonly tipoPublico: TipoPublico;
-  readonly puedeAplicarDescuento: boolean;
-  readonly politicaDescuento?: PoliticaDescuento;
+  readonly politicaDescuento: PoliticaDescuento;
 }
 
 export interface ResultadoLiquidacionReserva {
@@ -38,8 +32,7 @@ export interface DatosNuevaReservaVigente {
   readonly localidadId: number;
   readonly precioUnitarioCOP: number;
   readonly cantidadBoletas: number;
-  readonly tipoPublico: TipoPublico;
-  readonly puedeAplicarDescuento: boolean;
+  readonly politicaDescuento: PoliticaDescuento;
 }
 
 export interface DatosReservaPersistida {
@@ -211,19 +204,19 @@ export class Reserva {
     );
     Reserva.validarCantidadBoletas(parametros.cantidadBoletas);
 
-    if (!TIPOS_PUBLICO_VALIDOS.includes(parametros.tipoPublico)) {
-      throw new ErrorDominio('El tipo de público del comprador no es válido.');
+    const { politicaDescuento } = parametros;
+    if (
+      !politicaDescuento ||
+      typeof politicaDescuento.calcularDescuentoBoletaCOP !== 'function' ||
+      typeof politicaDescuento.calcularValorAPagarBoletaCOP !== 'function'
+    ) {
+      throw new ErrorDominio('Se requiere una política de descuento válida para liquidar la reserva.');
     }
 
-    const politica =
-      parametros.politicaDescuento ??
-      REGISTRO_POLITICAS_DESCUENTO_POR_DEFECTO.resolver(
-        parametros.tipoPublico,
-        parametros.puedeAplicarDescuento
-      );
-
-    const descuentoAplicadoCOP = politica.calcularDescuentoBoletaCOP(parametros.precioUnitarioCOP);
-    const valorBoletaConBeneficioCOP = politica.calcularValorAPagarBoletaCOP(
+    const descuentoAplicadoCOP = politicaDescuento.calcularDescuentoBoletaCOP(
+      parametros.precioUnitarioCOP
+    );
+    const valorBoletaConBeneficioCOP = politicaDescuento.calcularValorAPagarBoletaCOP(
       parametros.precioUnitarioCOP
     );
     const valorTotalCOP =
@@ -245,8 +238,7 @@ export class Reserva {
     const liquidacion = Reserva.calcularLiquidacionCOP({
       precioUnitarioCOP: datos.precioUnitarioCOP,
       cantidadBoletas: datos.cantidadBoletas,
-      tipoPublico: datos.tipoPublico,
-      puedeAplicarDescuento: datos.puedeAplicarDescuento,
+      politicaDescuento: datos.politicaDescuento,
     });
 
     const fechaCreacion = clonarFechaConDesfase(ahora, 0);
