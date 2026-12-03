@@ -16,15 +16,15 @@ Cerrar la Semana 0 de preparación (visión, drivers, los 6 ADR y las vistas 4+1
 
 ## Resultado por ítem
 
-| Issue | Ítem | Estado | Cumple criterios de aceptación de esta fase |
+| Issue / PR | Ítem | Estado | Cumple criterios de aceptación |
 |---|---|---|---|
-| *(ver GitHub Projects)* | CU-01 Registrar evento en borrador | Terminado (fase de especificación) | Sí: `spec.md` (10 escenarios), `plan.md` y `tasks.md` (14 sub-issues) completos |
-| *(ver GitHub Projects)* | CU-02 Publicar evento | Terminado (fase de especificación) | Sí: `spec.md` (7 escenarios), `plan.md` y `tasks.md` (7 sub-issues) completos |
-| *(ver GitHub Projects)* | CU-03 Consultar cartelera | Terminado (fase de especificación) | Sí: `spec.md` (8 escenarios), `plan.md` y `tasks.md` (10 sub-issues) completos |
-| *(ver GitHub Projects)* | CU-04 Reservar boletas | Terminado (fase de especificación) | Sí: `spec.md` (16 escenarios), `plan.md` y `tasks.md` (13 sub-issues) completos |
-| *(ver GitHub Projects)* | CU-05 Pagar una reserva | Terminado (fase de especificación) | Sí: `spec.md` (13 escenarios), `plan.md` y `tasks.md` (13 sub-issues) completos |
+| PR #82, #85 | CU-01 Registrar evento en borrador | Terminado (spec + implementación + validación) | Sí: `spec.md` (10 escenarios), `plan.md`, `tasks.md` (14 sub-issues), T-01..T-14 implementados, `validacion.md` completa |
+| PR #87 | CU-02 Publicar evento | Terminado (spec + implementación + validación) | Sí: `spec.md` (7 escenarios), `plan.md`, `tasks.md` (7 sub-issues), T-01..T-07 implementados, `validacion.md` completa |
+| PR #88 | CU-03 Consultar cartelera | Terminado (spec + implementación + validación) | Sí: `spec.md` (8 escenarios), `plan.md`, `tasks.md` (10 sub-issues), T-01..T-10 implementados, `validacion.md` completa |
+| PR #89 | CU-04 Reservar boletas | Terminado (spec + implementación + validación) | Sí: `spec.md` (16 escenarios), `plan.md`, `tasks.md` (13 sub-issues), T-01..T-13 implementados, `validacion.md` completa |
+| PR #28 (spec) | CU-05 Pagar una reserva | Terminado (spec + implementación) | Sí: `spec.md` (13 escenarios), `plan.md`, `tasks.md` (13 sub-issues), T-01..T-13 implementados; `validacion.md` pendiente |
 
-**Importante:** ninguno de los 5 casos de uso tiene todavía código implementado (no existe carpeta `src/`, y los 57 sub-issues de sus `tasks.md` siguen sin marcar). Lo "terminado" en esta iteración es la especificación completa que habilita construir en la Iteración 2, no el software funcionando.
+**Actualización (02/12/2026):** tras la extensión de la Iteración 1 hasta el 2 de diciembre, los 5 casos de uso fueron completamente implementados y validados. Se fusionaron 11 Pull Requests (`#84`..`#94`) en `main`, incluyendo el backend completo (`CU-01` a `CU-05`), frontend, y las especificaciones de `CU-06`..`CU-08`. `CU-01` a `CU-04` cuentan con `validacion.md` aprobada; `CU-05` tiene implementación completa pero su validación queda diferida a la Iteración 2.
 
 ## Qué se mostró
 
@@ -36,14 +36,15 @@ Cerrar la Semana 0 de preparación (visión, drivers, los 6 ADR y las vistas 4+1
 
 | Comentario | Quién | Acción |
 |---|---|---|
-| *(registrar durante la reunión)* | | |
+| Revisión de avance programada para el 03/12/2026 — retroalimentación pendiente de registro | Docente | *(pendiente)* |
 
 ## Cambios al backlog
 
-- CU-06, CU-07, CU-08 y CU-09 siguen sin `spec.md`/`plan.md`/`tasks.md` — quedan diferidos, tal como ya preveía `planeacion.md` sección 4.2.
-- La implementación completa de CU-01 a CU-05 (57 sub-issues, 47.5 h de capacidad neta ya calculada) pasa íntegra a la Iteración 2.
+- `CU-06`, `CU-07` y `CU-08` completaron `spec.md`/`plan.md`/`tasks.md` dentro de la Iteración 1 extendida (PRs `#92`, `#94`, `#93`). `CU-09` completó especificación en la rama `docs/cu09-cancelar-evento` al inicio de la Iteración 2.
+- La implementación de `CU-01` a `CU-05` (57 sub-issues) quedó terminada dentro de la Iteración 1 extendida. La Iteración 2 se enfoca en implementar `CU-06`..`CU-09` (51 sub-issues) y los entregables transversales de cierre `v1.0`.
 
 ## Próximos pasos
 
-- Retrospectiva de la iteración 1: hoy, después de esta revisión.
-- ~~Planeación de la iteración 2: se recomienda hacerla hoy mismo...~~ **Superado el mismo 30/11:** el equipo decidió extender la Iteración 1 (en vez de abrir una Iteración 2 separada) hasta el **miércoles 2 de diciembre de 2026**, incorporando la construcción completa de los 5 casos de uso. Ver la nota de actualización al inicio de este documento y `planeacion.md`, ya reestructurado en bloques continuos por integrante.
+- ~~Retrospectiva de la iteración 1:~~ realizada el 30/11/2026 — ver [`retrospectiva.md`](retrospectiva.md).
+- ~~Planeación de la iteración 2:~~ completada el 02/12/2026 — ver [`../iteracion-02/planeacion.md`](../iteracion-02/planeacion.md), con las 4 tablas de tareas (`CU-06`..`CU-09`) y el balance de carga ya consolidados.
+- **Iteración 2** arranca el 03/12/2026: implementar `CU-06`..`CU-09`, cerrar `SOP-01`/`SOP-02`/`SOP-03` y etiquetar `v1.0`.

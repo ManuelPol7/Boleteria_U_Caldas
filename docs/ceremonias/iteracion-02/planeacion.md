@@ -58,10 +58,10 @@ Se descuenta el tiempo fijo destinado a gestión del rol TSPi, seguimiento diari
 
 | Orden sugerido | ID | Issue Padre | Caso de uso | ¿Primario? | Prioridad en matriz | Carpeta SDD destino | Sub-issues (`T-xx`) | Horas estimadas |
 |---:|---|---|---|---|---|---|---:|---:|
-| 1 | **CU-06** | *(por vincular)* | Procesar confirmación asíncrona de pago | Sí | Atender primero | `specs/006-confirmar-pago-asincrono/` | *(pendiente `tasks.md`)* | *(por estimar)* |
-| 2 | **CU-07** | *(por vincular)* | Consultar reserva y boletas | Sí | Hacer ya | `specs/007-consultar-reserva-boletas/` | *(pendiente `tasks.md`)* | *(por estimar)* |
-| 3 | **CU-09** | *(por vincular)* | Cancelar un evento | No | Hacer ya | `specs/009-cancelar-evento/` | *(pendiente `tasks.md`)* | *(por estimar)* |
-| 4 | **CU-08** | *(por vincular)* | Consultar eventos, cupo y reservas | No | Si sobra tiempo | `specs/008-consultar-eventos-aforo/` | *(pendiente `tasks.md`)* | *(por estimar)* |
+| 1 | **CU-06** | *(por vincular)* | Procesar confirmación asíncrona de pago | Sí | Atender primero | `specs/006-confirmar-pago-asincrono/` | 14 | 10.5 h |
+| 2 | **CU-07** | *(por vincular)* | Consultar reserva y boletas | Sí | Hacer ya | `specs/007-consultar-reserva-boletas/` | 14 | 10.0 h |
+| 3 | **CU-09** | *(por vincular)* | Cancelar un evento | No | Hacer ya | `specs/009-cancelar-evento/` | 13 | 10.0 h |
+| 4 | **CU-08** | *(por vincular)* | Consultar eventos, cupo y reservas | No | Si sobra tiempo | `specs/008-consultar-eventos-admin/` | 10 | 7.5 h |
 
 ### 4.2 Entregables transversales de cierre (`v1.0`) y mejoras de retrospectiva
 
@@ -78,23 +78,95 @@ Se descuenta el tiempo fijo destinado a gestión del rol TSPi, seguimiento diari
 
 > Esta sección se completará con las tablas detalladas `5.1` (`CU-06`), `5.2` (`CU-07`), `5.3` (`CU-08`) y `5.4` (`CU-09`) inmediatamente después de ejecutar las Fases 1, 2 y 3 (`spec.md` → `plan.md` → `tasks.md`) de los cuatro casos de uso y asignar los bloques continuos por integrante.
 
-### 5.1 `CU-06` — Procesar confirmación asíncrona de pago (`specs/006-confirmar-pago-asincrono/`)
-- *(Pendiente de descomposición en `specs/006-confirmar-pago-asincrono/tasks.md`)*
+### 5.1 `CU-06` — Procesar confirmación asíncrona de pago ([tasks.md](../../../specs/006-confirmar-pago-asincrono/tasks.md) · Padre *(por vincular)*)
 
-### 5.2 `CU-07` — Consultar reserva y boletas (`specs/007-consultar-reserva-boletas/`)
-- *(Pendiente de descomposición en `specs/007-consultar-reserva-boletas/tasks.md`)*
+| Sub-issue | Issue | Descripción corta de la tarea | Capa / Frente | Responsable | Estimación |
+|---|---|---|---|---|---:|
+| `T-01` | *(por crear)* | `ErrorPagoNoEncontrado` y transiciones asíncronas/reembolso en `Pago` | Dominio | Camilo Niño | 1.0 h |
+| `T-02` | *(por crear)* | Vencimiento, cancelación y reactivación tardía en `Reserva` | Dominio | Camilo Niño | 1.0 h |
+| `T-03` | *(por crear)* | Puerto primario `PuertoConfirmarPagoAsincrono` y DTO entrada/salida | Puertos entrada | Camilo Niño | 0.5 h |
+| `T-04` | *(por crear)* | Contratos de reembolso por `pasarelaId` y aviso en `PuertoMensajeria` | Puertos salida | Camilo Niño | 0.5 h |
+| `T-05` | *(por crear)* | Ampliación de `RepositorioPagosYBoletas` y `RepositorioReservas` para bloqueo canónico | Puertos salida | Camilo Niño | 0.5 h |
+| `T-06` | *(por crear)* | Caso de uso `ConfirmarPagoAsincronoUseCase` con idempotencia, QR y reembolso | Caso de uso | Camilo Niño | 2.0 h |
+| `T-07` | *(por crear)* | Índice único referencia externa por pasarela en `esquema.sql` y mapeador | Adaptador PostgreSQL | Camilo Niño | 0.5 h |
+| `T-08` | *(por crear)* | Consultas y bloqueo `SELECT ... FOR UPDATE` para confirmación asíncrona | Adaptador PostgreSQL | Camilo Niño | 1.0 h |
+| `T-09` | *(por crear)* | Reembolso simulado en pasarelas y `CatalogoPasarelas` por `pasarelaId` | Adaptador salida | Camilo Niño | 0.5 h |
+| `T-10` | *(por crear)* | Notificación de reembolso automático en adaptadores de mensajería | Adaptador salida | Camilo Niño | 0.5 h |
+| `T-11` | *(por crear)* | `ControladorWebhookPasarela` (`POST /api/webhooks/pagos/:pasarelaId`) | Adaptador HTTP | Camilo Niño | 1.0 h |
+| `T-12` | *(por crear)* | Ensamblaje de `CatalogoPasarelas` y `ConfirmarPagoAsincronoUseCase` en contenedor | Composición | Camilo Niño | 0.5 h |
+| `T-13` | *(por crear)* | Simulador web de confirmación asíncrona en React | Frontend SPA | Camilo Niño | 1.0 h |
+| `T-14` | *(por crear)* | Validación funcional y arquitectónica e-a-e de spec 006 | Validación SDD | Camilo Niño | 1.0 h |
+| **Subtotal `CU-06`** | | *(Bloque continuo: Camilo Niño `10.5 h`)* | | | **10.5 h** |
 
-### 5.3 `CU-08` — Consultar eventos, cupo y reservas (`specs/008-consultar-eventos-aforo/`)
-- *(Pendiente de descomposición en `specs/008-consultar-eventos-aforo/tasks.md`)*
+### 5.2 `CU-07` — Consultar reserva y boletas ([tasks.md](../../../specs/007-consultar-reserva-boletas/tasks.md) · Padre *(por vincular)*)
 
-### 5.4 `CU-09` — Cancelar un evento (`specs/009-cancelar-evento/`)
-- *(Pendiente de descomposición en `specs/009-cancelar-evento/tasks.md`)*
+| Sub-issue | Issue | Descripción corta de la tarea | Capa / Frente | Responsable | Estimación |
+|---|---|---|---|---|---:|
+| `T-01` | *(por crear)* | Estado efectivo y habilitación de pago en `Reserva` | Dominio | Manuel Hurtado | 0.5 h |
+| `T-02` | *(por crear)* | Normalización de criterios de consulta y correo enmascarado en `Comprador` | Dominio | Manuel Hurtado | 0.5 h |
+| `T-03` | *(por crear)* | Operación `consultarReservasComprador` y DTO en `PuertoConsultaBoleteria` | Puertos entrada | Manuel Hurtado | 0.5 h |
+| `T-04` | *(por crear)* | Búsquedas por documento + código / correo en `RepositorioReservas` | Puertos salida | Manuel Hurtado | 0.5 h |
+| `T-05` | *(por crear)* | Listado de pagos y boletas por reservas en `RepositorioPagosYBoletas` | Puertos salida | Manuel Hurtado | 0.5 h |
+| `T-06` | *(por crear)* | Caso de uso `consultarReservasComprador` en `ConsultarBoleteriaUseCase` | Caso de uso | Manuel Hurtado | 1.5 h |
+| `T-07` | *(por crear)* | Consultas SQL de búsqueda por titular en `RepositorioReservasPostgres` | Adaptador PostgreSQL | Manuel Hurtado | 0.5 h |
+| `T-08` | *(por crear)* | Lectura de pagos y boletas por reservas en PostgreSQL con mapeador | Adaptador PostgreSQL | Manuel Hurtado | 0.5 h |
+| `T-09` | *(por crear)* | Endpoint `POST /api/reservas/consulta` con mapeo 200/400/404 | Adaptador HTTP | Manuel Hurtado | 0.5 h |
+| `T-10` | *(por crear)* | Ensamblaje de dependencias de consulta en `ContenedorComposicion` | Composición | Manuel Hurtado | 0.5 h |
+| `T-11` | *(por crear)* | Cliente `consultarReservas` en servicio API del frontend | Frontend SPA | Manuel Hurtado | 0.5 h |
+| `T-12` | *(por crear)* | Pantalla `PaginaConsultaReserva` con boletas, QR, avisos y reintento de pago | Frontend SPA | Manuel Hurtado | 1.5 h |
+| `T-13` | *(por crear)* | Navegación a consulta y refresco tras cambiar reloj demo en `App` | Frontend SPA | Manuel Hurtado | 0.5 h |
+| `T-14` | *(por crear)* | Validación funcional y arquitectónica e-a-e de spec 007 | Validación SDD | Manuel Hurtado | 1.0 h |
+| **Subtotal `CU-07`** | | *(Bloque continuo: Manuel Hurtado `10.0 h`)* | | | **10.0 h** |
+
+### 5.3 `CU-08` — Consultar eventos, cupo y reservas ([tasks.md](../../../specs/008-consultar-eventos-admin/tasks.md) · Padre *(por vincular)*)
+
+| Sub-issue | Issue | Descripción corta de la tarea | Capa / Frente | Responsable | Estimación |
+|---|---|---|---|---|---:|
+| `T-01` | *(por crear)* | Puertos secundarios: listado de eventos y desglose por localidad | Puertos salida | Daniel Cardona | 0.5 h |
+| `T-02` | *(por crear)* | Puerto primario `consultarEventosAdministracion` y DTO sin datos personales | Puertos entrada | Daniel Cardona | 0.5 h |
+| `T-03` | *(por crear)* | Caso de uso `consultarEventosAdministracion` con orden cronológico y desglose | Caso de uso | Daniel Cardona | 1.5 h |
+| `T-04` | *(por crear)* | Listado de eventos en `RepositorioEventosPostgres` con orden de localidades | Adaptador PostgreSQL | Daniel Cardona | 0.5 h |
+| `T-05` | *(por crear)* | Desglose agregado de reservas por localidad con SQL en `RepositorioReservasPostgres` | Adaptador PostgreSQL | Daniel Cardona | 1.0 h |
+| `T-06` | *(por crear)* | Endpoint `GET /api/organizador/eventos` en `ControladorHTTPOrganizador` | Adaptador HTTP | Daniel Cardona | 0.5 h |
+| `T-07` | *(por crear)* | Ensamblaje de `RepositorioReservas` en `GestionEventosUseCase` | Composición | Daniel Cardona | 0.5 h |
+| `T-08` | *(por crear)* | Cliente API `obtenerEventosAdministracion` y DTO en frontend | Frontend SPA | Daniel Cardona | 0.5 h |
+| `T-09` | *(por crear)* | Sección «Eventos registrados» en `/organizador` con recarga y reloj demo | Frontend SPA | Daniel Cardona | 1.0 h |
+| `T-10` | *(por crear)* | Validación funcional y arquitectónica e-a-e de spec 008 | Validación SDD | Daniel Cardona | 1.0 h |
+| **Subtotal `CU-08`** | | *(Bloque continuo: Daniel Cardona `7.5 h`)* | | | **7.5 h** |
+
+### 5.4 `CU-09` — Cancelar un evento ([tasks.md](../../../specs/009-cancelar-evento/tasks.md) · Padre *(por vincular)*)
+
+| Sub-issue | Issue | Descripción corta de la tarea | Capa / Frente | Responsable | Estimación |
+|---|---|---|---|---|---:|
+| `T-01` | *(por crear)* | Método `cancelar()` en `Evento` con transición `publicado → cancelado` | Dominio | Jacobo Arroyave | 0.5 h |
+| `T-02` | *(por crear)* | Método `cancelar()` en `Reserva` (idempotente) | Dominio | Jacobo Arroyave | 0.5 h |
+| `T-03` | *(por crear)* | Método `anular()` en `Boleta` y `marcarComoReembolsado()` en `Pago` | Dominio | Jacobo Arroyave | 0.5 h |
+| `T-04` | *(por crear)* | Interfaces ISP para cancelación masiva en repositorios | Puertos salida | Jacobo Arroyave | 0.5 h |
+| `T-05` | *(por crear)* | `cancelarEvento` en `PuertoGestionEventos` con DTOs | Puertos entrada | Jacobo Arroyave | 0.5 h |
+| `T-06` | *(por crear)* | Puertos `reembolsar` y `enviarNotificacionCancelacionEvento` | Puertos salida | Jacobo Arroyave | 0.5 h |
+| `T-07` | *(por crear)* | Caso de uso `cancelarEvento` transaccional en `GestionEventosUseCase` | Caso de uso | Jacobo Arroyave | 2.0 h |
+| `T-08` | *(por crear)* | Queries de cancelación masiva en repositorios Postgres | Adaptador PostgreSQL | Jacobo Arroyave | 1.0 h |
+| `T-09` | *(por crear)* | Adaptadores pasarela (`reembolsar`) y mensajería (notificación cancelación) | Adaptador salida | Jacobo Arroyave | 0.5 h |
+| `T-10` | *(por crear)* | Inyectar dependencias de cancelación en contenedor | Composición | Jacobo Arroyave | 0.5 h |
+| `T-11` | *(por crear)* | Endpoint `POST /api/organizador/eventos/:eventoId/cancelar` | Adaptador HTTP | Jacobo Arroyave | 0.5 h |
+| `T-12` | *(por crear)* | Botón «Cancelar evento» en `PaginaOrganizador` con confirmación | Frontend SPA | Jacobo Arroyave | 1.0 h |
+| `T-13` | *(por crear)* | Validación manual escenario por escenario (`validacion.md`) | Validación SDD | Jacobo Arroyave | 1.0 h |
+| **Subtotal `CU-09`** | | *(Bloque continuo: Jacobo Arroyave `10.0 h`)* | | | **10.0 h** |
 
 ---
 
 ## 6. Balance de carga por integrante
 
-*(Pendiente de consolidar en bloques continuos una vez aprobados los `tasks.md` de `CU-06` a `CU-09`).*
+| Integrante | Capacidad neta (`T-xx`) | `CU-06` | `CU-07` | `CU-08` | `CU-09` | `SOP/MEJ` | Total asignado | Saldo |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Camilo Niño | 10.0 h | 10.5 h | 0.0 h | 0.0 h | 0.0 h | 0.0 h | **10.5 h** | −0.5 h |
+| Manuel Hurtado | 8.0 h | 0.0 h | 10.0 h | 0.0 h | 0.0 h | 0.0 h | **10.0 h** | −2.0 h |
+| Daniel Cardona | 8.0 h | 0.0 h | 0.0 h | 7.5 h | 0.0 h | 1.0 h | **8.5 h** | −0.5 h |
+| Jacobo Arroyave | 10.0 h | 0.0 h | 0.0 h | 0.0 h | 10.0 h | 0.0 h | **10.0 h** | 0.0 h |
+| Manuel Portilla | 9.0 h | 0.0 h | 0.0 h | 0.0 h | 0.0 h | 4.5 h | **4.5 h** | 4.5 h |
+| **Total equipo** | **45.0 h** | **10.5 h** | **10.0 h** | **7.5 h** | **10.0 h** | **5.5 h** | **43.5 h** | **1.5 h** |
+
+*(Manuel Portilla dispone de 4.5 h de saldo neto — destinadas a soporte durante la implementación: depuración de `db:seed` con datos de los 9 CUs, revisión cruzada de PRs pendientes y apoyo puntual si algún bloque se bloquea. Camilo y Manuel Hurtado exceden marginalmente su capacidad neta; el equipo lo compensa con la holgura del saldo global.)*
 
 ---
 
