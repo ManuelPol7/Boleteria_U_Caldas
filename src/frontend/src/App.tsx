@@ -4,6 +4,7 @@ import { BarraRelojDemo } from './componentes/BarraRelojDemo';
 import { PaginaCartelera } from './paginas/PaginaCartelera';
 import { PaginaOrganizador } from './paginas/PaginaOrganizador';
 import { PaginaReserva } from './paginas/PaginaReserva';
+import { PagarReserva } from './paginas/PagarReserva';
 
 export default function App() {
   const [revisionReloj, setRevisionReloj] = useState(0);
@@ -26,6 +27,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<PaginaCartelera revisionReloj={revisionReloj} />} />
           <Route path="/reservar" element={<PaginaReserva revisionReloj={revisionReloj} />} />
+          <Route path="/pagar" element={<PagarReserva revisionReloj={revisionReloj} />} />
+          <Route path="/pagar/:codigo" element={<PagarReserva revisionReloj={revisionReloj} />} />
           <Route path="/organizador" element={<PaginaOrganizador />} />
         </Routes>
       </main>

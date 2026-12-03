@@ -119,6 +119,34 @@ export interface ReservaCreadaSalidaDTO {
   estado: EstadoReserva;
 }
 
+export type ResultadoPagoSimulado = 'aprobado' | 'rechazado' | 'pendiente';
+export type EstadoPago = 'pendiente' | 'aprobado' | 'rechazado' | 'reembolsado';
+
+export interface ResumenPagoReservaSalidaDTO {
+  codigoReserva: string;
+  cantidadBoletas: number;
+  valorTotalCOP: number;
+  descuentoAplicadoCOP: number;
+  expiraEn: string;
+  estadoReserva: EstadoReserva;
+}
+
+export interface BoletaEmitidaDTO {
+  codigoUnico: string;
+  qrDataUrl: string;
+  precioPagadoCOP: number;
+  esTarifaPreferencial: boolean;
+  estado: 'emitida' | 'anulada';
+}
+
+export interface PagoReservaSalidaDTO {
+  estadoPago: EstadoPago;
+  pasarelaId: string;
+  referenciaExterna: string | null;
+  expiraEn: string;
+  boletas: readonly BoletaEmitidaDTO[];
+}
+
 interface RespuestaErrorAPI {
   mensaje: string;
 }
@@ -211,4 +239,39 @@ export async function adelantarMinutosRelojDemo(
     body: JSON.stringify({ adelantarMinutos }),
   });
   return manejarRespuesta<EstadoRelojDemo>(respuesta);
+}
+
+export async function obtenerResumenPagoReserva(
+  codigoReserva: string
+): Promise<ResumenPagoReservaSalidaDTO> {
+  const codigoCodificado = encodeURIComponent(codigoReserva.trim());
+  const respuesta = await fetch(
+    `${URL_BASE_API}/api/reservas/${codigoCodificado}/resumen-pago`
+  );
+  return manejarRespuesta<ResumenPagoReservaSalidaDTO>(respuesta);
+}
+
+export async function iniciarPagoReserva(
+  codigoReserva: string,
+  opcionSimulada: ResultadoPagoSimulado
+): Promise<PagoReservaSalidaDTO> {
+  const codigoCodificado = encodeURIComponent(codigoReserva.trim());
+  const respuesta = await fetch(
+    `${URL_BASE_API}/api/reservas/${codigoCodificado}/pagos`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ opcionSimulada }),
+    }
+  );
+
+  const cuerpo: unknown = await respuesta.json().catch(() => null);
+  if (respuesta.status === 200 || respuesta.status === 202 || respuesta.status === 402) {
+    return cuerpo as PagoReservaSalidaDTO;
+  }
+
+  const mensaje =
+    (cuerpo as RespuestaErrorAPI | null)?.mensaje ??
+    `Error ${respuesta.status} al iniciar el pago.`;
+  throw new ErrorAPI(mensaje, respuesta.status);
 }

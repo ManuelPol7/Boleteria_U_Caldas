@@ -55,7 +55,7 @@
       Escenarios: "Aprobar el pago de una reserva vigente y emitir sus boletas", "Rechazar el cobro y conservar la reserva vigente para reintentar", "Mantener el pago pendiente y bloquear nuevos intentos", "Rechazar el pago de una reserva vencida", "Rechazar el pago después de iniciarse la hora del evento", "EAC-01 Cambiar pasarela y mensajería por configuración sin modificar el núcleo", "EAC-06 Evitar cobro duplicado ante cualquier pago pendiente", "Información económica obligatoria antes de cobrar"
       Depende de: T-05, T-07, T-08, T-09, T-10
 
-- [ ] T-12 Vista PagarReserva en React con información económica previa en COP, visualización de boletas QR y manejo de reintentos/pendiente
+- [x] T-12 Vista PagarReserva en React con información económica previa en COP, visualización de boletas QR y manejo de reintentos/pendiente
       Archivos: src/frontend/src/servicios/api.ts, src/frontend/src/paginas/PaginaReserva.tsx, src/frontend/src/paginas/PagarReserva.tsx, src/frontend/src/App.tsx
       Escenarios: "Aprobar el pago de una reserva vigente y emitir sus boletas", "Rechazar el cobro y conservar la reserva vigente para reintentar", "Mantener el pago pendiente y bloquear nuevos intentos", "Rechazar un nuevo cobro mientras exista un pago pendiente", "Rechazar el pago de una reserva vencida", "Rechazar el pago después de iniciarse la hora del evento", "EAC-03 Validar vencimiento y cierre de venta con reloj controlable sin espera real", "Rechazar un intento aprobado o pendiente si la reserva ya está pagada", "Información económica obligatoria antes de cobrar"
       Depende de: T-11

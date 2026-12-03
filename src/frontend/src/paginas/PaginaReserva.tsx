@@ -85,6 +85,8 @@ export function PaginaReserva({ revisionReloj }: PropiedadesPaginaReserva) {
       <h2>Reservar boletas</h2>
       <p>
         <Link to="/">← Volver a la cartelera</Link>
+        {' · '}
+        <Link to="/pagar">Pagar una reserva</Link>
       </p>
 
       {cargando && <p>Cargando información de la localidad…</p>}
