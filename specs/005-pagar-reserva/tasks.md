@@ -45,7 +45,7 @@
       Escenarios: "Aprobar el pago de una reserva vigente y emitir sus boletas", "EAC-01 Cambiar pasarela y mensajería por configuración sin modificar el núcleo"
       Depende de: T-03
 
-- [ ] T-10 AdaptadorGeneradorBoletaQR con códigos criptográficos de 128 bits y renderizado determinista de QR
+- [x] T-10 AdaptadorGeneradorBoletaQR con códigos criptográficos de 128 bits y renderizado determinista de QR
       Archivos: package.json, src/backend/adaptadores/salida/qr/adaptador-generador-boleta-qr.ts
       Escenarios: "Aprobar el pago de una reserva vigente y emitir sus boletas", "EAC-04 Generar códigos y QR seguros en cada boleta aprobada"
       Depende de: T-03
