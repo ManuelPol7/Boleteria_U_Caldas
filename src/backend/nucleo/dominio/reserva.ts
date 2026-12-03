@@ -1,5 +1,9 @@
-import { obtenerPorcentajeDescuento, TipoPublico, TIPOS_PUBLICO_VALIDOS } from './comprador';
+import { TipoPublico, TIPOS_PUBLICO_VALIDOS } from './comprador';
 import { ErrorDominio } from './errores';
+import {
+  PoliticaDescuento,
+  REGISTRO_POLITICAS_DESCUENTO_POR_DEFECTO,
+} from './politica-descuento';
 
 /** Ciclo de vida de la reserva temporal de boletas (Glosario, 01-logica.md). */
 export type EstadoReserva = 'vigente' | 'pagada' | 'vencida' | 'cancelada';
@@ -21,6 +25,7 @@ export interface ParametrosLiquidacionReserva {
   readonly cantidadBoletas: number;
   readonly tipoPublico: TipoPublico;
   readonly puedeAplicarDescuento: boolean;
+  readonly politicaDescuento?: PoliticaDescuento;
 }
 
 export interface ResultadoLiquidacionReserva {
@@ -210,13 +215,19 @@ export class Reserva {
       throw new ErrorDominio('El tipo de público del comprador no es válido.');
     }
 
-    const porcentaje = parametros.puedeAplicarDescuento
-      ? obtenerPorcentajeDescuento(parametros.tipoPublico)
-      : 0;
+    const politica =
+      parametros.politicaDescuento ??
+      REGISTRO_POLITICAS_DESCUENTO_POR_DEFECTO.resolver(
+        parametros.tipoPublico,
+        parametros.puedeAplicarDescuento
+      );
 
-    const descuentoAplicadoCOP = Math.round((parametros.precioUnitarioCOP * porcentaje) / 100);
-    const subtotalCOP = parametros.precioUnitarioCOP * parametros.cantidadBoletas;
-    const valorTotalCOP = subtotalCOP - descuentoAplicadoCOP;
+    const descuentoAplicadoCOP = politica.calcularDescuentoBoletaCOP(parametros.precioUnitarioCOP);
+    const valorBoletaConBeneficioCOP = politica.calcularValorAPagarBoletaCOP(
+      parametros.precioUnitarioCOP
+    );
+    const valorTotalCOP =
+      valorBoletaConBeneficioCOP + (parametros.cantidadBoletas - 1) * parametros.precioUnitarioCOP;
 
     return {
       descuentoAplicadoCOP,

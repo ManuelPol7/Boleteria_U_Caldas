@@ -10,13 +10,6 @@ export const TIPOS_PUBLICO_VALIDOS: readonly TipoPublico[] = [
   'EXTERNO',
 ];
 
-const PORCENTAJE_DESCUENTO_POR_TIPO: Readonly<Record<TipoPublico, number>> = {
-  ESTUDIANTE: 50,
-  EGRESADO: 30,
-  AMBOS: 50,
-  EXTERNO: 0,
-};
-
 const PATRON_CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PATRON_CELULAR_VALIDO = /^\+?[\d\s-]{7,15}$/;
 const MIN_DIGITOS_CELULAR = 7;
@@ -41,15 +34,6 @@ export interface DatosNuevoComprador extends DatosContactoComprador {
 
 export interface DatosCompradorPersistido extends DatosNuevoComprador {
   readonly id: number;
-}
-
-/** Retorna el porcentaje de descuento aplicable a una boleta según el vínculo académico. */
-export function obtenerPorcentajeDescuento(tipoPublico: TipoPublico): number {
-  if (!TIPOS_PUBLICO_VALIDOS.includes(tipoPublico)) {
-    throw new ErrorDominio('El tipo de público del comprador no es válido.');
-  }
-
-  return PORCENTAJE_DESCUENTO_POR_TIPO[tipoPublico];
 }
 
 function contarDigitos(texto: string): number {
