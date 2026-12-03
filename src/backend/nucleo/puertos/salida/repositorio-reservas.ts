@@ -11,6 +11,21 @@ export interface ReservaGuardadaResultado {
   readonly reserva: Reserva;
 }
 
+/** Contrato transaccional para localizar y bloquear una reserva antes de cobrarla (ISP). */
+export interface BloqueadorReservaParaPago {
+  /**
+   * Busca una reserva por su código y bloquea la fila para iniciar un pago.
+   * La implementación debe respetar el orden canónico de bloqueos definido por ADR-005.
+   */
+  buscarReservaPorCodigoParaPago(codigo: string): Promise<Reserva | null>;
+
+  /** Persiste una transición de estado realizada sobre una reserva bloqueada. */
+  actualizarEstadoReserva(reserva: Reserva): Promise<Reserva>;
+
+  /** Obtiene el correo del comprador asociado a una reserva para notificar sus boletas. */
+  obtenerCorreoCompradorPorReserva(reservaId: number): Promise<string | null>;
+}
+
 /** Contrato segregado de solo lectura para ocupación en cartelera (ISP). */
 export interface ConsultaOcupacionReservas {
   /**
@@ -46,4 +61,11 @@ export interface EscrituraReservas {
 }
 
 /** Puerto secundario para consultar ocupación y persistir reservas con control transaccional. */
-export interface RepositorioReservas extends ConsultaOcupacionReservas, EscrituraReservas {}
+export interface RepositorioReservas
+  extends ConsultaOcupacionReservas,
+    EscrituraReservas {}
+
+/** Puerto compuesto que agrega el bloqueo requerido por el flujo de pago (ISP). */
+export interface RepositorioReservasParaPago
+  extends RepositorioReservas,
+    BloqueadorReservaParaPago {}
