@@ -1,4 +1,4 @@
-import { ErrorDominio } from './errores';
+import { ErrorConflictoDominio, ErrorDominio, ErrorLocalidadNoEncontrada } from './errores';
 import { Localidad } from './localidad';
 
 export type EstadoEvento = 'borrador' | 'publicado' | 'cancelado';
@@ -79,6 +79,8 @@ function extraerYValidarFechaHoraBogota(fecha: string, horaInicio: string): numb
 }
 
 export class Evento {
+  public static readonly MAX_BOLETAS_POR_COMPRADOR_EVENTO = 4;
+
   public readonly id: number | null;
   public readonly nombre: string;
   public readonly fecha: string;
@@ -249,6 +251,88 @@ export class Evento {
     }
 
     return ahora.getTime() >= this.instanteInicioBogotaMs;
+  }
+
+  /** Localiza una localidad perteneciente al evento por su identificador persistido. */
+  public buscarLocalidadPorId(localidadId: number): Localidad {
+    if (typeof localidadId !== 'number' || !Number.isInteger(localidadId) || localidadId <= 0) {
+      throw new ErrorLocalidadNoEncontrada();
+    }
+
+    const localidad = this._localidades.find((item) => item.id === localidadId);
+    if (localidad === undefined) {
+      throw new ErrorLocalidadNoEncontrada();
+    }
+
+    return localidad;
+  }
+
+  /** Verifica que el evento esté publicado y antes de su hora de inicio para aceptar reservas. */
+  public validarHabilitadoParaReservar(ahora: Date): void {
+    if (this._estado !== 'publicado') {
+      throw new ErrorConflictoDominio('El evento no está habilitado para reservas.');
+    }
+
+    if (this.estaVentaCerrada(ahora)) {
+      throw new ErrorConflictoDominio('La venta está cerrada por inicio del evento.');
+    }
+  }
+
+  /** Verifica que la localidad pertenezca al evento y tenga cupo suficiente para la cantidad pedida. */
+  public validarCupoDisponible(
+    localidadId: number,
+    boletasOcupadas: number,
+    cantidadSolicitada: number
+  ): Localidad {
+    if (
+      typeof cantidadSolicitada !== 'number' ||
+      !Number.isInteger(cantidadSolicitada) ||
+      cantidadSolicitada <= 0
+    ) {
+      throw new ErrorDominio('La cantidad de boletas solicitadas debe ser un entero mayor que 0.');
+    }
+
+    const localidad = this.buscarLocalidadPorId(localidadId);
+    const cupoDisponible = localidad.calcularCupoDisponible(boletasOcupadas);
+    if (cupoDisponible < cantidadSolicitada) {
+      throw new ErrorConflictoDominio(
+        'No hay cupo disponible suficiente en la localidad seleccionada.'
+      );
+    }
+
+    return localidad;
+  }
+
+  /** Valida el tope acumulado máximo de 4 boletas por comprador en todas las localidades del evento. */
+  public validarTopeBoletasComprador(boletasAcumuladas: number, cantidadSolicitada: number): void {
+    if (
+      typeof boletasAcumuladas !== 'number' ||
+      !Number.isInteger(boletasAcumuladas) ||
+      boletasAcumuladas < 0
+    ) {
+      throw new ErrorDominio(
+        'El acumulado de boletas del comprador debe ser un entero mayor o igual a 0.'
+      );
+    }
+
+    if (
+      typeof cantidadSolicitada !== 'number' ||
+      !Number.isInteger(cantidadSolicitada) ||
+      cantidadSolicitada <= 0
+    ) {
+      throw new ErrorDominio('La cantidad de boletas solicitadas debe ser un entero mayor que 0.');
+    }
+
+    if (boletasAcumuladas + cantidadSolicitada > Evento.MAX_BOLETAS_POR_COMPRADOR_EVENTO) {
+      throw new ErrorConflictoDominio(
+        'Supera el límite máximo de 4 boletas por comprador en el evento.'
+      );
+    }
+  }
+
+  /** Indica si el comprador aún puede recibir descuento en 1 boleta dentro de este evento. */
+  public compradorPuedeAplicarDescuento(yaUsoDescuentoEnEvento: boolean): boolean {
+    return !yaUsoDescuentoEnEvento;
   }
 
   /** Compara dos eventos en orden cronológico ascendente desempatando por identificador de registro. */

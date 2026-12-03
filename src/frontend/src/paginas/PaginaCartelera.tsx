@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ConsultarCarteleraSalidaDTO,
   ErrorAPI,
@@ -32,6 +32,7 @@ function textoCupo(localidad: LocalidadCarteleraSalidaDTO): string {
 }
 
 export function PaginaCartelera({ revisionReloj }: PropiedadesPaginaCartelera) {
+  const navegar = useNavigate();
   const [cartelera, setCartelera] = useState<ConsultarCarteleraSalidaDTO | null>(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -106,7 +107,22 @@ export function PaginaCartelera({ revisionReloj }: PropiedadesPaginaCartelera) {
                     {localidad.nombre} — {formatearPrecioCOP(localidad.precioCOP)} —{' '}
                     {textoCupo(localidad)}
                     <div>
-                      <button type="button" className="boton boton-primario" disabled={!reservaHabilitada}>
+                      <button
+                        type="button"
+                        className="boton boton-primario"
+                        disabled={!reservaHabilitada}
+                        onClick={() =>
+                          navegar(
+                            `/reservar?eventoId=${evento.id}&localidadId=${localidad.id}`,
+                            {
+                              state: {
+                                eventoId: evento.id,
+                                localidadId: localidad.id,
+                              },
+                            }
+                          )
+                        }
+                      >
                         Iniciar reserva
                       </button>
                     </div>

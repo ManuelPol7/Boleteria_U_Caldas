@@ -4,16 +4,28 @@ import { Pool } from 'pg';
 import { ControladorHTTPComprador } from '../adaptadores/entrada/http/controlador-comprador';
 import { ControladorHTTPOrganizador } from '../adaptadores/entrada/http/controlador-organizador';
 import { ControladorRelojDemo } from '../adaptadores/entrada/http/controlador-reloj-demo';
+import { TRADUCTOR_ERRORES_HTTP_POR_DEFECTO } from '../adaptadores/entrada/http/traductor-errores-http';
 import { GestorTransaccionesPostgres } from '../adaptadores/salida/persistencia-postgres/gestor-transacciones-postgres';
 import { RepositorioEventosPostgres } from '../adaptadores/salida/persistencia-postgres/repositorio-eventos-postgres';
 import { RepositorioReservasPostgres } from '../adaptadores/salida/persistencia-postgres/repositorio-reservas-postgres';
 import { AdaptadorRelojControlable } from '../adaptadores/salida/reloj/adaptador-reloj-controlable';
 import { AdaptadorRelojSistema } from '../adaptadores/salida/reloj/adaptador-reloj-sistema';
 import { ControlRelojDemo } from '../adaptadores/salida/reloj/control-reloj-demo';
+import { AdaptadorSIASimulado } from '../adaptadores/salida/sia/adaptador-sia-simulado';
 import { ConsultarBoleteriaUseCase } from '../nucleo/casos-uso/consultar-boleteria';
 import { GestionEventosUseCase } from '../nucleo/casos-uso/gestion-eventos';
+import { ReservarBoletasUseCase } from '../nucleo/casos-uso/reservar-boletas';
+import {
+  PoliticaDescuentoDobleVinculo,
+  PoliticaDescuentoEgresado,
+  PoliticaDescuentoEstudiante,
+  PoliticaSinDescuento,
+  RegistroPoliticasDescuento,
+  ResolvedorPoliticaDescuento,
+} from '../nucleo/dominio/politica-descuento';
 import { PuertoConsultaBoleteria } from '../nucleo/puertos/entrada/puerto-consulta-boleteria';
 import { PuertoGestionEventos } from '../nucleo/puertos/entrada/puerto-gestion-eventos';
+import { PuertoReservarBoletas } from '../nucleo/puertos/entrada/puerto-reservar-boletas';
 import { PuertoReloj } from '../nucleo/puertos/salida/puerto-reloj';
 
 export type ModoRelojConfig = 'sistema' | 'controlable';
@@ -112,6 +124,7 @@ export class ContenedorComposicion {
     const gestorTransacciones = new GestorTransaccionesPostgres(pool);
     const repositorioEventos = new RepositorioEventosPostgres(gestorTransacciones);
     const repositorioReservas = new RepositorioReservasPostgres(gestorTransacciones);
+    const puertoSIA = new AdaptadorSIASimulado();
 
     let reloj: PuertoReloj;
     let controlRelojDemo: ControlRelojDemo | null = null;
@@ -133,6 +146,26 @@ export class ContenedorComposicion {
       repositorioEventos,
       repositorioReservas,
       reloj,
+    });
+    const politicaEstudiante = new PoliticaDescuentoEstudiante();
+    const politicaEgresado = new PoliticaDescuentoEgresado();
+    const politicaDobleVinculo = new PoliticaDescuentoDobleVinculo([
+      politicaEstudiante,
+      politicaEgresado,
+    ]);
+    const politicaSinDescuento = new PoliticaSinDescuento();
+    const resolvedorPoliticaDescuento: ResolvedorPoliticaDescuento = new RegistroPoliticasDescuento(
+      [politicaEstudiante, politicaEgresado, politicaDobleVinculo, politicaSinDescuento],
+      politicaSinDescuento
+    );
+
+    const reservarBoletasUseCase: PuertoReservarBoletas = new ReservarBoletasUseCase({
+      puertoSIA,
+      bloqueadorEventos: repositorioEventos,
+      escrituraReservas: repositorioReservas,
+      gestorTransacciones,
+      reloj,
+      resolvedorPoliticaDescuento,
     });
 
     const servidor = Fastify({ logger: true });
@@ -163,7 +196,11 @@ export class ContenedorComposicion {
     const controladorOrganizador = new ControladorHTTPOrganizador(gestionEventosUseCase);
     controladorOrganizador.registrarRutas(servidor);
 
-    const controladorComprador = new ControladorHTTPComprador(consultarBoleteriaUseCase);
+    const controladorComprador = new ControladorHTTPComprador(
+      consultarBoleteriaUseCase,
+      reservarBoletasUseCase,
+      TRADUCTOR_ERRORES_HTTP_POR_DEFECTO
+    );
     controladorComprador.registrarRutas(servidor);
 
     if (controlRelojDemo !== null) {

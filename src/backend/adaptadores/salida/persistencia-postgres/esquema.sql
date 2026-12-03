@@ -54,3 +54,19 @@ CREATE INDEX IF NOT EXISTS idx_reservas_localidad_estado_expira
 
 CREATE INDEX IF NOT EXISTS idx_reservas_evento_comprador_estado
   ON reservas (evento_id, comprador_id, estado);
+
+CREATE INDEX IF NOT EXISTS idx_reservas_evento_estado_expira
+  ON reservas (evento_id, estado, expira_en);
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_constraint
+    WHERE conname = 'chk_reservas_expira_posterior'
+  ) THEN
+    ALTER TABLE reservas
+      ADD CONSTRAINT chk_reservas_expira_posterior
+      CHECK (expira_en > fecha_creacion);
+  END IF;
+END $$;
