@@ -70,3 +70,36 @@ BEGIN
       CHECK (expira_en > fecha_creacion);
   END IF;
 END $$;
+
+CREATE TABLE IF NOT EXISTS pagos (
+  id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  reserva_id INTEGER NOT NULL REFERENCES reservas(id) ON DELETE RESTRICT,
+  pasarela_id TEXT NOT NULL CHECK (char_length(btrim(pasarela_id)) > 0),
+  referencia_externa TEXT CHECK (
+    referencia_externa IS NULL OR char_length(btrim(referencia_externa)) > 0
+  ),
+  monto_cop INTEGER NOT NULL CHECK (monto_cop > 0),
+  estado VARCHAR(20) NOT NULL CHECK (
+    estado IN ('pendiente', 'aprobado', 'rechazado', 'reembolsado')
+  ),
+  fecha_registro TIMESTAMPTZ NOT NULL
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_unico_pago_pendiente_reserva
+  ON pagos (reserva_id)
+  WHERE estado = 'pendiente';
+
+CREATE INDEX IF NOT EXISTS idx_pagos_reserva_estado
+  ON pagos (reserva_id, estado, fecha_registro);
+
+CREATE TABLE IF NOT EXISTS boletas (
+  id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  reserva_id INTEGER NOT NULL REFERENCES reservas(id) ON DELETE RESTRICT,
+  codigo_unico TEXT NOT NULL UNIQUE CHECK (char_length(btrim(codigo_unico)) > 0),
+  precio_pagado_cop INTEGER NOT NULL CHECK (precio_pagado_cop > 0),
+  es_tarifa_preferencial BOOLEAN NOT NULL,
+  estado VARCHAR(20) NOT NULL CHECK (estado IN ('emitida', 'anulada'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_boletas_reserva_estado
+  ON boletas (reserva_id, estado);
