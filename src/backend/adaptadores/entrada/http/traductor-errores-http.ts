@@ -31,6 +31,7 @@ export class TraductorErroresHTTP {
 export const TRADUCTOR_ERRORES_HTTP_POR_DEFECTO = new TraductorErroresHTTP([
   ['ErrorEventoNoEncontrado', 404],
   ['ErrorLocalidadNoEncontrada', 404],
+  ['ErrorPagoNoEncontrado', 404],
   ['ErrorConflictoDominio', 409],
   ['ErrorDominio', 400],
 ]);

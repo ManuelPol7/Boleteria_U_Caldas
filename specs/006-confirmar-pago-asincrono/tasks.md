@@ -50,7 +50,7 @@
       Escenarios: "Reembolsar automáticamente un pago aprobado tardío cuando ya no hay cupo suficiente en la localidad", "Reembolsar automáticamente un pago aprobado recibido en o después de la hora de inicio del evento", "Reembolsar automáticamente un pago aprobado tardío cuando el mismo comprador ya superaría el tope de boletas o de descuento en el evento", "Procesar confirmación asíncrona recibida después de que el organizador canceló el evento", "EAC-01 Cambiar pasarela y mensajería por configuración sin modificar el núcleo preservando reembolsos por el medio original"
       Depende de: T-04
 
-- [ ] T-11 ControladorWebhookPasarela (POST /api/webhooks/pagos/:pasarelaId) y mapeo HTTP de ErrorPagoNoEncontrado
+- [x] T-11 ControladorWebhookPasarela (POST /api/webhooks/pagos/:pasarelaId) y mapeo HTTP de ErrorPagoNoEncontrado
       Archivos: src/backend/adaptadores/entrada/http/controlador-webhook.ts, src/backend/adaptadores/entrada/http/traductor-errores-http.ts
       Escenarios: "Confirmar un pago aprobado dentro del plazo de vigencia y antes del inicio del evento", "Registrar un rechazo asíncrono con la reserva aún vigente y desbloquear el reintento de pago", "Ignorar de forma idempotente notificaciones asíncronas duplicadas sobre pagos ya resueltos", "Rechazar notificaciones asíncronas con referencia externa inexistente o pasarela no coincidente"
       Depende de: T-03
