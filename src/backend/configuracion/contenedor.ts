@@ -43,7 +43,7 @@ import {
 } from '../nucleo/puertos/salida/puerto-generador-qr';
 
 export type ModoRelojConfig = 'sistema' | 'controlable';
-export type PasarelaActivaConfig = 'pasarela-a' | 'pasarela-b';
+export type PasarelaActivaConfig = 'pasarela_a' | 'pasarela_b';
 export type MensajeriaActivaConfig = 'consola' | 'archivo';
 
 export interface ConfiguracionAplicacion {
@@ -62,7 +62,7 @@ export interface AplicacionEnsamblada {
 }
 
 const MODOS_RELOJ_VALIDOS: readonly ModoRelojConfig[] = ['sistema', 'controlable'];
-const PASARELAS_VALIDAS: readonly PasarelaActivaConfig[] = ['pasarela-a', 'pasarela-b'];
+const PASARELAS_VALIDAS: readonly PasarelaActivaConfig[] = ['pasarela_a', 'pasarela_b'];
 const MENSAJERIAS_VALIDAS: readonly MensajeriaActivaConfig[] = ['consola', 'archivo'];
 
 function esValorPermitido<T extends string>(
@@ -98,7 +98,7 @@ export class ContenedorComposicion {
       );
     }
 
-    const pasarelaTexto = (entorno.PASARELA_ACTIVA ?? 'pasarela-a').trim();
+    const pasarelaTexto = (entorno.PASARELA_ACTIVA ?? 'pasarela_a').trim();
     if (!esValorPermitido(pasarelaTexto, PASARELAS_VALIDAS)) {
       throw new Error(
         `Configuración inválida en .env: PASARELA_ACTIVA="${pasarelaTexto}". Valores permitidos: ${PASARELAS_VALIDAS.join(' | ')}.`
@@ -184,7 +184,7 @@ export class ContenedorComposicion {
     });
 
     const pasarelaPago: PuertoPasarelaPago =
-      configuracion.pasarelaActiva === 'pasarela-a'
+      configuracion.pasarelaActiva === 'pasarela_a'
         ? new AdaptadorPasarelaA()
         : new AdaptadorPasarelaB();
     const mensajeria: PuertoMensajeria =
