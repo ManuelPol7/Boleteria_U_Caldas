@@ -15,7 +15,7 @@
       Escenarios: "Confirmar un pago aprobado dentro del plazo de vigencia y antes del inicio del evento", "Registrar un rechazo asíncrono con la reserva aún vigente y desbloquear el reintento de pago", "Ignorar de forma idempotente notificaciones asíncronas duplicadas sobre pagos ya resueltos", "Disparar la confirmación asíncrona desde los controles de demostración de la interfaz web en cualquier modo de reloj"
       Depende de: T-01, T-02
 
-- [ ] T-04 Contratos de reembolso por pasarelaId en PuertoPasarelaPago y aviso de reembolso en PuertoMensajeria
+- [x] T-04 Contratos de reembolso por pasarelaId en PuertoPasarelaPago y aviso de reembolso en PuertoMensajeria
       Archivos: src/backend/nucleo/puertos/salida/puerto-pasarela-pago.ts, src/backend/nucleo/puertos/salida/puerto-mensajeria.ts
       Escenarios: "Reembolsar automáticamente un pago aprobado tardío cuando ya no hay cupo suficiente en la localidad", "Reembolsar automáticamente un pago aprobado recibido en o después de la hora de inicio del evento", "Reembolsar automáticamente un pago aprobado tardío cuando el mismo comprador ya superaría el tope de boletas o de descuento en el evento", "Procesar confirmación asíncrona recibida después de que el organizador canceló el evento", "EAC-01 Cambiar pasarela y mensajería por configuración sin modificar el núcleo preservando reembolsos por el medio original"
       Depende de: T-01
