@@ -22,6 +22,14 @@ export class ErrorLocalidadNoEncontrada extends ErrorDominio {
   }
 }
 
+export class ErrorPagoNoEncontrado extends ErrorDominio {
+  public constructor(mensaje = 'El pago indicado no existe para esa pasarela.') {
+    super(mensaje);
+    this.name = 'ErrorPagoNoEncontrado';
+    Object.setPrototypeOf(this, new.target.prototype);
+  }
+}
+
 export class ErrorConflictoDominio extends ErrorDominio {
   public constructor(mensaje: string) {
     super(mensaje);

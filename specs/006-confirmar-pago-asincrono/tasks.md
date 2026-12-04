@@ -1,6 +1,6 @@
 # Tareas: 006 Procesar confirmación asíncrona de pago
 
-- [ ] T-01 ErrorPagoNoEncontrado y transiciones asíncronas y de reembolso en entidad Pago
+- [x] T-01 ErrorPagoNoEncontrado y transiciones asíncronas y de reembolso en entidad Pago
       Archivos: src/backend/nucleo/dominio/errores.ts, src/backend/nucleo/dominio/pago.ts
       Escenarios: "Confirmar un pago aprobado dentro del plazo de vigencia y antes del inicio del evento", "Registrar un rechazo asíncrono con la reserva aún vigente y desbloquear el reintento de pago", "Reembolsar automáticamente un pago aprobado tardío cuando ya no hay cupo suficiente en la localidad", "Procesar confirmación asíncrona recibida después de que el organizador canceló el evento", "Ignorar de forma idempotente notificaciones asíncronas duplicadas sobre pagos ya resueltos", "Rechazar notificaciones asíncronas con referencia externa inexistente o pasarela no coincidente", "EAC-06 Impedir cobros duplicados mientras el pago permanece pendiente de confirmación asíncrona"
       Depende de: ninguna
