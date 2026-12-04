@@ -2,8 +2,12 @@ import { ErrorDominio, ErrorEventoNoEncontrado } from '../dominio/errores';
 import { Evento } from '../dominio/evento';
 import { Localidad } from '../dominio/localidad';
 import {
+  ConsultarEventosAdministracionEntradaDTO,
+  ConsultarEventosAdministracionSalidaDTO,
+  EventoAdministracionSalidaDTO,
   EventoPublicadoSalidaDTO,
   EventoRegistradoSalidaDTO,
+  LocalidadAdministracionSalidaDTO,
   LocalidadSalidaDTO,
   PublicarEventoEntradaDTO,
   PuertoGestionEventos,
@@ -12,23 +16,30 @@ import {
 import { GestorTransacciones } from '../puertos/salida/gestor-transacciones';
 import { PuertoReloj } from '../puertos/salida/puerto-reloj';
 import { RepositorioEventos } from '../puertos/salida/repositorio-eventos';
+import {
+  DesgloseReservasLocalidad,
+  RepositorioReservas,
+} from '../puertos/salida/repositorio-reservas';
 
 const MAX_ID_ENTERO_POSTGRES = 2147483647;
 const PATRON_ENTERO_POSITIVO = /^\d+$/;
 
 export interface DependenciasGestionEventos {
   repositorioEventos: RepositorioEventos;
+  repositorioReservas: RepositorioReservas;
   gestorTransacciones: GestorTransacciones;
   reloj: PuertoReloj;
 }
 
 export class GestionEventosUseCase implements PuertoGestionEventos {
   private readonly repositorioEventos: RepositorioEventos;
+  private readonly repositorioReservas: RepositorioReservas;
   private readonly gestorTransacciones: GestorTransacciones;
   private readonly reloj: PuertoReloj;
 
   public constructor(dependencias: DependenciasGestionEventos) {
     this.repositorioEventos = dependencias.repositorioEventos;
+    this.repositorioReservas = dependencias.repositorioReservas;
     this.gestorTransacciones = dependencias.gestorTransacciones;
     this.reloj = dependencias.reloj;
   }
@@ -100,6 +111,32 @@ export class GestionEventosUseCase implements PuertoGestionEventos {
     return this.mapearASalidaDTO(eventoActualizado);
   }
 
+  public async consultarEventosAdministracion(
+    _consulta: ConsultarEventosAdministracionEntradaDTO
+  ): Promise<ConsultarEventosAdministracionSalidaDTO> {
+    const ahora = this.reloj.ahora();
+    const eventos = await this.repositorioEventos.listarTodosLosEventos();
+
+    if (eventos.length === 0) {
+      return { eventos: [], mensaje: 'No hay eventos registrados.' };
+    }
+
+    const eventosOrdenados = [...eventos].sort(Evento.compararCronologicamente);
+
+    const localidadIds = eventosOrdenados.flatMap((evento) =>
+      evento.localidades.map((localidad) => this.obtenerIdLocalidadPersistida(localidad))
+    );
+
+    const desgloseParaLocalidades =
+      await this.repositorioReservas.contarDesgloseReservasPorLocalidades(localidadIds, ahora);
+
+    return {
+      eventos: eventosOrdenados.map((evento) =>
+        this.mapearAEventoAdministracionSalidaDTO(evento, desgloseParaLocalidades)
+      ),
+    };
+  }
+
   private resolverIdentificadorEvento(identificador: number | string): number {
     if (typeof identificador === 'number') {
       if (Number.isNaN(identificador)) {
@@ -131,6 +168,47 @@ export class GestionEventosUseCase implements PuertoGestionEventos {
     }
 
     throw new ErrorDominio('El identificador del evento a publicar es obligatorio.');
+  }
+
+  private mapearAEventoAdministracionSalidaDTO(
+    evento: Evento,
+    desgloseParaLocalidades: ReadonlyMap<number, DesgloseReservasLocalidad>
+  ): EventoAdministracionSalidaDTO {
+    if (evento.id === null) {
+      throw new Error('El evento persistido no cuenta con identificador asignado.');
+    }
+
+    const localidadesSalida: LocalidadAdministracionSalidaDTO[] = evento.localidades.map(
+      (localidad) => {
+        const localidadId = this.obtenerIdLocalidadPersistida(localidad);
+        const desglose = desgloseParaLocalidades.get(localidadId);
+        return {
+          id: localidadId,
+          nombre: localidad.nombre,
+          aforo: localidad.aforo,
+          boletasPagadas: desglose?.boletasPagadas ?? 0,
+          reservasVigentes: desglose?.reservasVigentes ?? 0,
+          boletasEnReservasVigentes: desglose?.boletasEnReservasVigentes ?? 0,
+        };
+      }
+    );
+
+    return {
+      id: evento.id,
+      nombre: evento.nombre,
+      fecha: evento.fecha,
+      horaInicio: evento.horaInicio,
+      lugar: evento.lugar,
+      estado: evento.estado,
+      localidades: localidadesSalida,
+    };
+  }
+
+  private obtenerIdLocalidadPersistida(localidad: Localidad): number {
+    if (localidad.id === null) {
+      throw new Error('La localidad persistida no cuenta con identificador asignado.');
+    }
+    return localidad.id;
   }
 
   private mapearASalidaDTO(
