@@ -2,6 +2,7 @@ import {
   PuertoPasarelaPago,
   ResultadoCobroPasarela,
   SolicitudCobroPasarela,
+  SolicitudReembolsoPasarela,
 } from '../../../nucleo/puertos/salida/puerto-pasarela-pago';
 
 export class AdaptadorPasarelaA implements PuertoPasarelaPago {
@@ -21,5 +22,16 @@ export class AdaptadorPasarelaA implements PuertoPasarelaPago {
       pasarelaId: this.obtenerPasarelaId(),
       referenciaExterna: `sim-pasarela_a-${this.secuenciaReferencia}`,
     };
+  }
+
+  public async solicitarReembolso(solicitud: SolicitudReembolsoPasarela): Promise<void> {
+    if (solicitud.pasarelaId !== this.obtenerPasarelaId()) {
+      throw new Error(
+        `AdaptadorPasarelaA no puede reembolsar un pago de la pasarela "${solicitud.pasarelaId}".`
+      );
+    }
+    console.log(
+      `[pasarela_a] Reembolso simulado ejecutado: referencia=${solicitud.referenciaExterna}, montoCOP=${solicitud.montoCOP}`
+    );
   }
 }
