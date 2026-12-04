@@ -36,6 +36,21 @@ export interface ParametrosActualizarPagoSQL {
   readonly estado: EstadoPago;
 }
 
+export interface ParametrosBusquedaPagoPorReferenciaSQL {
+  readonly pasarelaId: string;
+  readonly referenciaExterna: string;
+}
+
+export function mapearParametrosBusquedaPagoPorReferencia(
+  pasarelaId: string,
+  referenciaExterna: string
+): ParametrosBusquedaPagoPorReferenciaSQL {
+  return {
+    pasarelaId: pasarelaId.trim(),
+    referenciaExterna: referenciaExterna.trim(),
+  };
+}
+
 export interface ParametrosInsertBoletaSQL {
   readonly reservaId: number;
   readonly codigoUnico: string;
