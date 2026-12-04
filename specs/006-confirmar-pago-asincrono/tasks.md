@@ -60,7 +60,7 @@
       Escenarios: "Confirmar un pago aprobado dentro del plazo de vigencia y antes del inicio del evento", "EAC-01 Cambiar pasarela y mensajería por configuración sin modificar el núcleo preservando reembolsos por el medio original", "EAC-03 Validar confirmación tardía y reembolso por inicio del evento con reloj controlable sin espera en tiempo real"
       Depende de: T-06, T-08, T-09, T-10, T-11
 
-- [ ] T-13 Simulador web de confirmación asíncrona en React disponible en cualquier modo de reloj
+- [x] T-13 Simulador web de confirmación asíncrona en React disponible en cualquier modo de reloj
       Archivos: src/frontend/src/servicios/api.ts, src/frontend/src/componentes/SimuladorWebhookDemo.tsx, src/frontend/src/paginas/PagarReserva.tsx, src/frontend/src/App.tsx
       Escenarios: "Confirmar un pago aprobado dentro del plazo de vigencia y antes del inicio del evento", "Registrar un rechazo asíncrono con la reserva aún vigente y desbloquear el reintento de pago", "Reembolsar automáticamente un pago aprobado tardío cuando ya no hay cupo suficiente en la localidad", "Reembolsar automáticamente un pago aprobado recibido en o después de la hora de inicio del evento", "Disparar la confirmación asíncrona desde los controles de demostración de la interfaz web en cualquier modo de reloj", "EAC-03 Validar confirmación tardía y reembolso por inicio del evento con reloj controlable sin espera en tiempo real"
       Depende de: T-12

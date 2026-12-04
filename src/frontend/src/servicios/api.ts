@@ -275,3 +275,42 @@ export async function iniciarPagoReserva(
     `Error ${respuesta.status} al iniciar el pago.`;
   throw new ErrorAPI(mensaje, respuesta.status);
 }
+
+export type EstadoNotificadoPasarela = 'aprobado' | 'rechazado';
+export type MotivoReembolsoAutomatico =
+  | 'evento_cancelado'
+  | 'evento_iniciado'
+  | 'sin_cupo'
+  | 'tope_comprador';
+
+export interface ResultadoConfirmacionAsincronaDTO {
+  codigoReserva: string;
+  pasarelaId: string;
+  referenciaExterna: string;
+  estadoPago: EstadoPago;
+  estadoReserva: EstadoReserva;
+  idempotente: boolean;
+  reembolsoEjecutado: boolean;
+  motivoReembolso?: MotivoReembolsoAutomatico;
+  boletasEmitidas: readonly BoletaEmitidaDTO[];
+}
+
+export async function confirmarPagoAsincronoWebhook(
+  pasarelaId: string,
+  referenciaExterna: string,
+  estado: EstadoNotificadoPasarela
+): Promise<ResultadoConfirmacionAsincronaDTO> {
+  const pasarelaCodificada = encodeURIComponent(pasarelaId.trim());
+  const respuesta = await fetch(
+    `${URL_BASE_API}/api/webhooks/pagos/${pasarelaCodificada}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        referenciaExterna: referenciaExterna.trim(),
+        estado,
+      }),
+    }
+  );
+  return manejarRespuesta<ResultadoConfirmacionAsincronaDTO>(respuesta);
+}
