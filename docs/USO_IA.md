@@ -1,0 +1,48 @@
+# Uso de Inteligencia Artificial
+
+**Equipo:** CS·Code Solutions · **Proyecto:** Sistema de boletería para los eventos culturales de la Universidad de Caldas
+**Responsable del registro:** Daniel Cardona (`SOP-03`, Iteración 2) · **Revisa:** Jacobo Arroyave Ortiz (gerente de calidad y proceso)
+
+> Este documento responde al punto 5 de los entregables exigidos en [`docs/enunciado_del_proyecto_final.md`](enunciado_del_proyecto_final.md#evaluación) y desarrolla la política fijada en la sección "Uso de inteligencia artificial" de ese mismo enunciado y en [`docs/equipo/convenciones-git-sdd-calidad.md`](equipo/convenciones-git-sdd-calidad.md#54-uso-de-inteligencia-artificial-y-sustentación) (`RN-03`).
+
+## 1. Agente utilizado
+
+El equipo usó **Claude (Claude Code / Cowork, Anthropic)** como agente de IA durante todo el proyecto, siguiendo el flujo de arranque manual descrito en [`AGENTS.md`](../AGENTS.md) y los seis prompts de `prompts/` (`0-arranque.md` a `5-validar.md`). Cada integrante abrió sesiones independientes del agente para su propio bloque de trabajo (ver [`roles.md`](equipo/roles.md) y el balance de carga en `docs/ceremonias/*/planeacion.md`); no se compartió una única sesión entre integrantes.
+
+## 2. Fases en que se empleó
+
+| Fase | Qué se generó con ayuda del agente | Ejemplo verificable en el repositorio |
+|---|---|---|
+| Semana 0 (arranque) | Borrador inicial de `vision.md`, `drivers.md`, las 6 ADR y las vistas 4+1 | Commits iniciales del proyecto, previos a `caso-01` |
+| 1. Especificar | `spec.md` (escenarios Gherkin) de los 9 casos de uso | `specs/00N-*/spec.md` |
+| 2. Planear | `plan.md` (componentes y ADR aplicadas) de los 9 casos de uso | `specs/00N-*/plan.md` |
+| 3. Descomponer | `tasks.md` (sub-issues `T-xx` ≤ 4 h) de los 9 casos de uso | `specs/00N-*/tasks.md` |
+| 4. Implementar | Código de producción en `src/backend/` y `src/frontend/`, una tarea `T-xx` por commit | 71 commits con formato `T-XX ... (CU-NN)` sobre 181 commits totales en el historial |
+| 5. Validar | `validacion.md` de `CU-01` a `CU-04` (aprobados) y de `CU-05` (completado el 03/12/2026) | `specs/00N-*/validacion.md` |
+| Proceso y ceremonias | Borradores de actas de planeación, revisión y retrospectiva de ambas iteraciones, y soporte para diagnosticar problemas de Git/arranque local | `docs/ceremonias/iteracion-01/` y `docs/ceremonias/iteracion-02/` |
+
+Las decisiones de arquitectura (elección entre alternativas en cada ADR, el estilo hexagonal, el reparto de bloques verticales por integrante) fueron discutidas y aprobadas por el equipo en las ceremonias de planeación; el agente no decidió por su cuenta cuál alternativa elegir.
+
+## 3. Qué corrigió el equipo a mano
+
+Todo lo generado se revisó antes de cada commit, como exige `RN-03`. Estos son casos concretos y verificables en el historial de Git, no una afirmación genérica:
+
+- **Segunda pasada sobre documentos de Semana 0.** `vision.md`, `drivers.md` y la especificación de `CU-01` necesitaron una corrección posterior a su primer borrador (ver "Qué se puede mejorar" en [`retrospectiva.md`](ceremonias/iteracion-01/retrospectiva.md) de la Iteración 1). A partir de esto el equipo acordó la acción `MEJ-01`: revisión cruzada humana de cada documento *antes* de darlo por cerrado, no solo antes de fusionar el Pull Request.
+- **Tareas duplicadas en la descomposición.** Los commits `36ff7d8` ("corrección tareas repetidas en 004") y `ee1b94b` ("corrección tareas repetidas en 005") corrigieron a mano sub-issues que el agente había descompuesto por duplicado en `tasks.md` de `CU-04` y `CU-05`.
+- **Principios SOLID reforzados en el dominio.** Los commits `20e9792` ("aplicar principio OCP en políticas de descuento de dominio") y `921ccd7` ("reforzar principios SOLID (SRP, OCP, LSP, ISP y DIP) en CU-04") son correcciones manuales sobre código que el agente había generado funcionalmente correcto pero con un diseño que no cumplía Clean Code/SOLID según el checklist de revisión (`docs/equipo/convenciones-git-sdd-calidad.md`, sección 6.C).
+- **Error de sintaxis real detenía el arranque.** El commit `74fd1cb` ("cerrar llave faltante en `PagarReservaUseCase`") corrigió una llave de cierre faltante que impedía compilar; se detectó al ejecutar el backend, no durante la generación de código.
+- **Inconsistencia de nomenclatura entre especificación y configuración.** Los `spec.md` (lenguaje Gherkin, orientado al negocio) nombran las pasarelas como `pasarela_a` / `pasarela_b`, mientras una versión intermedia de `.env.example` usó `pasarela-a` / `pasarela-b`. Esto rompía el arranque del backend con el error `Configuración inválida en .env`. El equipo lo corrigió en dos pasadas (`dcadeb4`, PR `#159`, y `c2851a3`, PR `#160`), estandarizando el código (`PASARELAS_VALIDAS`, `obtenerPasarelaId()` en `AdaptadorPasarelaA`/`AdaptadorPasarelaB`, `.env.example`) al guion bajo `pasarela_a` / `pasarela_b` en todo el repositorio. Es el ejemplo más claro de que **el equipo depura y no delega la coherencia del sistema al agente**: el error se detectó al correr el proyecto localmente, no durante una revisión de código en pantalla.
+- **Regla de dependencia (`RT-02`) verificada manualmente en cada Pull Request.** Antes de aprobar, el revisor ejecuta `grep -r` sobre `src/backend/nucleo/` buscando imports prohibidos (`fastify`, `pg`, `qrcode`, `node:fs`, rutas a `adaptadores/`); ningún PR se fusionó sin esa verificación humana.
+- **Diagramas de secuencia sobrantes o mal etiquetados.** Los commits `e2dd653` y `24a9bd7` corrigieron diagramas PlantUML generados de más o con una nota de estilo incorrecta.
+
+## 4. Lo que el agente no decidió
+
+Conforme a la política del enunciado y de `convenciones-git-sdd-calidad.md` sección 5.4:
+
+- Ninguna de las 6 ADR fue aceptada automáticamente: cada una pasó por aprobación humana del gerente de desarrollo (Manuel Hurtado) antes de avanzar a la fase de Descomponer.
+- El reparto del trabajo en bloques verticales continuos (una persona, un caso de uso completo) fue una decisión tomada en la ceremonia de planeación de la Iteración 1, no una sugerencia del agente.
+- Cada integrante puede explicar y modificar en vivo el código que aparece a su nombre en el historial de Git (condición de sustentación, `R-06`); el equipo responde por cada línea del repositorio sin importar quién o qué la escribió.
+
+## 5. Estado de este registro
+
+Completado el 04/12/2026, antes de la etiqueta `v1.0`, según el criterio de cierre de `SOP-03` en el tablero de GitHub Projects (issue `#156`).
