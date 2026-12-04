@@ -197,7 +197,6 @@ export class ContenedorComposicion {
 
     const pagarReservaUseCase: PuertoPagarReserva = new PagarReservaUseCase({
       bloqueadorReservas: repositorioReservas,
-      bloqueadorEventos: repositorioEventos,
       repositorioPagosYBoletas,
       gestorTransacciones,
       reloj,

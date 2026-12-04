@@ -1,4 +1,5 @@
 import { Comprador } from '../../dominio/comprador';
+import { Evento } from '../../dominio/evento';
 import { Reserva } from '../../dominio/reserva';
 
 export interface ResumenCompradorEvento {
@@ -11,6 +12,11 @@ export interface ReservaGuardadaResultado {
   readonly reserva: Reserva;
 }
 
+export interface ContextoReservaParaPago {
+  readonly evento: Evento;
+  readonly reserva: Reserva;
+}
+
 /** Contrato transaccional para localizar y bloquear una reserva antes de cobrarla (ISP). */
 export interface BloqueadorReservaParaPago {
   /**
@@ -18,6 +24,14 @@ export interface BloqueadorReservaParaPago {
    * La implementación debe respetar el orden canónico de bloqueos definido por ADR-005.
    */
   buscarReservaPorCodigoParaPago(codigo: string): Promise<Reserva | null>;
+
+  /**
+   * Busca y bloquea en orden canónico evento -> localidades -> reserva para iniciar un pago,
+   * retornando ambos agregados sin re-bloquear el evento posteriormente.
+   */
+  buscarContextoReservaPorCodigoParaPago(
+    codigo: string
+  ): Promise<ContextoReservaParaPago | null>;
 
   /** Persiste una transición de estado realizada sobre una reserva bloqueada. */
   actualizarEstadoReserva(reserva: Reserva): Promise<Reserva>;

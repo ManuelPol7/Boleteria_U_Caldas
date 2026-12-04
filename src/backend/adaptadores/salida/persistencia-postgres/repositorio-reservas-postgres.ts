@@ -3,11 +3,17 @@ import { Comprador } from '../../../nucleo/dominio/comprador';
 import { ErrorDominio } from '../../../nucleo/dominio/errores';
 import { Reserva } from '../../../nucleo/dominio/reserva';
 import {
+  ContextoReservaParaPago,
   RepositorioReservasParaPago,
   ReservaGuardadaResultado,
   ResumenCompradorEvento,
 } from '../../../nucleo/puertos/salida/repositorio-reservas';
 import { GestorTransaccionesPostgres } from './gestor-transacciones-postgres';
+import {
+  FilaEventoSQL,
+  FilaLocalidadSQL,
+  mapearFilasAEvento,
+} from './mapeador-evento';
 import {
   FilaCompradorSQL,
   mapearCompradorAParametrosUpsert,
@@ -67,6 +73,13 @@ export class RepositorioReservasPostgres implements RepositorioReservasParaPago 
   }
 
   public async buscarReservaPorCodigoParaPago(codigo: string): Promise<Reserva | null> {
+    const contexto = await this.buscarContextoReservaPorCodigoParaPago(codigo);
+    return contexto === null ? null : contexto.reserva;
+  }
+
+  public async buscarContextoReservaPorCodigoParaPago(
+    codigo: string
+  ): Promise<ContextoReservaParaPago | null> {
     if (!this.gestorTransacciones.estaEnTransaccion()) {
       throw new Error(
         'La búsqueda con bloqueo de fila (FOR UPDATE) requiere una transacción activa.'
@@ -88,19 +101,20 @@ export class RepositorioReservasPostgres implements RepositorioReservasParaPago 
       return null;
     }
 
-    const resultadoEvento = await ejecutor.query<{ id: number }>(
-      `SELECT id
+    const resultadoEvento = await ejecutor.query<FilaEventoSQL>(
+      `SELECT id, nombre, fecha, hora_inicio, lugar, estado
        FROM eventos
        WHERE id = $1
        FOR UPDATE`,
       [filaReferencia.evento_id]
     );
-    if (resultadoEvento.rows[0] === undefined) {
+    const filaEvento = resultadoEvento.rows[0];
+    if (filaEvento === undefined) {
       return null;
     }
 
-    await ejecutor.query<{ id: number }>(
-      `SELECT id
+    const resultadoLocalidades = await ejecutor.query<FilaLocalidadSQL>(
+      `SELECT id, evento_id, nombre, aforo, precio_cop
        FROM localidades
        WHERE evento_id = $1
        ORDER BY id ASC
@@ -128,7 +142,14 @@ export class RepositorioReservasPostgres implements RepositorioReservasParaPago 
     );
 
     const filaReserva = resultadoReserva.rows[0];
-    return filaReserva === undefined ? null : mapearFilaAReserva(filaReserva);
+    if (filaReserva === undefined) {
+      return null;
+    }
+
+    return {
+      evento: mapearFilasAEvento(filaEvento, resultadoLocalidades.rows),
+      reserva: mapearFilaAReserva(filaReserva),
+    };
   }
 
   public async actualizarEstadoReserva(reserva: Reserva): Promise<Reserva> {

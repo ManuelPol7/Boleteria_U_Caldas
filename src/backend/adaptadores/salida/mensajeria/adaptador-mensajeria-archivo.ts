@@ -1,4 +1,5 @@
-import { appendFile } from 'node:fs/promises';
+import { appendFile, mkdir } from 'node:fs/promises';
+import { dirname } from 'node:path';
 import {
   NotificacionBoletasEmitidasDTO,
   PuertoMensajeria,
@@ -10,6 +11,7 @@ export class AdaptadorMensajeriaArchivo implements PuertoMensajeria {
   public async enviarBoletasEmitidas(
     notificacion: NotificacionBoletasEmitidasDTO
   ): Promise<void> {
+    await mkdir(dirname(this.rutaArchivo), { recursive: true });
     await appendFile(
       this.rutaArchivo,
       `${JSON.stringify(notificacion)}${'\n'}`,
