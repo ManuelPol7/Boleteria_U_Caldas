@@ -52,6 +52,33 @@ export interface EventoPublicadoSalidaDTO {
   localidades: LocalidadSalidaDTO[];
 }
 
+/** Réplica de LocalidadAdministracionSalidaDTO (puerto-gestion-eventos.ts, CU-08). */
+export interface LocalidadAdministracionSalidaDTO {
+  id: number;
+  nombre: string;
+  aforo: number;
+  boletasPagadas: number;
+  reservasVigentes: number;
+  boletasEnReservasVigentes: number;
+}
+
+/** Réplica de EventoAdministracionSalidaDTO (puerto-gestion-eventos.ts, CU-08). */
+export interface EventoAdministracionSalidaDTO {
+  id: number;
+  nombre: string;
+  fecha: string;
+  horaInicio: string;
+  lugar: string;
+  estado: EstadoEvento;
+  localidades: LocalidadAdministracionSalidaDTO[];
+}
+
+/** Réplica de ConsultarEventosAdministracionSalidaDTO (puerto-gestion-eventos.ts, CU-08). */
+export interface ConsultarEventosAdministracionSalidaDTO {
+  eventos: EventoAdministracionSalidaDTO[];
+  mensaje?: string;
+}
+
 export interface EstadoRelojDemo {
   modo: 'controlable';
   ahoraISO: string;
@@ -214,6 +241,11 @@ export async function publicarEvento(
     }
   );
   return manejarRespuesta<EventoPublicadoSalidaDTO>(respuesta);
+}
+
+export async function obtenerEventosAdministracion(): Promise<ConsultarEventosAdministracionSalidaDTO> {
+  const respuesta = await fetch(`${URL_BASE_API}/api/organizador/eventos`);
+  return manejarRespuesta<ConsultarEventosAdministracionSalidaDTO>(respuesta);
 }
 
 export async function obtenerEstadoRelojDemo(): Promise<EstadoRelojDemo> {
