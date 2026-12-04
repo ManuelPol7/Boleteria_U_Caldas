@@ -35,7 +35,7 @@
       Escenarios: "Ignorar de forma idempotente notificaciones asíncronas duplicadas sobre pagos ya resueltos", "Rechazar notificaciones asíncronas con referencia externa inexistente o pasarela no coincidente", "EAC-04 Emitir boletas con códigos únicos criptográficos y QR determinista en confirmaciones asíncronas aprobadas", "EAC-06 Impedir cobros duplicados mientras el pago permanece pendiente de confirmación asíncrona"
       Depende de: T-05
 
-- [ ] T-08 Consultas y bloqueo canónico SELECT ... FOR UPDATE para confirmación asíncrona en repositorios PostgreSQL
+- [x] T-08 Consultas y bloqueo canónico SELECT ... FOR UPDATE para confirmación asíncrona en repositorios PostgreSQL
       Archivos: src/backend/adaptadores/salida/persistencia-postgres/repositorio-pagos-y-boletas-postgres.ts, src/backend/adaptadores/salida/persistencia-postgres/repositorio-reservas-postgres.ts
       Escenarios: "Confirmar un pago aprobado dentro del plazo de vigencia y antes del inicio del evento", "Registrar un rechazo asíncrono con la reserva aún vigente y desbloquear el reintento de pago", "Registrar un rechazo asíncrono cuando la reserva ya superó su tiempo de expiración", "Confirmar un pago aprobado tardío cuando la reserva ya venció pero aún hay cupo disponible y el evento no ha iniciado", "Reembolsar automáticamente un pago aprobado tardío cuando ya no hay cupo suficiente en la localidad", "Reembolsar automáticamente un pago aprobado tardío cuando el mismo comprador ya superaría el tope de boletas o de descuento en el evento", "Procesar confirmación asíncrona recibida después de que el organizador canceló el evento", "EAC-02 Garantizar cero sobreventa ante confirmaciones tardías y reservas concurrentes sobre el último cupo"
       Depende de: T-07

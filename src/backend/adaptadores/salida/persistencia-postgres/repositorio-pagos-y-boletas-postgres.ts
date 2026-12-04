@@ -13,6 +13,7 @@ import {
   mapearFilaAPago,
   mapearPagoAParametrosActualizar,
   mapearPagoAParametrosInsert,
+  mapearParametrosBusquedaPagoPorReferencia,
 } from './mapeador-pago-boleta';
 
 interface FilaReservaParaBloqueoSQL {
@@ -178,6 +179,53 @@ export class RepositorioPagosYBoletasPostgres implements RepositorioPagosYBoleta
     );
 
     return resultado.rows.map((fila) => mapearFilaABoleta(fila));
+  }
+
+  public async buscarPagoPorPasarelaYReferencia(
+    pasarelaId: string,
+    referenciaExterna: string
+  ): Promise<Pago | null> {
+    const parametros = mapearParametrosBusquedaPagoPorReferencia(pasarelaId, referenciaExterna);
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+    const resultado = await ejecutor.query<FilaPagoSQL>(
+      `SELECT ${COLUMNAS_PAGO}
+       FROM pagos
+       WHERE pasarela_id = $1
+         AND referencia_externa = $2`,
+      [parametros.pasarelaId, parametros.referenciaExterna]
+    );
+
+    const fila = resultado.rows[0];
+    return fila === undefined ? null : mapearFilaAPago(fila);
+  }
+
+  public async buscarPagoPorPasarelaYReferenciaParaActualizar(
+    pasarelaId: string,
+    referenciaExterna: string
+  ): Promise<Pago | null> {
+    if (!this.gestorTransacciones.estaEnTransaccion()) {
+      throw new Error(
+        'La búsqueda de pago con bloqueo de fila (FOR UPDATE) requiere una transacción activa.'
+      );
+    }
+
+    const parametros = mapearParametrosBusquedaPagoPorReferencia(pasarelaId, referenciaExterna);
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+    const resultado = await ejecutor.query<FilaPagoSQL>(
+      `SELECT ${COLUMNAS_PAGO}
+       FROM pagos
+       WHERE pasarela_id = $1
+         AND referencia_externa = $2
+       FOR UPDATE`,
+      [parametros.pasarelaId, parametros.referenciaExterna]
+    );
+
+    const fila = resultado.rows[0];
+    return fila === undefined ? null : mapearFilaAPago(fila);
+  }
+
+  public async actualizarPagoReembolsado(pago: Pago): Promise<Pago> {
+    return this.actualizarPago(pago);
   }
 
   private async actualizarPago(pago: Pago): Promise<Pago> {

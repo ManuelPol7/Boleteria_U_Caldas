@@ -101,6 +101,73 @@ export class RepositorioReservasPostgres implements RepositorioReservasParaPago 
       return null;
     }
 
+    return this.bloquearContextoReservaPorReferencia(filaReferencia);
+  }
+
+  public async buscarContextoReservaPorIdParaConfirmacion(
+    reservaId: number
+  ): Promise<ContextoReservaParaPago | null> {
+    if (!this.gestorTransacciones.estaEnTransaccion()) {
+      throw new Error(
+        'La búsqueda con bloqueo de fila (FOR UPDATE) requiere una transacción activa.'
+      );
+    }
+    if (!Number.isInteger(reservaId) || reservaId <= 0) {
+      return null;
+    }
+
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+    const resultadoReferencia = await ejecutor.query<FilaReservaParaBloqueoSQL>(
+      `SELECT id, evento_id, localidad_id
+       FROM reservas
+       WHERE id = $1`,
+      [reservaId]
+    );
+    const filaReferencia = resultadoReferencia.rows[0];
+    if (filaReferencia === undefined) {
+      return null;
+    }
+
+    return this.bloquearContextoReservaPorReferencia(filaReferencia);
+  }
+
+  public async consultarResumenCompradorExcluyendoReserva(
+    reservaId: number,
+    ahora: Date
+  ): Promise<ResumenCompradorEvento> {
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+    const resultado = await ejecutor.query<{
+      boletas_acumuladas: string | number;
+      ya_uso_descuento: boolean;
+    }>(
+      `SELECT
+         COALESCE(SUM(r.cantidad_boletas), 0) AS boletas_acumuladas,
+         COALESCE(BOOL_OR(r.descuento_aplicado_cop > 0), FALSE) AS ya_uso_descuento
+       FROM reservas objetivo
+       JOIN reservas r
+         ON r.evento_id = objetivo.evento_id
+        AND r.comprador_id = objetivo.comprador_id
+       WHERE objetivo.id = $1
+         AND r.id <> objetivo.id
+         AND (
+           r.estado = 'pagada'
+           OR (r.estado = 'vigente' AND r.expira_en > $2)
+         )`,
+      [reservaId, ahora]
+    );
+
+    const fila = resultado.rows[0];
+    return {
+      boletasAcumuladas: Number(fila?.boletas_acumuladas ?? 0),
+      yaUsoDescuento: Boolean(fila?.ya_uso_descuento ?? false),
+    };
+  }
+
+  private async bloquearContextoReservaPorReferencia(
+    filaReferencia: FilaReservaParaBloqueoSQL
+  ): Promise<ContextoReservaParaPago | null> {
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+
     const resultadoEvento = await ejecutor.query<FilaEventoSQL>(
       `SELECT id, nombre, fecha, hora_inicio, lugar, estado
        FROM eventos
@@ -136,9 +203,9 @@ export class RepositorioReservasPostgres implements RepositorioReservasParaPago 
          expira_en,
          estado
        FROM reservas
-       WHERE id = $1 AND codigo = $2
+       WHERE id = $1
        FOR UPDATE`,
-      [filaReferencia.id, codigo]
+      [filaReferencia.id]
     );
 
     const filaReserva = resultadoReserva.rows[0];
