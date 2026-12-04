@@ -1,5 +1,5 @@
 import { Boleta } from '../dominio/boleta';
-import { ErrorConflictoDominio, ErrorDominio, ErrorEventoNoEncontrado } from '../dominio/errores';
+import { ErrorConflictoDominio, ErrorDominio } from '../dominio/errores';
 import { Pago } from '../dominio/pago';
 import { Reserva } from '../dominio/reserva';
 import {
@@ -15,13 +15,11 @@ import { PuertoGeneradorCodigo, PuertoGeneradorQR } from '../puertos/salida/puer
 import { PuertoMensajeria } from '../puertos/salida/puerto-mensajeria';
 import { PuertoPasarelaPago } from '../puertos/salida/puerto-pasarela-pago';
 import { PuertoReloj } from '../puertos/salida/puerto-reloj';
-import { BloqueadorEventoParaActualizar } from '../puertos/salida/repositorio-eventos';
 import { RepositorioPagosYBoletas } from '../puertos/salida/repositorio-pagos-y-boletas';
 import { RepositorioReservasParaPago } from '../puertos/salida/repositorio-reservas';
 
 export interface DependenciasPagarReserva {
   readonly bloqueadorReservas: RepositorioReservasParaPago;
-  readonly bloqueadorEventos: BloqueadorEventoParaActualizar;
   readonly repositorioPagosYBoletas: RepositorioPagosYBoletas;
   readonly gestorTransacciones: GestorTransacciones;
   readonly reloj: PuertoReloj;
@@ -68,23 +66,25 @@ export class PagarReservaUseCase implements PuertoPagarReserva {
     this.validarCodigoReserva(comando?.codigoReserva);
 
     const intento = await this.dependencias.gestorTransacciones.ejecutarEnTransaccion(async () => {
-      const reserva = await this.dependencias.bloqueadorReservas
-        .buscarReservaPorCodigoParaPago(comando.codigoReserva);
+      const contexto = await this.dependencias.bloqueadorReservas
+        .buscarContextoReservaPorCodigoParaPago(comando.codigoReserva);
 
-      if (reserva === null) {
+      if (contexto === null) {
         throw new ErrorConflictoDominio('La reserva indicada no existe.');
       }
+
+      const { evento, reserva } = contexto;
       if (reserva.id === null) {
         throw new ErrorDominio('La reserva persistida no cuenta con identificador.');
       }
 
-      const evento = await this.dependencias.bloqueadorEventos
-        .buscarEventoPorIdParaActualizar(reserva.eventoId);
-      if (evento === null) {
-        throw new ErrorEventoNoEncontrado();
+      const ahora = this.dependencias.reloj.ahora();
+      if (reserva.estaExpirada(ahora)) {
+        reserva.marcarComoVencida();
+        await this.dependencias.bloqueadorReservas.actualizarEstadoReserva(reserva);
+        return { expirada: true as const };
       }
 
-      const ahora = this.dependencias.reloj.ahora();
       const pagos = await this.dependencias.repositorioPagosYBoletas
         .listarPagosPorReservaParaActualizar(reserva.id);
       const existePagoPendiente = pagos.some((pago) => pago.estado === 'pendiente');
@@ -101,8 +101,12 @@ export class PagarReservaUseCase implements PuertoPagarReserva {
       const pagoGuardado = await this.dependencias.repositorioPagosYBoletas
         .guardarPagoPendiente(pagoPendiente);
 
-      return { reserva, pago: pagoGuardado };
+      return { expirada: false as const, reserva, pago: pagoGuardado };
     });
+
+    if (intento.expirada) {
+      throw new ErrorConflictoDominio('La reserva venció antes de iniciar el pago.');
+    }
 
     const resultado = await this.dependencias.pasarelaPago.iniciarCobro({
       codigoReserva: intento.reserva.codigo as string,
@@ -208,20 +212,21 @@ export class PagarReservaUseCase implements PuertoPagarReserva {
   ): number[] {
     Reserva.validarCantidadBoletas(cantidadBoletas);
 
-    const precioBase = Math.floor(valorTotalCOP / cantidadBoletas);
-    const precios = new Array<number>(cantidadBoletas).fill(precioBase);
-    const resto = valorTotalCOP - precioBase * cantidadBoletas;
+    const descuentoEfectivoCOP = tieneDescuento ? descuentoAplicadoCOP : 0;
+    const totalSinDescuentoCOP = valorTotalCOP + descuentoEfectivoCOP;
+    const precioPlenoUnitario = Math.floor(totalSinDescuentoCOP / cantidadBoletas);
+    const precios = new Array<number>(cantidadBoletas).fill(precioPlenoUnitario);
+    const resto = totalSinDescuentoCOP - precioPlenoUnitario * cantidadBoletas;
     if (resto > 0) {
       precios[cantidadBoletas - 1] += resto;
     }
 
     if (tieneDescuento) {
-      precios[0] = Math.max(1, precios[0] - descuentoAplicadoCOP);
-      const totalRestante = valorTotalCOP - precios[0];
-      const precioRestante = Math.floor(totalRestante / (cantidadBoletas - 1));
-      const restoRestante = totalRestante - precioRestante * (cantidadBoletas - 1);
-      for (let indice = 1; indice < cantidadBoletas; indice += 1) {
-        precios[indice] = precioRestante + (indice === cantidadBoletas - 1 ? restoRestante : 0);
+      precios[0] -= descuentoAplicadoCOP;
+      if (precios[0] <= 0) {
+        throw new ErrorDominio(
+          'El precio pagado de la boleta con tarifa preferencial debe ser mayor que cero.'
+        );
       }
     }
 

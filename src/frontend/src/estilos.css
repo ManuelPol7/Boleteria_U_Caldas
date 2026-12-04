@@ -76,6 +76,8 @@ body {
 }
 
 .boton {
+  display: inline-block;
+  text-decoration: none;
   cursor: pointer;
   border: none;
   border-radius: 6px;

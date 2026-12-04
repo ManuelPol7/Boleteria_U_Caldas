@@ -1,4 +1,5 @@
 import { FormEvent, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   crearReserva,
   ErrorAPI,
@@ -124,6 +125,14 @@ export function FormularioReserva({
           <p>
             <strong>Vigencia hasta (America/Bogota):</strong>{' '}
             {formatearFechaHoraBogota(reservaCreada.expiraEn)}
+          </p>
+          <p>
+            <Link
+              className="boton boton-primario"
+              to={`/pagar/${encodeURIComponent(reservaCreada.codigo)}`}
+            >
+              Ir a pagar esta reserva
+            </Link>
           </p>
         </section>
       ) : (
