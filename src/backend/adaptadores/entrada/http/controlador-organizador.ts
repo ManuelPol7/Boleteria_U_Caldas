@@ -53,6 +53,11 @@ export class ControladorHTTPOrganizador {
   }
 
   public registrarRutas(servidor: FastifyInstance): void {
+    servidor.get('/api/organizador/eventos', async (_solicitud, respuesta) => {
+      const resultado = await this.gestionEventos.consultarEventosAdministracion({});
+      return respuesta.code(200).send(resultado);
+    });
+
     servidor.post<{ Body: RegistrarEventoEntradaDTO }>(
       '/api/organizador/eventos',
       {
