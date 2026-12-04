@@ -6,6 +6,12 @@ export interface LectorEventosPublicados {
   listarEventosPublicados(): Promise<Evento[]>;
 }
 
+/** Contrato segregado de lectura administrativa de eventos (ISP). */
+export interface LectorEventosAdministracion {
+  /** Lista todos los eventos en cualquier estado, con sus localidades en orden de registro. */
+  listarTodosLosEventos(): Promise<Evento[]>;
+}
+
 /** Contrato segregado para obtener y bloquear un evento antes de actualizar o reservar (ISP). */
 export interface BloqueadorEventoParaActualizar {
   buscarEventoPorIdParaActualizar(id: number): Promise<Evento | null>;
@@ -14,6 +20,7 @@ export interface BloqueadorEventoParaActualizar {
 /** Puerto secundario de persistencia de eventos para gestión completa y consultas. */
 export interface RepositorioEventos
   extends LectorEventosPublicados,
+    LectorEventosAdministracion,
     BloqueadorEventoParaActualizar {
   guardarEvento(evento: Evento): Promise<Evento>;
   actualizarEstadoEvento(evento: Evento): Promise<Evento>;
