@@ -8,7 +8,7 @@ export class AdaptadorPasarelaB implements PuertoPasarelaPago {
   private secuenciaReferencia = 0;
 
   public obtenerPasarelaId(): string {
-    return 'pasarela-b';
+    return 'pasarela_b';
   }
 
   public async iniciarCobro(
@@ -19,7 +19,7 @@ export class AdaptadorPasarelaB implements PuertoPasarelaPago {
     return {
       estado: solicitud.resultadoSimulado ?? 'aprobado',
       pasarelaId: this.obtenerPasarelaId(),
-      referenciaExterna: `sim-pasarela-b-${this.secuenciaReferencia}`,
+      referenciaExterna: `sim-pasarela_b-${this.secuenciaReferencia}`,
     };
   }
 }
