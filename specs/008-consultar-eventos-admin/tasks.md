@@ -30,7 +30,7 @@
       Escenarios: "Listar en administración los eventos en estado borrador, publicado y cancelado en orden cronológico con sus localidades en orden de registro", "Mostrar lista vacía cuando no existen eventos registrados", "No exponer datos personales de compradores en la consulta administrativa"
       Depende de: T-02
 
-- [ ] T-07 Ensamblaje de RepositorioReservas en GestionEventosUseCase dentro de ContenedorComposicion
+- [x] T-07 Ensamblaje de RepositorioReservas en GestionEventosUseCase dentro de ContenedorComposicion
       Archivos: src/backend/configuracion/contenedor.ts
       Escenarios: "Listar en administración los eventos en estado borrador, publicado y cancelado en orden cronológico con sus localidades en orden de registro", "Mostrar por localidad el aforo, las boletas pagadas y las reservas vigentes no expiradas", "Mantener coherencia entre el desglose administrativo y el cupo disponible de la cartelera", "EAC-03 Reflejar de inmediato en la consulta administrativa el vencimiento de reservas adelantando el reloj controlable sin espera en tiempo real"
       Depende de: T-03, T-04, T-05, T-06
