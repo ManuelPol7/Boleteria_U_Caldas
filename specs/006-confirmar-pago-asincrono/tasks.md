@@ -20,7 +20,7 @@
       Escenarios: "Reembolsar automáticamente un pago aprobado tardío cuando ya no hay cupo suficiente en la localidad", "Reembolsar automáticamente un pago aprobado recibido en o después de la hora de inicio del evento", "Reembolsar automáticamente un pago aprobado tardío cuando el mismo comprador ya superaría el tope de boletas o de descuento en el evento", "Procesar confirmación asíncrona recibida después de que el organizador canceló el evento", "EAC-01 Cambiar pasarela y mensajería por configuración sin modificar el núcleo preservando reembolsos por el medio original"
       Depende de: T-01
 
-- [ ] T-05 Ampliación de RepositorioPagosYBoletas y RepositorioReservas para bloqueo canónico por webhook
+- [x] T-05 Ampliación de RepositorioPagosYBoletas y RepositorioReservas para bloqueo canónico por webhook
       Archivos: src/backend/nucleo/puertos/salida/repositorio-pagos-y-boletas.ts, src/backend/nucleo/puertos/salida/repositorio-reservas.ts
       Escenarios: "Confirmar un pago aprobado tardío cuando la reserva ya venció pero aún hay cupo disponible y el evento no ha iniciado", "Reembolsar automáticamente un pago aprobado tardío cuando el mismo comprador ya superaría el tope de boletas o de descuento en el evento", "Ignorar de forma idempotente notificaciones asíncronas duplicadas sobre pagos ya resueltos", "Rechazar notificaciones asíncronas con referencia externa inexistente o pasarela no coincidente", "EAC-02 Garantizar cero sobreventa ante confirmaciones tardías y reservas concurrentes sobre el último cupo"
       Depende de: T-01, T-02

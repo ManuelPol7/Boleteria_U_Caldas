@@ -36,6 +36,23 @@ export interface BloqueadorReservaParaPago {
   /** Persiste una transición de estado realizada sobre una reserva bloqueada. */
   actualizarEstadoReserva(reserva: Reserva): Promise<Reserva>;
 
+  /**
+   * Busca y bloquea en orden canónico evento -> localidades -> reserva a partir del id de la
+   * reserva (confirmación asíncrona de CU-06, EAC-02). Retorna null si no existe.
+   */
+  buscarContextoReservaPorIdParaConfirmacion(
+    reservaId: number
+  ): Promise<ContextoReservaParaPago | null>;
+
+  /**
+   * Boletas acumuladas y uso de descuento del comprador de la reserva en su evento, EXCLUYENDO
+   * la propia reserva (tope de 4 boletas y 1 descuento, RN-02).
+   */
+  consultarResumenCompradorExcluyendoReserva(
+    reservaId: number,
+    ahora: Date
+  ): Promise<ResumenCompradorEvento>;
+
   /** Obtiene el correo del comprador asociado a una reserva para notificar sus boletas. */
   obtenerCorreoCompradorPorReserva(reservaId: number): Promise<string | null>;
 }
