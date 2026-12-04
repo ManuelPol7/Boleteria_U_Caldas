@@ -55,7 +55,7 @@
       Escenarios: "Confirmar un pago aprobado dentro del plazo de vigencia y antes del inicio del evento", "Registrar un rechazo asíncrono con la reserva aún vigente y desbloquear el reintento de pago", "Ignorar de forma idempotente notificaciones asíncronas duplicadas sobre pagos ya resueltos", "Rechazar notificaciones asíncronas con referencia externa inexistente o pasarela no coincidente"
       Depende de: T-03
 
-- [ ] T-12 Ensamblaje de CatalogoPasarelas, ConfirmarPagoAsincronoUseCase y ControladorWebhookPasarela en ContenedorComposicion
+- [x] T-12 Ensamblaje de CatalogoPasarelas, ConfirmarPagoAsincronoUseCase y ControladorWebhookPasarela en ContenedorComposicion
       Archivos: src/backend/configuracion/contenedor.ts
       Escenarios: "Confirmar un pago aprobado dentro del plazo de vigencia y antes del inicio del evento", "EAC-01 Cambiar pasarela y mensajería por configuración sin modificar el núcleo preservando reembolsos por el medio original", "EAC-03 Validar confirmación tardía y reembolso por inicio del evento con reloj controlable sin espera en tiempo real"
       Depende de: T-06, T-08, T-09, T-10, T-11
