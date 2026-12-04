@@ -19,7 +19,7 @@ Nombres de escenarios abreviados de `spec.md`:
 - **E14** EAC-03 Vencimiento y cierre de venta con reloj controlable
 - **E15** EAC-06 Pago bloqueado con pago pendiente, 0 cobros duplicados
 
-- [ ] T-01 Estado efectivo y regla de habilitación de pago en la entidad Reserva
+- [x] T-01 Estado efectivo y regla de habilitación de pago en la entidad Reserva
       Archivos: src/backend/nucleo/dominio/reserva.ts
       Escenarios: E04, E05, E06, E07, E08, E09, E14, E15
       Depende de: ninguna
