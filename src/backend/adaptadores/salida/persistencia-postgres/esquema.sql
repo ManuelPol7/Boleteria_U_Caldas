@@ -89,6 +89,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_unico_pago_pendiente_reserva
   ON pagos (reserva_id)
   WHERE estado = 'pendiente';
 
+CREATE UNIQUE INDEX IF NOT EXISTS idx_unico_pago_pasarela_referencia
+  ON pagos (pasarela_id, referencia_externa)
+  WHERE referencia_externa IS NOT NULL;
+
 CREATE INDEX IF NOT EXISTS idx_pagos_reserva_estado
   ON pagos (reserva_id, estado, fecha_registro);
 

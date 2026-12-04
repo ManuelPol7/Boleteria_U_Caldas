@@ -4,6 +4,7 @@ import { Pool } from 'pg';
 import { ControladorHTTPComprador } from '../adaptadores/entrada/http/controlador-comprador';
 import { ControladorHTTPOrganizador } from '../adaptadores/entrada/http/controlador-organizador';
 import { ControladorRelojDemo } from '../adaptadores/entrada/http/controlador-reloj-demo';
+import { ControladorWebhookPasarela } from '../adaptadores/entrada/http/controlador-webhook';
 import { TRADUCTOR_ERRORES_HTTP_POR_DEFECTO } from '../adaptadores/entrada/http/traductor-errores-http';
 import { GestorTransaccionesPostgres } from '../adaptadores/salida/persistencia-postgres/gestor-transacciones-postgres';
 import { RepositorioEventosPostgres } from '../adaptadores/salida/persistencia-postgres/repositorio-eventos-postgres';
@@ -13,11 +14,13 @@ import { AdaptadorMensajeriaArchivo } from '../adaptadores/salida/mensajeria/ada
 import { AdaptadorMensajeriaConsola } from '../adaptadores/salida/mensajeria/adaptador-mensajeria-consola';
 import { AdaptadorPasarelaA } from '../adaptadores/salida/pasarelas/adaptador-pasarela-a';
 import { AdaptadorPasarelaB } from '../adaptadores/salida/pasarelas/adaptador-pasarela-b';
+import { CatalogoPasarelas } from '../adaptadores/salida/pasarelas/catalogo-pasarelas';
 import { AdaptadorGeneradorBoletaQR } from '../adaptadores/salida/qr/adaptador-generador-boleta-qr';
 import { AdaptadorRelojControlable } from '../adaptadores/salida/reloj/adaptador-reloj-controlable';
 import { AdaptadorRelojSistema } from '../adaptadores/salida/reloj/adaptador-reloj-sistema';
 import { ControlRelojDemo } from '../adaptadores/salida/reloj/control-reloj-demo';
 import { AdaptadorSIASimulado } from '../adaptadores/salida/sia/adaptador-sia-simulado';
+import { ConfirmarPagoAsincronoUseCase } from '../nucleo/casos-uso/confirmar-pago-asincrono';
 import { ConsultarBoleteriaUseCase } from '../nucleo/casos-uso/consultar-boleteria';
 import { GestionEventosUseCase } from '../nucleo/casos-uso/gestion-eventos';
 import { PagarReservaUseCase } from '../nucleo/casos-uso/pagar-reserva';
@@ -30,6 +33,7 @@ import {
   RegistroPoliticasDescuento,
   ResolvedorPoliticaDescuento,
 } from '../nucleo/dominio/politica-descuento';
+import { PuertoConfirmarPagoAsincrono } from '../nucleo/puertos/entrada/puerto-confirmar-pago-asincrono';
 import { PuertoConsultaBoleteria } from '../nucleo/puertos/entrada/puerto-consulta-boleteria';
 import { PuertoGestionEventos } from '../nucleo/puertos/entrada/puerto-gestion-eventos';
 import { PuertoPagarReserva } from '../nucleo/puertos/entrada/puerto-pagar-reserva';
@@ -183,10 +187,10 @@ export class ContenedorComposicion {
       resolvedorPoliticaDescuento,
     });
 
-    const pasarelaPago: PuertoPasarelaPago =
-      configuracion.pasarelaActiva === 'pasarela_a'
-        ? new AdaptadorPasarelaA()
-        : new AdaptadorPasarelaB();
+    const pasarelaPago: PuertoPasarelaPago = new CatalogoPasarelas(
+      configuracion.pasarelaActiva,
+      [new AdaptadorPasarelaA(), new AdaptadorPasarelaB()]
+    );
     const mensajeria: PuertoMensajeria =
       configuracion.mensajeriaActiva === 'consola'
         ? new AdaptadorMensajeriaConsola()
@@ -205,6 +209,18 @@ export class ContenedorComposicion {
       generadorCodigo,
       generadorQR,
     });
+
+    const confirmarPagoAsincronoUseCase: PuertoConfirmarPagoAsincrono =
+      new ConfirmarPagoAsincronoUseCase({
+        repositorioPagosYBoletas,
+        repositorioReservas,
+        gestorTransacciones,
+        reloj,
+        pasarelaPago,
+        mensajeria,
+        generadorCodigo,
+        generadorQR,
+      });
 
     const servidor = Fastify({ logger: true });
     await servidor.register(cors, {
@@ -241,6 +257,12 @@ export class ContenedorComposicion {
       TRADUCTOR_ERRORES_HTTP_POR_DEFECTO
     );
     controladorComprador.registrarRutas(servidor);
+
+    const controladorWebhook = new ControladorWebhookPasarela(
+      confirmarPagoAsincronoUseCase,
+      TRADUCTOR_ERRORES_HTTP_POR_DEFECTO
+    );
+    controladorWebhook.registrarRutas(servidor);
 
     if (controlRelojDemo !== null) {
       const controladorReloj = new ControladorRelojDemo(controlRelojDemo);

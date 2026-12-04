@@ -1,10 +1,12 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { SimuladorWebhookDemo } from '../componentes/SimuladorWebhookDemo';
 import {
   ErrorAPI,
   iniciarPagoReserva,
   obtenerResumenPagoReserva,
   PagoReservaSalidaDTO,
+  ResultadoConfirmacionAsincronaDTO,
   ResultadoPagoSimulado,
   ResumenPagoReservaSalidaDTO,
 } from '../servicios/api';
@@ -123,6 +125,26 @@ export function PagarReserva({ revisionReloj }: PropiedadesPagarReserva) {
     }
   }
 
+  const [resultadoWebhook, setResultadoWebhook] =
+    useState<ResultadoConfirmacionAsincronaDTO | null>(null);
+
+  async function manejarResolucionWebhook(resultado: ResultadoConfirmacionAsincronaDTO) {
+    setResultadoWebhook(resultado);
+    setResultadoPago((actual) =>
+      actual === null
+        ? null
+        : {
+            ...actual,
+            estadoPago: resultado.estadoPago,
+            boletas: resultado.boletasEmitidas,
+          }
+    );
+    if (resumen) {
+      const resumenActualizado = await obtenerResumenPagoReserva(resumen.codigoReserva);
+      setResumen(resumenActualizado);
+    }
+  }
+
   const pagoBloqueado =
     resumen?.estadoReserva !== 'vigente' ||
     resultadoPago?.estadoPago === 'pendiente' ||
@@ -204,6 +226,25 @@ export function PagarReserva({ revisionReloj }: PropiedadesPagarReserva) {
         <section className="tarjeta">
           <h3>Pago pendiente</h3>
           <p>El cobro está pendiente. Nuevos intentos quedan bloqueados.</p>
+          {resultadoPago.referenciaExterna && (
+            <SimuladorWebhookDemo
+              pasarelaInicial={resultadoPago.pasarelaId}
+              referenciaInicial={resultadoPago.referenciaExterna}
+              titulo="Simular respuesta asíncrona para este pago pendiente"
+              alResolverWebhook={(resultado) => void manejarResolucionWebhook(resultado)}
+            />
+          )}
+        </section>
+      )}
+
+      {resultadoWebhook?.reembolsoEjecutado && (
+        <section className="mensaje-error">
+          <h3>Reembolso automático ejecutado</h3>
+          <p>
+            El pago fue reembolsado por {resultadoWebhook.pasarelaId} (motivo:{' '}
+            {resultadoWebhook.motivoReembolso}). Estado de la reserva:{' '}
+            {resultadoWebhook.estadoReserva}.
+          </p>
         </section>
       )}
 

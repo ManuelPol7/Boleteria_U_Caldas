@@ -28,4 +28,22 @@ export interface RepositorioPagosYBoletas {
 
   /** Consulta las boletas emitidas asociadas a una reserva. */
   listarBoletasPorReserva(reservaId: number): Promise<Boleta[]>;
+
+  /**
+   * Localiza un pago por (pasarelaId, referenciaExterna) sin bloquear, para resolver su reserva
+   * antes de tomar los bloqueos en orden canónico (CU-06, ADR-005). Retorna null si no existe.
+   */
+  buscarPagoPorPasarelaYReferencia(
+    pasarelaId: string,
+    referenciaExterna: string
+  ): Promise<Pago | null>;
+
+  /** Obtiene y bloquea el pago por (pasarelaId, referenciaExterna) con la cadena ya bloqueada. */
+  buscarPagoPorPasarelaYReferenciaParaActualizar(
+    pasarelaId: string,
+    referenciaExterna: string
+  ): Promise<Pago | null>;
+
+  /** Persiste la transición aprobado → reembolsado de un pago. */
+  actualizarPagoReembolsado(pago: Pago): Promise<Pago>;
 }

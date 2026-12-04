@@ -156,6 +156,45 @@ export class Pago {
     this._estado = 'rechazado';
   }
 
+  /** Verifica que el pago fue cobrado por la pasarela indicada (S-09). */
+  public perteneceAPasarela(pasarelaId: string): boolean {
+    return typeof pasarelaId === 'string' && this.pasarelaId === pasarelaId.trim();
+  }
+
+  /** Un pago ya resuelto (no pendiente) debe atenderse de forma idempotente (CU-06). */
+  public estaResuelto(): boolean {
+    return this._estado !== 'pendiente';
+  }
+
+  /** Confirmación asíncrona 'aprobado' sobre un pago pendiente con referencia ya registrada. */
+  public confirmarAprobacionAsincrona(): void {
+    this.aprobar(this.exigirReferenciaRegistrada());
+  }
+
+  /** Confirmación asíncrona 'rechazado' sobre un pago pendiente con referencia ya registrada. */
+  public confirmarRechazoAsincrono(): void {
+    this.rechazar(this.exigirReferenciaRegistrada());
+  }
+
+  /** Cadena pendiente → aprobado → reembolsado (01-logica.md). */
+  public marcarReembolsado(): void {
+    if (this._estado !== 'aprobado') {
+      throw new ErrorConflictoDominio(
+        'Solo un pago aprobado puede pasar al estado reembolsado.'
+      );
+    }
+    this._estado = 'reembolsado';
+  }
+
+  private exigirReferenciaRegistrada(): string {
+    if (this._referenciaExterna === null) {
+      throw new ErrorDominio(
+        'El pago no tiene referencia externa registrada para confirmarse de forma asíncrona.'
+      );
+    }
+    return this._referenciaExterna;
+  }
+
   private validarTransicionDesdePendiente(referenciaExterna: string): void {
     if (this._estado !== 'pendiente') {
       throw new ErrorConflictoDominio(
