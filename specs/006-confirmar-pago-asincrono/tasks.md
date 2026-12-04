@@ -10,7 +10,7 @@
       Escenarios: "Registrar un rechazo asíncrono con la reserva aún vigente y desbloquear el reintento de pago", "Registrar un rechazo asíncrono cuando la reserva ya superó su tiempo de expiración", "Confirmar un pago aprobado tardío cuando la reserva ya venció pero aún hay cupo disponible y el evento no ha iniciado", "Reembolsar automáticamente un pago aprobado tardío cuando ya no hay cupo suficiente en la localidad", "Reembolsar automáticamente un pago aprobado recibido en o después de la hora de inicio del evento", "Reembolsar automáticamente un pago aprobado tardío cuando el mismo comprador ya superaría el tope de boletas o de descuento en el evento", "Procesar confirmación asíncrona recibida después de que el organizador canceló el evento"
       Depende de: ninguna
 
-- [ ] T-03 Puerto primario PuertoConfirmarPagoAsincrono y DTO explícitos de entrada y salida
+- [x] T-03 Puerto primario PuertoConfirmarPagoAsincrono y DTO explícitos de entrada y salida
       Archivos: src/backend/nucleo/puertos/entrada/puerto-confirmar-pago-asincrono.ts
       Escenarios: "Confirmar un pago aprobado dentro del plazo de vigencia y antes del inicio del evento", "Registrar un rechazo asíncrono con la reserva aún vigente y desbloquear el reintento de pago", "Ignorar de forma idempotente notificaciones asíncronas duplicadas sobre pagos ya resueltos", "Disparar la confirmación asíncrona desde los controles de demostración de la interfaz web en cualquier modo de reloj"
       Depende de: T-01, T-02
