@@ -5,7 +5,7 @@
       Escenarios: "Confirmar un pago aprobado dentro del plazo de vigencia y antes del inicio del evento", "Registrar un rechazo asíncrono con la reserva aún vigente y desbloquear el reintento de pago", "Reembolsar automáticamente un pago aprobado tardío cuando ya no hay cupo suficiente en la localidad", "Procesar confirmación asíncrona recibida después de que el organizador canceló el evento", "Ignorar de forma idempotente notificaciones asíncronas duplicadas sobre pagos ya resueltos", "Rechazar notificaciones asíncronas con referencia externa inexistente o pasarela no coincidente", "EAC-06 Impedir cobros duplicados mientras el pago permanece pendiente de confirmación asíncrona"
       Depende de: ninguna
 
-- [ ] T-02 Reglas de vencimiento, preservación de cancelación y reactivación tardía en entidad Reserva
+- [x] T-02 Reglas de vencimiento, preservación de cancelación y reactivación tardía en entidad Reserva
       Archivos: src/backend/nucleo/dominio/reserva.ts
       Escenarios: "Registrar un rechazo asíncrono con la reserva aún vigente y desbloquear el reintento de pago", "Registrar un rechazo asíncrono cuando la reserva ya superó su tiempo de expiración", "Confirmar un pago aprobado tardío cuando la reserva ya venció pero aún hay cupo disponible y el evento no ha iniciado", "Reembolsar automáticamente un pago aprobado tardío cuando ya no hay cupo suficiente en la localidad", "Reembolsar automáticamente un pago aprobado recibido en o después de la hora de inicio del evento", "Reembolsar automáticamente un pago aprobado tardío cuando el mismo comprador ya superaría el tope de boletas o de descuento en el evento", "Procesar confirmación asíncrona recibida después de que el organizador canceló el evento"
       Depende de: ninguna

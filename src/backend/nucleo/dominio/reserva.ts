@@ -36,6 +36,22 @@ export interface DatosNuevaReservaVigente {
   readonly politicaDescuento: PoliticaDescuento;
 }
 
+export type MotivoReembolsoAutomatico =
+  | 'evento_cancelado'
+  | 'evento_iniciado'
+  | 'sin_cupo'
+  | 'tope_comprador';
+
+export interface ContextoConfirmacionAprobada {
+  readonly boletasOcupadasEnLocalidad: number;
+  readonly boletasAcumuladasComprador: number;
+  readonly yaUsoDescuentoComprador: boolean;
+}
+
+export type ResultadoConfirmacionAprobada =
+  | { readonly accion: 'pagar' }
+  | { readonly accion: 'reembolsar'; readonly motivo: MotivoReembolsoAutomatico };
+
 export interface DatosReservaPersistida {
   readonly id: number;
   readonly codigo: string;
@@ -365,5 +381,83 @@ export class Reserva {
       );
     }
     this._estado = 'vencida';
+  }
+
+  public estaCancelada(): boolean {
+    return this._estado === 'cancelada';
+  }
+
+  /**
+   * Rechazo asíncrono (CU-06): conserva 'vigente' mientras no expire, pasa a 'vencida' si ya expiró
+   * y preserva 'cancelada' y 'vencida' sin cambios.
+   */
+  public registrarRechazoAsincrono(ahora: Date): void {
+    if (this._estado === 'vigente' && this.estaExpirada(ahora)) {
+      this.marcarComoVencida();
+    }
+  }
+
+  /**
+   * Evalúa (sin mutar) qué hacer con una confirmación asíncrona 'aprobado' (CU-06, RN-02, EAC-02).
+   * `contexto` debe excluir las boletas de esta misma reserva cuando esta ya expiró o venció.
+   */
+  public evaluarConfirmacionAprobada(
+    ahora: Date,
+    evento: Evento,
+    contexto: ContextoConfirmacionAprobada
+  ): ResultadoConfirmacionAprobada {
+    validarFechaInstante(
+      ahora,
+      'Se requiere una fecha y hora actual válida para evaluar la confirmación del pago.'
+    );
+    if (!(evento instanceof Evento)) {
+      throw new ErrorDominio('Se requiere el evento asociado a la reserva para confirmar el pago.');
+    }
+
+    if (this._estado === 'cancelada' || !evento.estaPublicado()) {
+      return { accion: 'reembolsar', motivo: 'evento_cancelado' };
+    }
+    if (this._estado === 'pagada') {
+      throw new ErrorConflictoDominio('La reserva ya fue pagada.');
+    }
+    if (evento.estaVentaCerrada(ahora)) {
+      return { accion: 'reembolsar', motivo: 'evento_iniciado' };
+    }
+    if (this._estado === 'vigente' && !this.estaExpirada(ahora)) {
+      return { accion: 'pagar' };
+    }
+
+    const localidad = evento.buscarLocalidadPorId(this.localidadId);
+    if (localidad.calcularCupoDisponible(contexto.boletasOcupadasEnLocalidad) < this.cantidadBoletas) {
+      return { accion: 'reembolsar', motivo: 'sin_cupo' };
+    }
+
+    const superaTopeBoletas =
+      contexto.boletasAcumuladasComprador + this.cantidadBoletas >
+      Evento.MAX_BOLETAS_POR_COMPRADOR_EVENTO;
+    const superaTopeDescuento =
+      this.tieneDescuentoAplicado() && contexto.yaUsoDescuentoComprador;
+    if (superaTopeBoletas || superaTopeDescuento) {
+      return { accion: 'reembolsar', motivo: 'tope_comprador' };
+    }
+
+    return { accion: 'pagar' };
+  }
+
+  /** Confirma el pago: 'vigente' o 'vencida' (reactivación tardía) pasan a 'pagada'. */
+  public confirmarPagoAsincrono(): void {
+    if (this._estado !== 'vigente' && this._estado !== 'vencida') {
+      throw new ErrorConflictoDominio(
+        'Solo una reserva vigente o vencida puede confirmarse como pagada de forma asíncrona.'
+      );
+    }
+    this._estado = 'pagada';
+  }
+
+  /** Tras un reembolso automático: 'vigente' queda 'vencida'; 'vencida' y 'cancelada' se preservan. */
+  public registrarReembolsoAutomatico(): void {
+    if (this._estado === 'vigente') {
+      this._estado = 'vencida';
+    }
   }
 }
