@@ -5,6 +5,22 @@ import { Evento } from './evento';
 /** Ciclo de vida de la reserva temporal de boletas (Glosario, 01-logica.md). */
 export type EstadoReserva = 'vigente' | 'pagada' | 'vencida' | 'cancelada';
 
+export type MotivoPagoDeshabilitado =
+  | 'pagada'
+  | 'cancelada'
+  | 'vencida'
+  | 'evento_no_publicado'
+  | 'venta_cerrada'
+  | 'pago_pendiente'
+  | 'pago_aprobado';
+
+export interface EvaluacionHabilitacionPago {
+  readonly estadoEfectivo: EstadoReserva;
+  readonly ventaCerrada: boolean;
+  readonly puedeIniciarPago: boolean;
+  readonly motivoPagoDeshabilitado: MotivoPagoDeshabilitado | null;
+}
+
 export const ESTADOS_RESERVA_VALIDOS: readonly EstadoReserva[] = [
   'vigente',
   'pagada',
@@ -318,6 +334,59 @@ export class Reserva {
       'Se requiere una fecha y hora actual válida para evaluar la expiración de la reserva.'
     );
     return this._estado === 'vigente' && this.expiraEn.getTime() <= ahora.getTime();
+  }
+
+  /** Obtiene el estado aplicable en este instante sin modificar la reserva persistida. */
+  public estadoEfectivo(ahora: Date): EstadoReserva {
+    return this.estaExpirada(ahora) ? 'vencida' : this._estado;
+  }
+
+  /** Evalúa si se puede iniciar un pago sin mutar la reserva ni depender del estado del pago previo. */
+  public evaluarHabilitacionPago(
+    ahora: Date,
+    evento: Evento,
+    existePagoPendiente: boolean,
+    existePagoAprobado: boolean
+  ): EvaluacionHabilitacionPago {
+    validarFechaInstante(
+      ahora,
+      'Se requiere una fecha y hora actual válida para evaluar la habilitación del pago.'
+    );
+    if (!(evento instanceof Evento)) {
+      throw new ErrorDominio('Se requiere el evento asociado a la reserva para evaluar el pago.');
+    }
+    if (typeof existePagoPendiente !== 'boolean' || typeof existePagoAprobado !== 'boolean') {
+      throw new ErrorDominio(
+        'Se requiere indicar si existe un pago pendiente y aprobado para evaluar el pago.'
+      );
+    }
+
+    const estadoEfectivo = this.estadoEfectivo(ahora);
+    const ventaCerrada = evento.estaVentaCerrada(ahora);
+    let motivoPagoDeshabilitado: MotivoPagoDeshabilitado | null = null;
+
+    if (estadoEfectivo === 'pagada') {
+      motivoPagoDeshabilitado = 'pagada';
+    } else if (estadoEfectivo === 'cancelada') {
+      motivoPagoDeshabilitado = 'cancelada';
+    } else if (estadoEfectivo === 'vencida') {
+      motivoPagoDeshabilitado = 'vencida';
+    } else if (!evento.estaPublicado()) {
+      motivoPagoDeshabilitado = 'evento_no_publicado';
+    } else if (ventaCerrada) {
+      motivoPagoDeshabilitado = 'venta_cerrada';
+    } else if (existePagoPendiente) {
+      motivoPagoDeshabilitado = 'pago_pendiente';
+    } else if (existePagoAprobado) {
+      motivoPagoDeshabilitado = 'pago_aprobado';
+    }
+
+    return {
+      estadoEfectivo,
+      ventaCerrada,
+      puedeIniciarPago: motivoPagoDeshabilitado === null,
+      motivoPagoDeshabilitado,
+    };
   }
 
   public tieneDescuentoAplicado(): boolean {

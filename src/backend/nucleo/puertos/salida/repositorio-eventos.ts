@@ -22,6 +22,9 @@ export interface RepositorioEventos
   extends LectorEventosPublicados,
     LectorEventosAdministracion,
     BloqueadorEventoParaActualizar {
+  /** Obtiene un evento y sus localidades sin adquirir bloqueos de escritura. */
+  buscarEventoPorId(id: number): Promise<Evento | null>;
+
   guardarEvento(evento: Evento): Promise<Evento>;
   actualizarEstadoEvento(evento: Evento): Promise<Evento>;
 }

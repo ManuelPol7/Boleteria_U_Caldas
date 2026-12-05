@@ -80,6 +80,76 @@ export class RepositorioReservasPostgres implements RepositorioReservasParaPago 
     this.gestorTransacciones = gestorTransacciones;
   }
 
+  public async buscarPorDocumentoYCodigo(
+    documento: string,
+    codigo: string
+  ): Promise<Reserva | null> {
+    const documentoNormalizado = typeof documento === 'string' ? documento.trim() : '';
+    const codigoNormalizado = typeof codigo === 'string' ? codigo.trim().toUpperCase() : '';
+    if (documentoNormalizado.length === 0 || codigoNormalizado.length === 0) {
+      return null;
+    }
+
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+    const resultado = await ejecutor.query<FilaReservaSQL>(
+      `SELECT
+         r.id,
+         r.codigo,
+         r.evento_id,
+         r.localidad_id,
+         r.comprador_id,
+         r.cantidad_boletas,
+         r.valor_total_cop,
+         r.descuento_aplicado_cop,
+         r.fecha_creacion,
+         r.expira_en,
+         r.estado
+       FROM reservas r
+       INNER JOIN compradores c ON c.id = r.comprador_id
+       WHERE c.documento = $1
+         AND UPPER(r.codigo) = $2`,
+      [documentoNormalizado, codigoNormalizado]
+    );
+
+    const filaReserva = resultado.rows[0];
+    return filaReserva === undefined ? null : mapearFilaAReserva(filaReserva);
+  }
+
+  public async listarPorDocumentoYCorreo(
+    documento: string,
+    correo: string
+  ): Promise<Reserva[]> {
+    const documentoNormalizado = typeof documento === 'string' ? documento.trim() : '';
+    const correoNormalizado = typeof correo === 'string' ? correo.trim().toLowerCase() : '';
+    if (documentoNormalizado.length === 0 || correoNormalizado.length === 0) {
+      return [];
+    }
+
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+    const resultado = await ejecutor.query<FilaReservaSQL>(
+      `SELECT
+         r.id,
+         r.codigo,
+         r.evento_id,
+         r.localidad_id,
+         r.comprador_id,
+         r.cantidad_boletas,
+         r.valor_total_cop,
+         r.descuento_aplicado_cop,
+         r.fecha_creacion,
+         r.expira_en,
+         r.estado
+       FROM reservas r
+       INNER JOIN compradores c ON c.id = r.comprador_id
+       WHERE c.documento = $1
+         AND LOWER(c.correo) = $2
+       ORDER BY r.fecha_creacion DESC, r.id DESC`,
+      [documentoNormalizado, correoNormalizado]
+    );
+
+    return resultado.rows.map((fila) => mapearFilaAReserva(fila));
+  }
+
   public async buscarReservaPorCodigoParaPago(codigo: string): Promise<Reserva | null> {
     const contexto = await this.buscarContextoReservaPorCodigoParaPago(codigo);
     return contexto === null ? null : contexto.reserva;

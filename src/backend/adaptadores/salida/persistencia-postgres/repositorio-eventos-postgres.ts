@@ -92,6 +92,34 @@ export class RepositorioEventosPostgres implements RepositorioEventos {
     return mapearFilasAEvento(filaEvento, resultadoLocalidades.rows);
   }
 
+  public async buscarEventoPorId(id: number): Promise<Evento | null> {
+    if (!Number.isInteger(id) || id <= 0 || id > MAX_ID_ENTERO_POSTGRES) {
+      return null;
+    }
+
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+    const resultadoEvento = await ejecutor.query<FilaEventoSQL>(
+      `SELECT id, nombre, fecha, hora_inicio, lugar, estado
+       FROM eventos
+       WHERE id = $1`,
+      [id]
+    );
+    const filaEvento = resultadoEvento.rows[0];
+    if (filaEvento === undefined) {
+      return null;
+    }
+
+    const resultadoLocalidades = await ejecutor.query<FilaLocalidadSQL>(
+      `SELECT id, evento_id, nombre, aforo, precio_cop
+       FROM localidades
+       WHERE evento_id = $1
+       ORDER BY id ASC`,
+      [filaEvento.id]
+    );
+
+    return mapearFilasAEvento(filaEvento, resultadoLocalidades.rows);
+  }
+
   public async actualizarEstadoEvento(evento: Evento): Promise<Evento> {
     const parametros = mapearEventoAParametrosActualizacionEstado(evento);
     const ejecutor = this.gestorTransacciones.obtenerEjecutor();

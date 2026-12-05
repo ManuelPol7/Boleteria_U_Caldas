@@ -36,6 +36,16 @@ export interface DatosCompradorPersistido extends DatosNuevoComprador {
   readonly id: number;
 }
 
+export interface CriteriosConsultaComprador {
+  readonly documento: string;
+  readonly correo?: string;
+}
+
+export interface CriteriosConsultaCompradorNormalizados {
+  readonly documento: string;
+  readonly correo?: string;
+}
+
 function contarDigitos(texto: string): number {
   let conteo = 0;
   for (const caracter of texto) {
@@ -104,7 +114,7 @@ export class Comprador {
     if (
       documentoLimpio.length === 0 ||
       correoLimpio.length === 0 ||
-      !PATRON_CORREO_VALIDO.test(correoLimpio) ||
+      !Comprador.esCorreoValido(correoLimpio) ||
       celularLimpio.length === 0 ||
       !PATRON_CELULAR_VALIDO.test(celularLimpio) ||
       contarDigitos(celularLimpio) < MIN_DIGITOS_CELULAR
@@ -154,5 +164,43 @@ export class Comprador {
       tipoPublico: datos.tipoPublico,
       consentimientoDatos: datos.consentimientoDatos,
     });
+  }
+
+  public static esCorreoValido(correo: string): boolean {
+    return typeof correo === 'string' && PATRON_CORREO_VALIDO.test(correo.trim());
+  }
+
+  public static enmascararCorreo(correo: string): string {
+    const correoLimpio = typeof correo === 'string' ? correo.trim() : '';
+    if (!Comprador.esCorreoValido(correoLimpio)) {
+      throw new ErrorDominio('Se requiere un correo válido para proteger los datos del comprador.');
+    }
+
+    const [usuario, dominio] = correoLimpio.split('@');
+    const inicialUsuario = Array.from(usuario ?? '')[0] ?? '';
+    return `${inicialUsuario}***@${dominio ?? ''}`;
+  }
+
+  /** Normaliza los datos usados para localizar reservas sin alterar el comprador persistido. */
+  public static normalizarCriteriosConsulta(
+    criterios: CriteriosConsultaComprador
+  ): CriteriosConsultaCompradorNormalizados {
+    if (!criterios || typeof criterios !== 'object') {
+      throw new ErrorDominio('Se requieren criterios válidos para consultar las reservas.');
+    }
+
+    const documento =
+      typeof criterios.documento === 'string' ? criterios.documento.trim() : '';
+    const correo =
+      typeof criterios.correo === 'string'
+        ? criterios.correo.trim().toLowerCase()
+        : undefined;
+
+    return correo === undefined ? { documento } : { documento, correo };
+  }
+
+  /** Devuelve la inicial del usuario y el dominio, ocultando el resto del correo. */
+  public correoEnmascarado(): string {
+    return Comprador.enmascararCorreo(this.correo);
   }
 }

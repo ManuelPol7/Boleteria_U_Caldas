@@ -144,6 +144,9 @@ export class ContenedorComposicion {
     const repositorioReservas = new RepositorioReservasPostgres(gestorTransacciones);
     const repositorioPagosYBoletas = new RepositorioPagosYBoletasPostgres(gestorTransacciones);
     const puertoSIA = new AdaptadorSIASimulado();
+    const generadorBoletaQR = new AdaptadorGeneradorBoletaQR();
+    const generadorCodigo: PuertoGeneradorCodigo = generadorBoletaQR;
+    const generadorQR: PuertoGeneradorQR = generadorBoletaQR;
 
     let reloj: PuertoReloj;
     let controlRelojDemo: ControlRelojDemo | null = null;
@@ -166,6 +169,8 @@ export class ContenedorComposicion {
       repositorioEventos,
       repositorioReservas,
       reloj,
+      repositorioPagosYBoletas,
+      generadorQR,
     });
     const politicaEstudiante = new PoliticaDescuentoEstudiante();
     const politicaEgresado = new PoliticaDescuentoEgresado();
@@ -196,10 +201,6 @@ export class ContenedorComposicion {
       configuracion.mensajeriaActiva === 'consola'
         ? new AdaptadorMensajeriaConsola()
         : new AdaptadorMensajeriaArchivo(configuracion.rutaArchivoMensajeria);
-    const generadorBoletaQR = new AdaptadorGeneradorBoletaQR();
-    const generadorCodigo: PuertoGeneradorCodigo = generadorBoletaQR;
-    const generadorQR: PuertoGeneradorQR = generadorBoletaQR;
-
     const pagarReservaUseCase: PuertoPagarReserva = new PagarReservaUseCase({
       bloqueadorReservas: repositorioReservas,
       repositorioPagosYBoletas,
