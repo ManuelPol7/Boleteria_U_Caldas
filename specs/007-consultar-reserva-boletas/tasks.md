@@ -24,7 +24,7 @@ Nombres de escenarios abreviados de `spec.md`:
       Escenarios: E04, E05, E06, E07, E08, E09, E14, E15
       Depende de: ninguna
 
-- [ ] T-02 Normalización de criterios de consulta y correo enmascarado en Comprador
+- [x] T-02 Normalización de criterios de consulta y correo enmascarado en Comprador
       Archivos: src/backend/nucleo/dominio/comprador.ts
       Escenarios: E01, E02, E03, E10, E12
       Depende de: ninguna

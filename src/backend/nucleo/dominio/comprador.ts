@@ -36,6 +36,16 @@ export interface DatosCompradorPersistido extends DatosNuevoComprador {
   readonly id: number;
 }
 
+export interface CriteriosConsultaComprador {
+  readonly documento: string;
+  readonly correo?: string;
+}
+
+export interface CriteriosConsultaCompradorNormalizados {
+  readonly documento: string;
+  readonly correo?: string;
+}
+
 function contarDigitos(texto: string): number {
   let conteo = 0;
   for (const caracter of texto) {
@@ -154,5 +164,30 @@ export class Comprador {
       tipoPublico: datos.tipoPublico,
       consentimientoDatos: datos.consentimientoDatos,
     });
+  }
+
+  /** Normaliza los datos usados para localizar reservas sin alterar el comprador persistido. */
+  public static normalizarCriteriosConsulta(
+    criterios: CriteriosConsultaComprador
+  ): CriteriosConsultaCompradorNormalizados {
+    if (!criterios || typeof criterios !== 'object') {
+      throw new ErrorDominio('Se requieren criterios válidos para consultar las reservas.');
+    }
+
+    const documento =
+      typeof criterios.documento === 'string' ? criterios.documento.trim() : '';
+    const correo =
+      typeof criterios.correo === 'string'
+        ? criterios.correo.trim().toLowerCase()
+        : undefined;
+
+    return correo === undefined ? { documento } : { documento, correo };
+  }
+
+  /** Devuelve la inicial del usuario y el dominio, ocultando el resto del correo. */
+  public correoEnmascarado(): string {
+    const [usuario, dominio] = this.correo.split('@');
+    const inicialUsuario = Array.from(usuario ?? '')[0] ?? '';
+    return `${inicialUsuario}***@${dominio ?? ''}`;
   }
 }
