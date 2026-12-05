@@ -79,7 +79,7 @@ Nombres de escenarios abreviados de `spec.md`:
       Escenarios: E01, E02, E04, E05, E06, E07, E08, E09, E10, E11, E12, E13, E15
       Depende de: T-11
 
-- [ ] T-13 Navegación a la consulta y refresco tras cambiar el reloj demo en App
+- [x] T-13 Navegación a la consulta y refresco tras cambiar el reloj demo en App
       Archivos: src/frontend/src/App.tsx
       Escenarios: E14
       Depende de: T-12
