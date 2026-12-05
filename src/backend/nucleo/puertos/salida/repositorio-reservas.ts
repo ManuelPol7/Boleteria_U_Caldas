@@ -95,17 +95,15 @@ export interface EscrituraReservas {
 export interface RepositorioReservas
   extends ConsultaOcupacionReservas,
     EscrituraReservas {
-  /** Se vuelve obligatorio al implementar las consultas por titular en T-07. */
-  buscarPorDocumentoYCodigo?(
+  buscarPorDocumentoYCodigo(
     documento: string,
     codigo: string
   ): Promise<Reserva | null>;
 
   /**
    * Lista las reservas del titular en orden descendente de fecha de creación.
-   * Se vuelve obligatorio al implementar las consultas por titular en T-07.
    */
-  listarPorDocumentoYCorreo?(
+  listarPorDocumentoYCorreo(
     documento: string,
     correo: string
   ): Promise<Reserva[]>;

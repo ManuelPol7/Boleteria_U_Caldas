@@ -49,7 +49,7 @@ Nombres de escenarios abreviados de `spec.md`:
       Escenarios: E01, E02, E03, E04, E05, E06, E07, E08, E09, E10, E11, E12, E13, E14, E15
       Depende de: T-01, T-02, T-03, T-04, T-05
 
-- [ ] T-07 Consultas SQL parametrizadas de búsqueda de reservas por titular en PostgreSQL
+- [x] T-07 Consultas SQL parametrizadas de búsqueda de reservas por titular en PostgreSQL
       Archivos: src/backend/adaptadores/salida/persistencia-postgres/repositorio-reservas-postgres.ts, src/backend/adaptadores/salida/persistencia-postgres/esquema.sql
       Escenarios: E01, E02, E03, E10, E11
       Depende de: T-04
