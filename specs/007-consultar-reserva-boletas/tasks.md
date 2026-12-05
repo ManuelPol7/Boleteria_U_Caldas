@@ -74,7 +74,7 @@ Nombres de escenarios abreviados de `spec.md`:
       Escenarios: E01, E02, E03, E11, E12
       Depende de: T-09
 
-- [ ] T-12 Pantalla PaginaConsultaReserva con boletas, QR, avisos y enlace a reintento de pago
+- [x] T-12 Pantalla PaginaConsultaReserva con boletas, QR, avisos y enlace a reintento de pago
       Archivos: src/frontend/src/paginas/PaginaConsultaReserva.tsx, src/frontend/src/estilos.css
       Escenarios: E01, E02, E04, E05, E06, E07, E08, E09, E10, E11, E12, E13, E15
       Depende de: T-11
