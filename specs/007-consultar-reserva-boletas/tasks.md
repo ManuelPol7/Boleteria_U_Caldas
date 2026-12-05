@@ -69,7 +69,7 @@ Nombres de escenarios abreviados de `spec.md`:
       Escenarios: E01, E13, E14
       Depende de: T-06, T-07, T-08, T-09
 
-- [ ] T-11 Cliente consultarReservas en el servicio API del frontend
+- [x] T-11 Cliente consultarReservas en el servicio API del frontend
       Archivos: src/frontend/src/servicios/api.ts
       Escenarios: E01, E02, E03, E11, E12
       Depende de: T-09
