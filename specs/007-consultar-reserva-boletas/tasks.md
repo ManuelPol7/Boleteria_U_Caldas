@@ -84,7 +84,7 @@ Nombres de escenarios abreviados de `spec.md`:
       Escenarios: E14
       Depende de: T-12
 
-- [ ] T-14 Validación funcional y arquitectónica extremo a extremo de la spec 007
+- [X] T-14 Validación funcional y arquitectónica extremo a extremo de la spec 007
       Archivos: specs/007-consultar-reserva-boletas/validacion.md
       Escenarios: E01, E02, E03, E04, E05, E06, E07, E08, E09, E10, E11, E12, E13, E14, E15
       Depende de: T-10, T-13
