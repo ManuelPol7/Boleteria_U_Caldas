@@ -64,7 +64,7 @@ Nombres de escenarios abreviados de `spec.md`:
       Escenarios: E01, E02, E03, E10, E11, E12
       Depende de: T-03
 
-- [ ] T-10 Ensamblaje de dependencias de consulta (repositorios, reloj, generador QR) en ContenedorComposicion
+- [x] T-10 Ensamblaje de dependencias de consulta (repositorios, reloj, generador QR) en ContenedorComposicion
       Archivos: src/backend/configuracion/contenedor.ts
       Escenarios: E01, E13, E14
       Depende de: T-06, T-07, T-08, T-09
