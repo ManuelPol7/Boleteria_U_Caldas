@@ -29,7 +29,7 @@ Nombres de escenarios abreviados de `spec.md`:
       Escenarios: E01, E02, E03, E10, E12
       Depende de: ninguna
 
-- [ ] T-03 Operación consultarReservasComprador y DTO explícitos en PuertoConsultaBoleteria
+- [x] T-03 Operación consultarReservasComprador y DTO explícitos en PuertoConsultaBoleteria
       Archivos: src/backend/nucleo/puertos/entrada/puerto-consulta-boleteria.ts
       Escenarios: E01, E02, E03, E04, E05, E09, E13
       Depende de: T-01, T-02
