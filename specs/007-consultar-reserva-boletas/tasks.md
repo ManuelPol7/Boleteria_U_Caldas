@@ -34,7 +34,7 @@ Nombres de escenarios abreviados de `spec.md`:
       Escenarios: E01, E02, E03, E04, E05, E09, E13
       Depende de: T-01, T-02
 
-- [ ] T-04 Búsquedas por documento + código y por documento + correo en RepositorioReservas
+- [x] T-04 Búsquedas por documento + código y por documento + correo en RepositorioReservas
       Archivos: src/backend/nucleo/puertos/salida/repositorio-reservas.ts
       Escenarios: E01, E02, E03, E10, E11
       Depende de: ninguna

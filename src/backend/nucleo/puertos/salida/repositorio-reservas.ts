@@ -94,7 +94,22 @@ export interface EscrituraReservas {
 /** Puerto secundario para consultar ocupación y persistir reservas con control transaccional. */
 export interface RepositorioReservas
   extends ConsultaOcupacionReservas,
-    EscrituraReservas {}
+    EscrituraReservas {
+  /** Se vuelve obligatorio al implementar las consultas por titular en T-07. */
+  buscarPorDocumentoYCodigo?(
+    documento: string,
+    codigo: string
+  ): Promise<Reserva | null>;
+
+  /**
+   * Lista las reservas del titular en orden descendente de fecha de creación.
+   * Se vuelve obligatorio al implementar las consultas por titular en T-07.
+   */
+  listarPorDocumentoYCorreo?(
+    documento: string,
+    correo: string
+  ): Promise<Reserva[]>;
+}
 
 /** Puerto compuesto que agrega el bloqueo requerido por el flujo de pago (ISP). */
 export interface RepositorioReservasParaPago
