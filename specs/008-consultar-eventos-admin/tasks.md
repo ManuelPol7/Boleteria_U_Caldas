@@ -45,7 +45,7 @@
       Escenarios: "Listar en administración los eventos en estado borrador, publicado y cancelado en orden cronológico con sus localidades en orden de registro", "Mostrar por localidad el aforo, las boletas pagadas y las reservas vigentes no expiradas", "Desempatar por identificador de registro cuando dos eventos coinciden en fecha y hora de inicio", "Mostrar lista vacía cuando no existen eventos registrados", "Mostrar ceros en una localidad sin reservas ni boletas pagadas sin omitirla", "Mantener listado un evento publicado cuya hora de inicio ya llegó o pasó", "No contar reservas canceladas en un evento cancelado", "Consultar sin modificar el estado de reservas ni de eventos", "Mantener coherencia entre el desglose administrativo y el cupo disponible de la cartelera", "No exponer datos personales de compradores en la consulta administrativa", "EAC-03 Reflejar de inmediato en la consulta administrativa el vencimiento de reservas adelantando el reloj controlable sin espera en tiempo real"
       Depende de: T-08
 
-- [ ] T-10 Validación funcional y arquitectónica extremo a extremo de la spec 008
+- [x] T-10 Validación funcional y arquitectónica extremo a extremo de la spec 008
       Archivos: specs/008-consultar-eventos-admin/validacion.md
       Escenarios: Todos los 11 escenarios de specs/008-consultar-eventos-admin/spec.md y verificación de reglas arquitectónicas (RT-02, RT-05, ADR-001..ADR-006)
       Depende de: T-09

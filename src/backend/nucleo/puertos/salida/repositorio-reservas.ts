@@ -113,7 +113,8 @@ export interface EscrituraReservas {
 /** Puerto secundario para consultar ocupación y persistir reservas con control transaccional. */
 export interface RepositorioReservas
   extends ConsultaOcupacionReservas,
-    EscrituraReservas {
+  ConsultaDesgloseReservas,
+  EscrituraReservas {
   buscarPorDocumentoYCodigo(
     documento: string,
     codigo: string
@@ -127,8 +128,6 @@ export interface RepositorioReservas
     correo: string
   ): Promise<Reserva[]>;
 }
-    ConsultaDesgloseReservas,
-    EscrituraReservas {}
 
 /** Puerto compuesto que agrega el bloqueo requerido por el flujo de pago (ISP). */
 export interface RepositorioReservasParaPago
