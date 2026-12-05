@@ -88,6 +88,71 @@ export interface ConsultarCarteleraSalidaDTO {
   mensaje: string | null;
 }
 
+export interface ConsultarReservaEntradaDTO {
+  readonly documento: string;
+  readonly codigoReserva?: string;
+  readonly correo?: string;
+}
+
+export type MotivoPagoDeshabilitado =
+  | 'pagada'
+  | 'cancelada'
+  | 'vencida'
+  | 'evento_no_publicado'
+  | 'venta_cerrada'
+  | 'pago_pendiente'
+  | 'pago_aprobado';
+
+export interface BoletaConsultadaDTO {
+  readonly codigoUnico: string;
+  readonly precioPagadoCOP: number;
+  readonly esTarifaPreferencial: boolean;
+  readonly estado: 'emitida' | 'anulada';
+  readonly qrDataUrl: string | null;
+}
+
+export interface EventoReservaConsultadaDTO {
+  readonly nombre: string;
+  readonly fecha: string;
+  readonly horaInicio: string;
+  readonly lugar: string;
+  readonly estado: EstadoEvento;
+}
+
+export interface UltimoPagoConsultadoDTO {
+  readonly estado: EstadoPago;
+  readonly montoCOP: number;
+}
+
+export interface ReservaConsultadaDTO {
+  readonly codigo: string;
+  readonly estado: EstadoReserva;
+  readonly evento: EventoReservaConsultadaDTO;
+  readonly localidad: string;
+  readonly cantidadBoletas: number;
+  readonly descuentoAplicadoCOP: number;
+  readonly valorTotalCOP: number;
+  readonly expiraEn: string;
+  readonly fechaCreacion: string;
+  readonly ultimoPago: UltimoPagoConsultadoDTO | null;
+  readonly ventaCerrada: boolean;
+  readonly puedeIniciarPago: boolean;
+  readonly motivoPagoDeshabilitado: MotivoPagoDeshabilitado | null;
+  readonly boletas: readonly BoletaConsultadaDTO[];
+}
+
+export interface CompradorConsultadoDTO {
+  readonly documento: string;
+  readonly correoEnmascarado: string;
+}
+
+export interface ConsultarReservaSalidaDTO {
+  readonly encontrado: boolean;
+  readonly mensaje: string | null;
+  readonly comprador: CompradorConsultadoDTO | null;
+  readonly reservas: readonly ReservaConsultadaDTO[];
+}
+
 export type TipoPublico = 'ESTUDIANTE' | 'EGRESADO' | 'AMBOS' | 'EXTERNO';
 export type EstadoReserva = 'vigente' | 'pagada' | 'vencida' | 'cancelada';
 
@@ -179,6 +244,17 @@ async function manejarRespuesta<T>(respuesta: Response): Promise<T> {
 export async function obtenerCartelera(): Promise<ConsultarCarteleraSalidaDTO> {
   const respuesta = await fetch(`${URL_BASE_API}/api/cartelera`);
   return manejarRespuesta<ConsultarCarteleraSalidaDTO>(respuesta);
+}
+
+export async function consultarReservas(
+  consulta: ConsultarReservaEntradaDTO
+): Promise<ConsultarReservaSalidaDTO> {
+  const respuesta = await fetch(`${URL_BASE_API}/api/reservas/consulta`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(consulta),
+  });
+  return manejarRespuesta<ConsultarReservaSalidaDTO>(respuesta);
 }
 
 export async function crearReserva(

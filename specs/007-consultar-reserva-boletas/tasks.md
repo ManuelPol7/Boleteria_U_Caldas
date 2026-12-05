@@ -19,72 +19,72 @@ Nombres de escenarios abreviados de `spec.md`:
 - **E14** EAC-03 Vencimiento y cierre de venta con reloj controlable
 - **E15** EAC-06 Pago bloqueado con pago pendiente, 0 cobros duplicados
 
-- [ ] T-01 Estado efectivo y regla de habilitación de pago en la entidad Reserva
+- [x] T-01 Estado efectivo y regla de habilitación de pago en la entidad Reserva
       Archivos: src/backend/nucleo/dominio/reserva.ts
       Escenarios: E04, E05, E06, E07, E08, E09, E14, E15
       Depende de: ninguna
 
-- [ ] T-02 Normalización de criterios de consulta y correo enmascarado en Comprador
+- [x] T-02 Normalización de criterios de consulta y correo enmascarado en Comprador
       Archivos: src/backend/nucleo/dominio/comprador.ts
       Escenarios: E01, E02, E03, E10, E12
       Depende de: ninguna
 
-- [ ] T-03 Operación consultarReservasComprador y DTO explícitos en PuertoConsultaBoleteria
+- [x] T-03 Operación consultarReservasComprador y DTO explícitos en PuertoConsultaBoleteria
       Archivos: src/backend/nucleo/puertos/entrada/puerto-consulta-boleteria.ts
       Escenarios: E01, E02, E03, E04, E05, E09, E13
       Depende de: T-01, T-02
 
-- [ ] T-04 Búsquedas por documento + código y por documento + correo en RepositorioReservas
+- [x] T-04 Búsquedas por documento + código y por documento + correo en RepositorioReservas
       Archivos: src/backend/nucleo/puertos/salida/repositorio-reservas.ts
       Escenarios: E01, E02, E03, E10, E11
       Depende de: ninguna
 
-- [ ] T-05 Listado de pagos y boletas por reservas en RepositorioPagosYBoletas
+- [x] T-05 Listado de pagos y boletas por reservas en RepositorioPagosYBoletas
       Archivos: src/backend/nucleo/puertos/salida/repositorio-pagos-y-boletas.ts
       Escenarios: E01, E04, E05, E07, E09, E13
       Depende de: ninguna
 
-- [ ] T-06 Caso de uso consultarReservasComprador en ConsultarBoleteriaUseCase
+- [x] T-06 Caso de uso consultarReservasComprador en ConsultarBoleteriaUseCase
       Archivos: src/backend/nucleo/casos-uso/consultar-boleteria.ts
       Escenarios: E01, E02, E03, E04, E05, E06, E07, E08, E09, E10, E11, E12, E13, E14, E15
       Depende de: T-01, T-02, T-03, T-04, T-05
 
-- [ ] T-07 Consultas SQL parametrizadas de búsqueda de reservas por titular en PostgreSQL
+- [x] T-07 Consultas SQL parametrizadas de búsqueda de reservas por titular en PostgreSQL
       Archivos: src/backend/adaptadores/salida/persistencia-postgres/repositorio-reservas-postgres.ts, src/backend/adaptadores/salida/persistencia-postgres/esquema.sql
       Escenarios: E01, E02, E03, E10, E11
       Depende de: T-04
 
-- [ ] T-08 Lectura de pagos y boletas por reservas en PostgreSQL con mapeador
+- [x] T-08 Lectura de pagos y boletas por reservas en PostgreSQL con mapeador
       Archivos: src/backend/adaptadores/salida/persistencia-postgres/repositorio-pagos-y-boletas-postgres.ts, src/backend/adaptadores/salida/persistencia-postgres/mapeador-pago-boleta.ts
       Escenarios: E01, E04, E05, E07, E09, E13
       Depende de: T-05
 
-- [ ] T-09 Endpoint POST /api/reservas/consulta en ControladorHTTPComprador con mapeo 200/400/404
+- [x] T-09 Endpoint POST /api/reservas/consulta en ControladorHTTPComprador con mapeo 200/400/404
       Archivos: src/backend/adaptadores/entrada/http/controlador-comprador.ts, src/backend/adaptadores/entrada/http/traductor-errores-http.ts
       Escenarios: E01, E02, E03, E10, E11, E12
       Depende de: T-03
 
-- [ ] T-10 Ensamblaje de dependencias de consulta (repositorios, reloj, generador QR) en ContenedorComposicion
+- [x] T-10 Ensamblaje de dependencias de consulta (repositorios, reloj, generador QR) en ContenedorComposicion
       Archivos: src/backend/configuracion/contenedor.ts
       Escenarios: E01, E13, E14
       Depende de: T-06, T-07, T-08, T-09
 
-- [ ] T-11 Cliente consultarReservas en el servicio API del frontend
+- [x] T-11 Cliente consultarReservas en el servicio API del frontend
       Archivos: src/frontend/src/servicios/api.ts
       Escenarios: E01, E02, E03, E11, E12
       Depende de: T-09
 
-- [ ] T-12 Pantalla PaginaConsultaReserva con boletas, QR, avisos y enlace a reintento de pago
+- [x] T-12 Pantalla PaginaConsultaReserva con boletas, QR, avisos y enlace a reintento de pago
       Archivos: src/frontend/src/paginas/PaginaConsultaReserva.tsx, src/frontend/src/estilos.css
       Escenarios: E01, E02, E04, E05, E06, E07, E08, E09, E10, E11, E12, E13, E15
       Depende de: T-11
 
-- [ ] T-13 Navegación a la consulta y refresco tras cambiar el reloj demo en App
+- [x] T-13 Navegación a la consulta y refresco tras cambiar el reloj demo en App
       Archivos: src/frontend/src/App.tsx
       Escenarios: E14
       Depende de: T-12
 
-- [ ] T-14 Validación funcional y arquitectónica extremo a extremo de la spec 007
+- [X] T-14 Validación funcional y arquitectónica extremo a extremo de la spec 007
       Archivos: specs/007-consultar-reserva-boletas/validacion.md
       Escenarios: E01, E02, E03, E04, E05, E06, E07, E08, E09, E10, E11, E12, E13, E14, E15
       Depende de: T-10, T-13
