@@ -161,6 +161,7 @@ export class ContenedorComposicion {
 
     const gestionEventosUseCase: PuertoGestionEventos = new GestionEventosUseCase({
       repositorioEventos,
+      repositorioReservas,
       gestorTransacciones,
       reloj,
     });

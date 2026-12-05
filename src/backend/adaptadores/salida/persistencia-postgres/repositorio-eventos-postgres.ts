@@ -174,4 +174,29 @@ export class RepositorioEventosPostgres implements RepositorioEventos {
 
     return mapearFilasAEventos(resultadoEventos.rows, resultadoLocalidades.rows);
   }
+
+  public async listarTodosLosEventos(): Promise<Evento[]> {
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+
+    const resultadoEventos = await ejecutor.query<FilaEventoSQL>(
+      `SELECT id, nombre, fecha, hora_inicio, lugar, estado
+       FROM eventos
+       ORDER BY fecha ASC, hora_inicio ASC, id ASC`
+    );
+
+    if (resultadoEventos.rows.length === 0) {
+      return [];
+    }
+
+    const eventoIds = resultadoEventos.rows.map((fila) => Number(fila.id));
+    const resultadoLocalidades = await ejecutor.query<FilaLocalidadSQL>(
+      `SELECT id, evento_id, nombre, aforo, precio_cop
+       FROM localidades
+       WHERE evento_id = ANY($1::int[])
+       ORDER BY evento_id ASC, id ASC`,
+      [eventoIds]
+    );
+
+    return mapearFilasAEventos(resultadoEventos.rows, resultadoLocalidades.rows);
+  }
 }

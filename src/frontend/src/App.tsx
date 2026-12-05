@@ -33,10 +33,9 @@ export default function App() {
           <Route path="/pagar" element={<PagarReserva revisionReloj={revisionReloj} />} />
           <Route path="/pagar/:codigo" element={<PagarReserva revisionReloj={revisionReloj} />} />
           <Route
-            path="/consultar"
-            element={<PaginaConsultaReserva revisionReloj={revisionReloj} />}
+            path="/organizador"
+            element={<PaginaOrganizador revisionReloj={revisionReloj} />}
           />
-          <Route path="/organizador" element={<PaginaOrganizador />} />
         </Routes>
         <SimuladorWebhookDemo titulo="Control de demostración: simular webhook de pasarela" />
       </main>

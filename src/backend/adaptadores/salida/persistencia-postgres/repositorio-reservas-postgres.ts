@@ -4,6 +4,7 @@ import { ErrorDominio } from '../../../nucleo/dominio/errores';
 import { Reserva } from '../../../nucleo/dominio/reserva';
 import {
   ContextoReservaParaPago,
+  DesgloseReservasLocalidad,
   RepositorioReservasParaPago,
   ReservaGuardadaResultado,
   ResumenCompradorEvento,
@@ -28,6 +29,13 @@ import {
 interface FilaOcupacionLocalidadSQL {
   localidad_id: number;
   boletas_ocupadas: string | number;
+}
+
+interface FilaDesgloseLocalidadSQL {
+  localidad_id: number;
+  boletas_pagadas: string | number;
+  reservas_vigentes: string | number;
+  boletas_en_reservas_vigentes: string | number;
 }
 
 interface FilaConteoOcupacionSQL {
@@ -362,6 +370,44 @@ export class RepositorioReservasPostgres implements RepositorioReservasParaPago 
     }
 
     return ocupacion;
+  }
+
+  public async contarDesgloseReservasPorLocalidades(
+    localidadIds: readonly number[],
+    ahora: Date
+  ): Promise<Map<number, DesgloseReservasLocalidad>> {
+    const desglose = new Map<number, DesgloseReservasLocalidad>();
+    if (localidadIds.length === 0) {
+      return desglose;
+    }
+
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+    const resultado = await ejecutor.query<FilaDesgloseLocalidadSQL>(
+      `SELECT
+         localidad_id,
+         COALESCE(SUM(cantidad_boletas) FILTER (WHERE estado = 'pagada'), 0)
+           AS boletas_pagadas,
+         COUNT(*) FILTER (WHERE estado = 'vigente' AND expira_en > $2)
+           AS reservas_vigentes,
+         COALESCE(
+           SUM(cantidad_boletas) FILTER (WHERE estado = 'vigente' AND expira_en > $2),
+           0
+         ) AS boletas_en_reservas_vigentes
+       FROM reservas
+       WHERE localidad_id = ANY($1::int[])
+       GROUP BY localidad_id`,
+      [[...localidadIds], ahora]
+    );
+
+    for (const fila of resultado.rows) {
+      desglose.set(Number(fila.localidad_id), {
+        boletasPagadas: Number(fila.boletas_pagadas),
+        reservasVigentes: Number(fila.reservas_vigentes),
+        boletasEnReservasVigentes: Number(fila.boletas_en_reservas_vigentes),
+      });
+    }
+
+    return desglose;
   }
 
   public async vencerReservasExpiradasPorEvento(eventoId: number, ahora: Date): Promise<number> {
