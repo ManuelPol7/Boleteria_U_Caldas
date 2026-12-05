@@ -59,7 +59,7 @@ Nombres de escenarios abreviados de `spec.md`:
       Escenarios: E01, E04, E05, E07, E09, E13
       Depende de: T-05
 
-- [ ] T-09 Endpoint POST /api/reservas/consulta en ControladorHTTPComprador con mapeo 200/400/404
+- [x] T-09 Endpoint POST /api/reservas/consulta en ControladorHTTPComprador con mapeo 200/400/404
       Archivos: src/backend/adaptadores/entrada/http/controlador-comprador.ts, src/backend/adaptadores/entrada/http/traductor-errores-http.ts
       Escenarios: E01, E02, E03, E10, E11, E12
       Depende de: T-03

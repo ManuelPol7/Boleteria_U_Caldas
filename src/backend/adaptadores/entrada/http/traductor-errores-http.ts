@@ -26,6 +26,13 @@ export class TraductorErroresHTTP {
       mensaje: error.message,
     };
   }
+
+  public traducirNoEncontrado(mensaje: string): RespuestaErrorHTTP {
+    return {
+      statusCode: 404,
+      mensaje,
+    };
+  }
 }
 
 export const TRADUCTOR_ERRORES_HTTP_POR_DEFECTO = new TraductorErroresHTTP([

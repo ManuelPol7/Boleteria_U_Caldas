@@ -1,5 +1,8 @@
 import { FastifyInstance } from 'fastify';
-import { PuertoConsultaBoleteria } from '../../../nucleo/puertos/entrada/puerto-consulta-boleteria';
+import {
+  ConsultarReservaEntradaDTO,
+  PuertoConsultaBoleteria,
+} from '../../../nucleo/puertos/entrada/puerto-consulta-boleteria';
 import {
   PuertoReservarBoletas,
   ReservarBoletasEntradaDTO,
@@ -59,6 +62,19 @@ const esquemaPagarReserva = {
   },
 } as const;
 
+const esquemaConsultarReservas = {
+  body: {
+    type: 'object',
+    required: ['documento'],
+    additionalProperties: false,
+    properties: {
+      documento: { type: 'string' },
+      codigoReserva: { type: 'string' },
+      correo: { type: 'string' },
+    },
+  },
+} as const;
+
 /** Adaptador HTTP primario para las rutas públicas y transaccionales del comprador. */
 export class ControladorHTTPComprador {
   private readonly consultaBoleteria: PuertoConsultaBoleteria;
@@ -83,6 +99,42 @@ export class ControladorHTTPComprador {
       const cartelera = await this.consultaBoleteria.consultarCartelera({});
       return respuesta.code(200).send(cartelera);
     });
+
+    servidor.post<{ Body: ConsultarReservaEntradaDTO }>(
+      '/api/reservas/consulta',
+      {
+        schema: esquemaConsultarReservas,
+        attachValidation: true,
+      },
+      async (solicitud, respuesta) => {
+        if (solicitud.validationError) {
+          return respuesta.code(400).send({
+            mensaje: 'Formato de solicitud inválido: verifique el documento y los criterios de consulta.',
+          });
+        }
+
+        try {
+          const resultado = await this.consultaBoleteria.consultarReservasComprador(
+            solicitud.body
+          );
+          if (!resultado.encontrado) {
+            if (resultado.mensaje === null) {
+              throw new Error('La consulta sin resultados debe incluir un mensaje.');
+            }
+            const traduccion = this.traductorErrores.traducirNoEncontrado(resultado.mensaje);
+            return respuesta.code(traduccion.statusCode).send({ mensaje: traduccion.mensaje });
+          }
+
+          return respuesta.code(200).send(resultado);
+        } catch (error: unknown) {
+          const traduccion = this.traductorErrores.traducir(error);
+          if (traduccion !== null) {
+            return respuesta.code(traduccion.statusCode).send({ mensaje: traduccion.mensaje });
+          }
+          throw error;
+        }
+      }
+    );
 
     servidor.post<{ Body: ReservarBoletasEntradaDTO }>(
       '/api/reservas',
