@@ -8,11 +8,9 @@ export interface ResultadoPagoYBoletasGuardados {
 
 /** Contrato de lectura y escritura de pagos y boletas dentro de una transacción (ISP). */
 export interface RepositorioPagosYBoletas {
-  /** Se vuelve obligatorio al implementar las lecturas agrupadas en T-08. */
-  listarPagosPorReservas?(reservaIds: readonly number[]): Promise<Pago[]>;
+  listarPagosPorReservas(reservaIds: readonly number[]): Promise<Pago[]>;
 
-  /** Se vuelve obligatorio al implementar las lecturas agrupadas en T-08. */
-  listarBoletasPorReservas?(reservaIds: readonly number[]): Promise<Boleta[]>;
+  listarBoletasPorReservas(reservaIds: readonly number[]): Promise<Boleta[]>;
 
   /** Obtiene y bloquea todos los pagos de una reserva para impedir intentos simultáneos. */
   listarPagosPorReservaParaActualizar(reservaId: number): Promise<Pago[]>;

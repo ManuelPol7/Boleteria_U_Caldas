@@ -54,7 +54,7 @@ Nombres de escenarios abreviados de `spec.md`:
       Escenarios: E01, E02, E03, E10, E11
       Depende de: T-04
 
-- [ ] T-08 Lectura de pagos y boletas por reservas en PostgreSQL con mapeador
+- [x] T-08 Lectura de pagos y boletas por reservas en PostgreSQL con mapeador
       Archivos: src/backend/adaptadores/salida/persistencia-postgres/repositorio-pagos-y-boletas-postgres.ts, src/backend/adaptadores/salida/persistencia-postgres/mapeador-pago-boleta.ts
       Escenarios: E01, E04, E05, E07, E09, E13
       Depende de: T-05

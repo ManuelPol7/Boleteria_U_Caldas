@@ -51,6 +51,40 @@ export class RepositorioPagosYBoletasPostgres implements RepositorioPagosYBoleta
     this.gestorTransacciones = gestorTransacciones;
   }
 
+  public async listarPagosPorReservas(reservaIds: readonly number[]): Promise<Pago[]> {
+    if (reservaIds.length === 0) {
+      return [];
+    }
+
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+    const resultado = await ejecutor.query<FilaPagoSQL>(
+      `SELECT ${COLUMNAS_PAGO}
+       FROM pagos
+       WHERE reserva_id = ANY($1::int[])
+       ORDER BY reserva_id ASC, fecha_registro ASC, id ASC`,
+      [[...reservaIds]]
+    );
+
+    return resultado.rows.map((fila) => mapearFilaAPago(fila));
+  }
+
+  public async listarBoletasPorReservas(reservaIds: readonly number[]): Promise<Boleta[]> {
+    if (reservaIds.length === 0) {
+      return [];
+    }
+
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+    const resultado = await ejecutor.query<FilaBoletaSQL>(
+      `SELECT ${COLUMNAS_BOLETA}
+       FROM boletas
+       WHERE reserva_id = ANY($1::int[])
+       ORDER BY reserva_id ASC, id ASC`,
+      [[...reservaIds]]
+    );
+
+    return resultado.rows.map((fila) => mapearFilaABoleta(fila));
+  }
+
   public async listarPagosPorReservaParaActualizar(reservaId: number): Promise<Pago[]> {
     this.exigirTransaccion('El bloqueo de pagos requiere una transacción activa.');
     const ejecutor = this.gestorTransacciones.obtenerEjecutor();
