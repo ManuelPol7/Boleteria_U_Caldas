@@ -69,6 +69,25 @@ export interface ConsultaOcupacionReservas {
   ): Promise<Map<number, number>>;
 }
 
+/** Desglose de ocupación de una localidad separando boletas pagadas de reservas vigentes. */
+export interface DesgloseReservasLocalidad {
+  readonly boletasPagadas: number;
+  readonly reservasVigentes: number;
+  readonly boletasEnReservasVigentes: number;
+}
+
+/** Contrato segregado de solo lectura para el desglose administrativo de ocupación (ISP). */
+export interface ConsultaDesgloseReservas {
+  /**
+   * Retorna, por cada identificador de localidad, el desglose entre boletas 'pagada'
+   * y reservas 'vigente' (no expiradas), para la consulta administrativa de eventos.
+   */
+  contarDesgloseReservasPorLocalidades(
+    localidadIds: readonly number[],
+    ahora: Date
+  ): Promise<Map<number, DesgloseReservasLocalidad>>;
+}
+
 /** Contrato segregado transaccional de reservas para vencimiento, validación y registro (ISP). */
 export interface EscrituraReservas {
   /** Marca como 'vencida' toda reserva 'vigente' del evento cuyo expiraEn <= ahora. */
@@ -94,6 +113,7 @@ export interface EscrituraReservas {
 /** Puerto secundario para consultar ocupación y persistir reservas con control transaccional. */
 export interface RepositorioReservas
   extends ConsultaOcupacionReservas,
+    ConsultaDesgloseReservas,
     EscrituraReservas {}
 
 /** Puerto compuesto que agrega el bloqueo requerido por el flujo de pago (ISP). */

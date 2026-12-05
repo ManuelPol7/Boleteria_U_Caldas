@@ -1,8 +1,10 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import {
+  ConsultarEventosAdministracionSalidaDTO,
   ErrorAPI,
   EventoPublicadoSalidaDTO,
   EventoRegistradoSalidaDTO,
+  obtenerEventosAdministracion,
   publicarEvento,
   registrarEventoEnBorrador,
 } from '../servicios/api';
@@ -27,7 +29,12 @@ function crearLocalidadVacia(): FilaLocalidad {
 // - Muestra las localidades de los eventos creados/publicados estrictamente en solo lectura
 //   (sin controles para modificar, agregar ni eliminar localidades).
 // Las invariantes reales residen en src/backend/nucleo/ (ADR-001, ADR-003).
-export function PaginaOrganizador() {
+interface PropiedadesPaginaOrganizador {
+  /** Cambia cuando el reloj de demostración se fija o se adelanta, para volver a consultar de inmediato (EAC-03). */
+  revisionReloj: number;
+}
+
+export function PaginaOrganizador({ revisionReloj }: PropiedadesPaginaOrganizador) {
   const [nombre, setNombre] = useState('');
   const [fecha, setFecha] = useState('');
   const [horaInicio, setHoraInicio] = useState('');
@@ -39,6 +46,12 @@ export function PaginaOrganizador() {
   const [mensajeRegistro, setMensajeRegistro] = useState<string | null>(null);
 
   const [eventosGestionados, setEventosGestionados] = useState<EventoVistaOrganizador[]>([]);
+
+  const [eventosAdministracion, setEventosAdministracion] =
+    useState<ConsultarEventosAdministracionSalidaDTO | null>(null);
+  const [cargandoAdministracion, setCargandoAdministracion] = useState(true);
+  const [errorAdministracion, setErrorAdministracion] = useState<string | null>(null);
+  const [revisionAdministracion, setRevisionAdministracion] = useState(0);
   const [identificadorPublicar, setIdentificadorPublicar] = useState('');
   const [idPublicando, setIdPublicando] = useState<string | null>(null);
   const [errorPublicacion, setErrorPublicacion] = useState<string | null>(null);
@@ -80,6 +93,39 @@ export function PaginaOrganizador() {
     });
   }
 
+  useEffect(() => {
+    let cancelado = false;
+
+    async function cargarEventosAdministracion() {
+      setCargandoAdministracion(true);
+      setErrorAdministracion(null);
+      try {
+        const resultado = await obtenerEventosAdministracion();
+        if (!cancelado) {
+          setEventosAdministracion(resultado);
+        }
+      } catch (err) {
+        if (!cancelado) {
+          setEventosAdministracion(null);
+          setErrorAdministracion(
+            err instanceof ErrorAPI
+              ? err.message
+              : 'No se pudo conectar con el servidor. Verifique que el backend esté en ejecución.'
+          );
+        }
+      } finally {
+        if (!cancelado) {
+          setCargandoAdministracion(false);
+        }
+      }
+    }
+
+    void cargarEventosAdministracion();
+    return () => {
+      cancelado = true;
+    };
+  }, [revisionReloj, revisionAdministracion]);
+
   async function manejarEnvioRegistro(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     setErrorRegistro(null);
@@ -103,6 +149,7 @@ export function PaginaOrganizador() {
         `Evento #${resultado.id} «${resultado.nombre}» registrado en estado ${resultado.estado}.`
       );
       limpiarFormularioParaNuevoEvento();
+      setRevisionAdministracion((actual) => actual + 1);
     } catch (err) {
       setErrorRegistro(
         err instanceof ErrorAPI
@@ -129,6 +176,7 @@ export function PaginaOrganizador() {
       if (identificadorPublicar.trim() === clave) {
         setIdentificadorPublicar('');
       }
+      setRevisionAdministracion((actual) => actual + 1);
     } catch (err) {
       setErrorPublicacion(
         err instanceof ErrorAPI
@@ -148,6 +196,61 @@ export function PaginaOrganizador() {
   return (
     <div>
       <h2>Gestión de eventos (Organizador)</h2>
+
+      <section aria-labelledby="titulo-eventos-registrados">
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '0.75rem',
+            flexWrap: 'wrap',
+          }}
+        >
+          <h3 id="titulo-eventos-registrados">Eventos registrados</h3>
+          <button
+            type="button"
+            className="boton boton-secundario"
+            onClick={() => setRevisionAdministracion((actual) => actual + 1)}
+            disabled={cargandoAdministracion}
+          >
+            Actualizar
+          </button>
+        </div>
+
+        {cargandoAdministracion && <p>Consultando eventos registrados…</p>}
+        {errorAdministracion && <div className="mensaje-error">{errorAdministracion}</div>}
+
+        {!cargandoAdministracion &&
+          !errorAdministracion &&
+          eventosAdministracion &&
+          eventosAdministracion.eventos.length === 0 && (
+            <p>{eventosAdministracion.mensaje ?? 'No hay eventos registrados.'}</p>
+          )}
+
+        {!cargandoAdministracion &&
+          !errorAdministracion &&
+          eventosAdministracion?.eventos.map((evento) => (
+            <article className="tarjeta" key={evento.id}>
+              <strong>
+                #{evento.id} — {evento.nombre}
+              </strong>
+              <div style={{ fontSize: '0.9rem', marginTop: '0.25rem' }}>
+                {evento.fecha} · {evento.horaInicio} (America/Bogota) · {evento.lugar} · Estado:{' '}
+                <strong>{evento.estado}</strong>
+              </div>
+              <ul style={{ marginTop: '0.6rem' }}>
+                {evento.localidades.map((localidad) => (
+                  <li key={localidad.id}>
+                    {localidad.nombre} — aforo {localidad.aforo} — boletas pagadas{' '}
+                    {localidad.boletasPagadas} — reservas vigentes {localidad.reservasVigentes}{' '}
+                    ({localidad.boletasEnReservasVigentes} boletas)
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+      </section>
 
       <section aria-labelledby="titulo-publicar-evento">
         <h3 id="titulo-publicar-evento">Publicar evento</h3>
