@@ -44,7 +44,7 @@ Nombres de escenarios abreviados de `spec.md`:
       Escenarios: E01, E04, E05, E07, E09, E13
       Depende de: ninguna
 
-- [ ] T-06 Caso de uso consultarReservasComprador en ConsultarBoleteriaUseCase
+- [x] T-06 Caso de uso consultarReservasComprador en ConsultarBoleteriaUseCase
       Archivos: src/backend/nucleo/casos-uso/consultar-boleteria.ts
       Escenarios: E01, E02, E03, E04, E05, E06, E07, E08, E09, E10, E11, E12, E13, E14, E15
       Depende de: T-01, T-02, T-03, T-04, T-05

@@ -98,8 +98,7 @@ export interface PuertoConsultaBoleteria {
     consulta: ConsultarCarteleraEntradaDTO
   ): Promise<ConsultarCarteleraSalidaDTO>;
 
-  /** Se vuelve obligatorio al implementar la consulta de reservas en T-06. */
-  consultarReservasComprador?(
+  consultarReservasComprador(
     consulta: ConsultarReservaEntradaDTO
   ): Promise<ConsultarReservaSalidaDTO>;
 }
