@@ -102,7 +102,7 @@ Cada tarea produce un commit atómico en la rama `docs/cu09-cancelar-evento`.
   - Escenarios: 1, 6, 7
   - Depende de: T-11
 
-- [ ] **T-13 — Validación manual escenario por escenario**
+- [x] **T-13 — Validación manual escenario por escenario**
   - Archivos: `specs/009-cancelar-evento/validacion.md`
   - Ejecutar cada uno de los 12 escenarios de `spec.md` contra la aplicación levantada con la base de datos local y registrar evidencia (capturas, logs de consola, respuestas HTTP) en `validacion.md`.
   - Verificar RT-02 (`grep -r` imports prohibidos en `nucleo/`), RT-05 (`grep -r 'new Date\|Date.now'` en `nucleo/`), RT-03 (TSC sin errores).
