@@ -9,7 +9,12 @@
 
 El flujo documentado en este registro -el arranque manual de [`AGENTS.md`](../AGENTS.md) y los seis prompts de `prompts/` (`0-arranque.md` a `5-validar.md`), las fases de la tabla de la sección 2 y los ejemplos de la sección 3- se ejecutó con **Claude (Claude Code / Cowork, Anthropic)**, que es el agente con el que se generó y revisó la evidencia citada en este documento (commits, `validacion.md`, actas de ceremonias). Cada integrante abrió sesiones independientes del agente para su propio bloque de trabajo (ver [`roles.md`](equipo/roles.md) y el balance de carga en `docs/ceremonias/*/planeacion.md`); no se compartió una única sesión entre integrantes.
 
-**Aclaración (06/12/2026, previa a la sustentación):** al preguntar en el equipo qué herramientas de IA usa cada integrante para el proyecto, se confirmó que, además de Claude, algunos compañeros también usan **Antigravity (con un modelo Gemini)** y **GitHub Copilot** en su flujo de trabajo individual. Al momento de escribir esto no se tiene el detalle de qué integrante usó cuál herramienta para qué tarea específica; esa asociación por persona debe quedar clara antes de la sustentación, dado que cada integrante responde en vivo por el código a su nombre (`R-06`, ver sección 4). La evidencia citada en las secciones 2 y 3 de este documento corresponde específicamente a sesiones de Claude; no se afirma que todo el código del repositorio se haya generado exclusivamente con esta herramienta.
+**Aclaración (06/12/2026, previa a la sustentación):** al preguntar en el equipo qué herramientas de IA usa cada integrante para el proyecto, se confirmó que, además de Claude, algunos compañeros también usan **Antigravity (con un modelo Gemini)** y **GitHub Copilot** en su flujo de trabajo individual. Esa asociación por persona debe quedar clara antes de la sustentación, dado que cada integrante responde en vivo por el código a su nombre (`R-06`, ver sección 4). La evidencia citada en las secciones 2 y 3 de este documento corresponde específicamente a sesiones de Claude; no se afirma que todo el código del repositorio se haya generado exclusivamente con esta herramienta.
+
+**Respuestas del equipo (en curso de recolección):**
+
+- **Jacobo Arroyave Ortiz:** Antigravity, y según la tarea también herramientas que describió como «Neón» y «un orquestador» (nombres tal como los reportó el 06/12/2026 por chat del equipo; pendiente de precisar a qué producto exacto se refiere cada una).
+- Resto del equipo (Manuel Hurtado, Camilo Niño, Manuel Portilla): respuesta pendiente al momento de escribir esto.
 
 ## 2. Fases en que se empleó
 
