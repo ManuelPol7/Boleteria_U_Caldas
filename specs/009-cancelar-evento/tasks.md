@@ -51,7 +51,7 @@ Cada tarea produce un commit atómico en la rama `docs/cu09-cancelar-evento`.
   - Escenarios: 3, 4, 10, 11
   - Depende de: —
 
-- [ ] **T-07 — Caso de uso: `cancelarEvento` en `GestionEventosUseCase`**
+- [x] **T-07 — Caso de uso: `cancelarEvento` en `GestionEventosUseCase`**
   - Archivos: `src/backend/nucleo/casos-uso/gestion-eventos.ts`
   - Implementar `cancelarEvento` con la lógica transaccional descrita en `plan.md` sección "Flujo":
     1. Abrir transacción, bloquear evento con `SELECT ... FOR UPDATE`, ejecutar `evento.cancelar()`.
