@@ -182,6 +182,11 @@ export class GestionEventosUseCase implements PuertoGestionEventos {
           }
 
           evento.cancelar();
+          const ahora = this.reloj.ahora();
+          // T-14: resuelve primero las reservas 'vigente' cuyo expiraEn ya venció pero que
+          // nadie había tocado todavía, para no cancelarlas ni notificarlas como si estuvieran
+          // activas (mismo criterio de vencimiento perezoso que ya aplican CU-04 y CU-06).
+          await this.repositorioReservas.vencerReservasExpiradasPorEvento(eventoId, ahora);
           const reservas = await this.repositorioReservas.obtenerReservasActivasPorEvento(eventoId);
           const reservasVigentes = reservas.filter((reserva) => reserva.estado === 'vigente');
           const reservasPagadas = reservas.filter((reserva) => reserva.estado === 'pagada');

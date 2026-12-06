@@ -133,3 +133,12 @@ Característica: Cancelar un evento
     Y la reserva "RES-2026-0913" cambia a "cancelada" evaluando su vigencia contra el reloj controlable
     Y la reserva "RES-2026-0914" cambia a "cancelada", su boleta cambia a "anulada" y se reembolsan 12000 COP por "pasarela_a"
     Y la consulta administrativa (CU-08) muestra 0 reservas vigentes y 0 boletas pagadas en el evento "Ciclo de Poesía"
+
+  Escenario: No cancelar ni notificar una reserva vigente cuyo vencimiento ya se cumplió aunque todavía nadie la haya marcado como vencida
+    Dado que la fecha y hora actual en Colombia (America/Bogota, UTC-5) es "2026-12-10 10:30"
+    Y existe el evento "Noche de Boleros" en estado "publicado" con fecha "2026-12-20", hora de inicio "20:00" (America/Bogota), lugar "Teatro 8 de Junio" y la localidad "General" (aforo 40, precio 15000 COP)
+    Y existe la reserva "RES-2026-0915" que conserva el estado "vigente" en la base de datos del comprador con documento "1054701300" por 2 boletas cuyo vencimiento "2026-12-10 10:10" ya se cumplió sin que ninguna operación previa la haya marcado todavía como "vencida"
+    Cuando el organizador solicita cancelar el evento "Noche de Boleros"
+    Entonces el evento "Noche de Boleros" cambia a estado "cancelado"
+    Y la reserva "RES-2026-0915" pasa a estado "vencida" sin pasar por "cancelada", aplicando el mismo criterio de vencimiento perezoso contra el reloj que ya usan CU-04 ("vencerReservasExpiradasPorEvento") y CU-06 ("contarBoletasOcupadasEnLocalidad", "evaluarConfirmacionAprobada")
+    Y el comprador de "RES-2026-0915" no recibe ninguna notificación de cancelación por tratarse de una reserva que ya no estaba activa
