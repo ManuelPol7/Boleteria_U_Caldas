@@ -1,48 +1,47 @@
 # Validación — CU-07 Consultar reserva y boletas
 
-**Fecha:** 2026-12-04
+**Fecha:** 2026-12-05 (America/Bogota)
 **Alcance:** validación funcional y arquitectónica de T-14 según `spec.md`, `plan.md` y `prompts/5-validar.md`.
 
 ## Evidencia y límites de ejecución
 
-- `npm run build` en la raíz: **PASS**, código de salida 0.
-- `Set-Location src\frontend; npm run build`: **PASS**, código de salida 0 (TypeScript y Vite).
-- La SPA ya estaba disponible en `http://localhost:5173` y el backend en `http://localhost:3000`; se verificó la navegación desde `/` hasta `/consultar` con el navegador.
-- La base PostgreSQL local estaba accesible mediante `pg`. Tras la limpieza de la prueba temporal, el inventario fue: 4 eventos, 4 localidades, 2 compradores, 4 reservas, 3 pagos y 3 boletas. No hay filas de prueba para los códigos fijos `RES-2026-0701` a `RES-2026-0712`; los datos existentes cubren solo parte de los estados.
-- Para comprobar el cierre por inicio se creó una reserva y un comprador sintéticos en un evento de prueba. Se eliminaron al finalizar: no quedaron pagos, boletas ni comprador de esa prueba. También se restauró el reloj controlable a `2026-12-04 19:41` (America/Bogota).
+- Se usó una base PostgreSQL aislada, `boleteria_cu07_validation_20261205_2125`, con fixtures sintéticos (`999999...`, `@example.test`) y el esquema del proyecto. No se usaron datos personales reales ni se modificó `boleteria_db`.
+- Se consultó el backend local (`http://127.0.0.1:3000`) y la pantalla `/consultar` del frontend (`http://127.0.0.1:5173/consultar`); los resultados anotados abajo provienen de respuestas HTTP, interfaz y consultas de verificación a la base aislada.
+- `npm run build`: **PASS**, TypeScript terminó con código 0.
+- `Set-Location src\frontend; npm run build`: **PASS**, TypeScript y Vite terminaron con código 0.
 - No se añadió una suite automatizada: el plan excluye esa suite por RT-08/DT-04 y dispone validación escenario por escenario en este archivo.
 
 ## Validación funcional
 
-| Escenario | Resultado | Evidencia |
+| Escenario | Resultado (Cumple o No cumple) | Evidencia |
 |---|---|---|
-| Consultar una reserva pagada y visualizar datos, pago aprobado y boletas con QR (E01) | Parcial | Una reserva existente respondió con pago aprobado y 2 boletas emitidas con QR; al repetir la consulta, las imágenes QR fueron idénticas. Los datos no corresponden a todos los montos y datos nominales fijados en el escenario de `spec.md`. |
-| Consultar todas las reservas por documento y correo, ordenadas de más reciente a más antigua (E02) | No verificado | Ninguno de los compradores disponibles tiene dos reservas; no se pudo comprobar el orden ni el listado de varias reservas de un mismo titular. |
-| Consultar con documento, código y correo, exigiendo coincidencia y normalizando espacios/mayúsculas (E03) | Cumple | Consulta real contra PostgreSQL con documento y correo rodeados de espacios, código en minúsculas y correo en mayúsculas: HTTP 200 y `encontrado=true`. Con el mismo código y correo distinto: HTTP 404. |
-| Reintentar un pago rechazado dentro de la vigencia (E04) | Cumple | Una reserva existente con último pago `rechazado` se consultó antes del inicio del evento y antes del vencimiento: HTTP 200, reserva `vigente` y `puedeIniciarPago=true`. |
-| Mantener bloqueado un nuevo pago mientras hay pago pendiente (E05) | No verificado | La base no tiene pagos `pendientes`; falta ese estado para comprobar la interfaz y el bloqueo. |
-| Mostrar una reserva vencida y deshabilitar el pago (E06) | Cumple | Se adelantó el reloj a después del vencimiento de una reserva vigente y se consultó sin modificarla: el API devolvió `estado=vencida` y `puedeIniciarPago=false`. El reloj se restauró. |
-| Mostrar una reserva vencida con pago reembolsado (E07) | No verificado | No hay pagos `reembolsados` en la base disponible. |
-| Bloquear el pago cuando el evento ya inició (E08) | Cumple | Con un evento que iniciaba a las 19:00, se creó una reserva a las 18:55 (vencía a las 19:05). Al consultar a las 19:00, API HTTP 200; la interfaz mostró `Vigente` y “La venta está cerrada por inicio del evento”, sin enlace “Pagar / Reintentar pago”. El pago a las 19:00 y a las 19:01 respondió HTTP 409, con 0 pagos y 0 boletas persistidos. Una nueva reserva a las 19:01 también respondió HTTP 409. |
-| Consultar evento cancelado y ocultar QR de boleta anulada (E09) | No verificado | No hay eventos cancelados ni boletas `anuladas` disponibles para comprobar este escenario. |
-| Rechazar consultas de terceros sin revelar datos del titular (E10) | Cumple | Se consultó una reserva existente con documento incorrecto, primero por código y luego por correo: ambas respuestas HTTP 404, mensaje genérico idéntico y sin documento, código ni correo del titular en el cuerpo. |
-| Informar ausencia de resultados para código/correo inexistentes (E11) | Cumple | Con el documento real de una reserva, código inexistente y correo no asociado: ambas consultas respondieron HTTP 404 con el mismo mensaje genérico. |
-| Rechazar criterios incompletos o inválidos (E12) | Cumple | API: documento omitido, documento vacío, sin código ni correo, y correo inválido respondieron HTTP 400. |
-| Verificar códigos únicos no consecutivos y QR determinista para cuatro boletas emitidas (EAC-04) | Parcial | Se observaron 3 boletas emitidas en los datos existentes. Los QR de una reserva con 2 boletas fueron idénticos entre consultas y los códigos observados fueron únicos; no se pudo evaluar el conjunto de 4 boletas del escenario. |
-| Reflejar vencimiento/cierre de venta al adelantar el reloj (EAC-03) | Parcial | El vencimiento efectivo de una reserva y el cierre de venta al inicio del evento se verificaron con el reloj controlable; la interfaz también volvió a solicitar datos al cambiarlo. No se reprodujo el conjunto exacto de dos reservas del escenario ni se verificó visualmente el estado vencido tras el refresco. |
-| Bloquear cobros duplicados durante un pago pendiente (EAC-06) | No verificado | No hay reserva ni pago `pendiente`; no se pudieron ejecutar los 20 intentos de cobro indicados por el escenario. |
+| E01 — Reserva pagada, datos del evento, pago y boletas con QR | Cumple | `POST /api/reservas/consulta` devolvió HTTP 200: `pagada`, total $45.000 COP, descuento $15.000, pago `aprobado`, dos boletas por $15.000 y $30.000, ambas con QR. La interfaz mostró correo `c***@example.test`; no mostró correo completo ni celular. |
+| E02 — Listar reservas por documento + correo y normalizar entradas | Cumple | En interfaz se consultó con documento rodeado de espacios y correo en mayúsculas/espacios. Orden observado: `RES-2026-0702B`, `RES-2026-0702A`; la primera muestra el enlace de pago y la segunda su QR. |
+| E03 — Exigir coincidencia de documento, código y correo | Cumple | API con documento/código rodeados de espacios y correo en mayúsculas: HTTP 200. Mismo documento/código con otro correo: HTTP 404. |
+| E04 — Permitir reintento de pago rechazado dentro del plazo | Cumple | Reloj demo a `2026-12-15 18:05`: interfaz para `RES-2026-0703` mostró estado `Vigente`, pago `Rechazado · $40.000 COP`, enlace de reintento y 0 boletas/QR. |
+| E05 — Bloquear otro pago mientras hay uno pendiente | Cumple | A las `18:06`, `RES-2026-0704` se mostró `Vigente`, pago pendiente, aviso “Hay un pago pendiente de confirmación; no inicie otro pago”, sin enlace de pago y con 0 boletas/QR. |
+| E06 — Mostrar vencimiento sin pago aprobado ni pendiente | Cumple | A las `18:11`, la interfaz mostró `RES-2026-0705` como `Vencida`, con aviso de vencimiento, sin enlace de pago ni boletas/QR. |
+| E07 — Reserva vencida con pago reembolsado | Cumple | Consulta de `RES-2026-0706`: estado vencido y pago `Reembolsado · $60.000 COP`; sin enlace de pago. La respuesta API confirmó 0 boletas/QR. |
+| E08 — Cerrar el pago al alcanzar el inicio del evento | Cumple | Con reloj demo en `2026-12-15 19:00`, la interfaz de `RES-2026-0707` mostró “La venta está cerrada por inicio del evento”, sin enlace de pago. Las solicitudes de pago al llegar al inicio respondieron HTTP 409, sin pagos ni boletas persistidos. |
+| E09 — Evento cancelado y QR oculto de boleta anulada | Cumple | La interfaz de `RES-2026-0708` mostró el evento cancelado y la boleta anulada con el aviso de QR no disponible; se verificaron 0 imágenes QR y ninguna opción de pago. |
+| E10 — Rechazar consulta de terceros sin filtrar datos | Cumple | API con documento ajeno, primero por código y luego por correo: HTTP 404 en ambos casos, mismo mensaje genérico, sin comprador ni reservas en las respuestas. |
+| E11 — Informar ausencia de reservas para código/correo no asociados | Cumple | API para código inexistente y correo no asociado: ambas respuestas HTTP 404 y mismo mensaje genérico. |
+| E12 — Rechazar criterios incompletos o inválidos | Cumple | Las tres entradas inválidas de `spec.md` respondieron HTTP 400. En interfaz, documento vacío con código mostró el mensaje “Debe ingresar el número de documento acompañado del código de reserva o de un correo electrónico válido.” |
+| EAC-04 — Códigos aleatorios únicos y QR determinista en cuatro boletas | Cumple | Flujo real de prueba: `POST /api/reservas` HTTP 201 para 4 boletas; pago simulado aprobado HTTP 200. La consulta devolvió 4 códigos hexadecimales de 32 caracteres (128 bits), todos únicos, 0 pares consecutivos y 4 QR. Dos consultas consecutivas devolvieron los mismos QR. El generador usa `randomBytes(16)` en `adaptador-generador-boleta-qr.ts:12`. |
+| EAC-03 — Vencimiento/cierre inmediato con reloj controlable | Cumple | En la interfaz se adelantó el reloj directamente a `18:00` para `RES-2026-0710` y se observó `Vencida`; luego a `18:05` para `RES-2026-0711` y se observó el cierre de venta. No se esperó el vencimiento en tiempo real; el pago permaneció deshabilitado en ambos casos. |
+| EAC-06 — Rechazar cobros duplicados mientras existe pago pendiente | Cumple | `RES-2026-0712` se mostró con pago pendiente y sin enlace de pago. Se enviaron 20 solicitudes concurrentes adicionales: las 20 respondieron HTTP 409. Verificación SQL posterior: exactamente 1 pago, 1 pendiente y 0 aprobados para esa reserva. |
 
 ## Validación arquitectónica
 
-- **Regla de dependencia RT-02 — Cumple.** El escaneo de `src/backend/nucleo/` no encontró referencias a `adaptadores`, `configuracion`, `fastify`, `pg`, `qrcode` ni `node:fs`. Los imports de `nucleo/dominio/` observados son entre módulos del propio dominio.
-- **Tiempo como puerto RT-05 — Cumple.** No se encontraron llamadas a `new Date()` ni `Date.now()` en `src/backend/nucleo/`. La consulta obtiene la hora mediante `this.reloj.ahora()` en `src/backend/nucleo/casos-uso/consultar-boleteria.ts`.
-- **ADR-001/ADR-002 — Cumple en lo inspeccionado.** El caso de uso implementa la consulta en núcleo y la ruta HTTP está en `src/backend/adaptadores/entrada/http/controlador-comprador.ts`; ambos builds finalizaron correctamente.
-- **ADR-003 — Cumple.** React/Vite compila y la navegación `/` → `/consultar` se verificó en navegador. `src/frontend/src/App.tsx` registra la ruta y pasa `revisionReloj`.
-- **ADR-004 — Cumple en lo inspeccionado.** `ContenedorComposicion` instancia `Pool` de `pg`; la API se probó contra PostgreSQL local. Las consultas de reservas y pagos/boletas usan parámetros (`$1`, `ANY($1::int[])`) en `repositorio-reservas-postgres.ts` y `repositorio-pagos-y-boletas-postgres.ts`.
-- **ADR-005 — Cumple en lo inspeccionado.** El caso de uso consulta `PuertoReloj`; se verificó el vencimiento efectivo y el cierre de venta en la hora de inicio. La UI volvió a solicitar los datos tras cambiar el reloj demo.
-- **ADR-006 — Cumple en lo inspeccionado.** El ensamblaje de dependencias se encuentra en `src/backend/configuracion/contenedor.ts`.
-- **RT-08 y convenciones del proyecto — Cumple para esta validación.** Se mantuvo la validación manual definida en el plan; no se modificó código de producción ni `.env`.
+- **RT-02 — Cumple.** El escaneo de `src/backend/nucleo/` no encontró imports a `adaptadores/`, `configuracion/`, `fastify`, `pg`, `qrcode` o `node:fs`.
+- **RT-05 — Cumple.** El mismo escaneo no encontró `new Date()` ni `Date.now()` en `src/backend/nucleo/`. La consulta obtiene la hora mediante `this.reloj.ahora()` en `consultar-boleteria.ts:60` y `:234`.
+- **ADR-001/ADR-002 — Cumple en lo verificado.** La consulta está en el núcleo y el controlador Fastify en el adaptador HTTP; `npm run build` pasó.
+- **ADR-003 — Cumple.** React y Vite están declarados en `src/frontend/package.json`; la ruta de consulta está registrada en `src/frontend/src/App.tsx:40`, se recorrió en navegador y el build frontend pasó.
+- **ADR-004 — Cumple.** El contenedor crea un `Pool` de `pg` en `contenedor.ts:141`; el backend consultó y actualizó la base PostgreSQL aislada. El repositorio de reservas usa consultas parametrizadas en `repositorio-reservas-postgres.ts:109`, `:111`, `:144` y `:147`.
+- **ADR-005 — Cumple.** El caso de uso depende de `PuertoReloj`; el vencimiento y el inicio de venta se verificaron con el reloj demo adelantado sin espera real.
+- **ADR-006 — Cumple en lo verificado.** El ensamblaje del adaptador QR y del caso de uso está en `contenedor.ts:163` y `:187`; el enmascaramiento y las respuestas genéricas se comprobaron en los escenarios E01, E03 y E10.
+- **AGENTS.md y Glosario — Cumple para T-14.** Se mantuvo la validación manual definida en el plan, se emplearon términos del dominio (`Reserva`, `Pago`, `Boleta`, estados y puertos), los datos fueron sintéticos y no se cambió código de producción ni `.env`.
 
-## Pendiente para cerrar T-14
+## Cierre
 
-Preparar en una base de desarrollo aislada los fixtures faltantes de `spec.md` (en particular, varias reservas del mismo comprador, pago pendiente y reembolsado, evento cancelado con boleta anulada y cuatro boletas emitidas). Repetir los escenarios no verificados desde API/interfaz y agregar sus resultados observados. No reutilizar datos personales reales ni preparar estos estados en una base productiva.
+Los 15 escenarios funcionales de `spec.md` cuentan con evidencia y cumplen. Los builds backend y frontend finalizaron correctamente. Los servicios temporales se detuvieron y la base aislada se eliminó; `boleteria_db` no se modificó.
