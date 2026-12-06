@@ -7,7 +7,7 @@ Cada tarea produce un commit atómico en la rama `docs/cu09-cancelar-evento`.
 
 ---
 
-- [ ] **T-01 — Dominio: método `cancelar()` en `Evento`**
+- [x] **T-01 — Dominio: método `cancelar()` en `Evento`**
   - Archivos: `src/backend/nucleo/dominio/evento.ts`, `src/backend/nucleo/dominio/errores.ts`
   - Agregar método `cancelar(): void` en la entidad `Evento` que valide la transición `publicado → cancelado`; lanzar `ErrorConflictoDominio` con mensaje diferenciado si el estado es `borrador` ("solo se pueden cancelar eventos en estado publicado") o `cancelado` ("el evento ya se encuentra cancelado").
   - Agregar `ErrorEventoNoCancelable` si se decide crear un error específico (opcional; `ErrorConflictoDominio` basta).
