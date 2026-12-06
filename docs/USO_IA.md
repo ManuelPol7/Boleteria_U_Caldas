@@ -5,9 +5,11 @@
 
 > Este documento responde al punto 5 de los entregables exigidos en [`docs/enunciado_del_proyecto_final.md`](enunciado_del_proyecto_final.md#evaluación) y desarrolla la política fijada en la sección "Uso de inteligencia artificial" de ese mismo enunciado y en [`docs/equipo/convenciones-git-sdd-calidad.md`](equipo/convenciones-git-sdd-calidad.md#54-uso-de-inteligencia-artificial-y-sustentación) (`RN-03`).
 
-## 1. Agente utilizado
+## 1. Agentes utilizados
 
-El equipo usó **Claude (Claude Code / Cowork, Anthropic)** como agente de IA durante todo el proyecto, siguiendo el flujo de arranque manual descrito en [`AGENTS.md`](../AGENTS.md) y los seis prompts de `prompts/` (`0-arranque.md` a `5-validar.md`). Cada integrante abrió sesiones independientes del agente para su propio bloque de trabajo (ver [`roles.md`](equipo/roles.md) y el balance de carga en `docs/ceremonias/*/planeacion.md`); no se compartió una única sesión entre integrantes.
+El flujo documentado en este registro -el arranque manual de [`AGENTS.md`](../AGENTS.md) y los seis prompts de `prompts/` (`0-arranque.md` a `5-validar.md`), las fases de la tabla de la sección 2 y los ejemplos de la sección 3- se ejecutó con **Claude (Claude Code / Cowork, Anthropic)**, que es el agente con el que se generó y revisó la evidencia citada en este documento (commits, `validacion.md`, actas de ceremonias). Cada integrante abrió sesiones independientes del agente para su propio bloque de trabajo (ver [`roles.md`](equipo/roles.md) y el balance de carga en `docs/ceremonias/*/planeacion.md`); no se compartió una única sesión entre integrantes.
+
+**Aclaración (06/12/2026, previa a la sustentación):** al preguntar en el equipo qué herramientas de IA usa cada integrante para el proyecto, se confirmó que, además de Claude, algunos compañeros también usan **Antigravity (con un modelo Gemini)** y **GitHub Copilot** en su flujo de trabajo individual. Al momento de escribir esto no se tiene el detalle de qué integrante usó cuál herramienta para qué tarea específica; esa asociación por persona debe quedar clara antes de la sustentación, dado que cada integrante responde en vivo por el código a su nombre (`R-06`, ver sección 4). La evidencia citada en las secciones 2 y 3 de este documento corresponde específicamente a sesiones de Claude; no se afirma que todo el código del repositorio se haya generado exclusivamente con esta herramienta.
 
 ## 2. Fases en que se empleó
 
@@ -47,4 +49,4 @@ Conforme a la política del enunciado y de `convenciones-git-sdd-calidad.md` sec
 
 ## 5. Estado de este registro
 
-Completado inicialmente el 04/12/2026 (`SOP-03`, issue `#156`), actualizado el 06/12/2026 durante la auditoría de calidad y cierre de `MEJ-01` (`#157`), y nuevamente el 06/12/2026 tras la auditoría independiente del líder de equipo sobre `CU-09` (T-14), antes de etiquetar `v1.0` y de la sustentación del 09/12/2026.
+Completado inicialmente el 04/12/2026 (`SOP-03`, issue `#156`), actualizado el 06/12/2026 durante la auditoría de calidad y cierre de `MEJ-01` (`#157`), nuevamente el 06/12/2026 tras la auditoría independiente del líder de equipo sobre `CU-09` (T-14), y una tercera vez el 06/12/2026 para aclarar que no todo el equipo usó exclusivamente Claude, antes de etiquetar `v1.0` y de la sustentación del 09/12/2026.
