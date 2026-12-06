@@ -1,5 +1,8 @@
 # Validación — CU-06 Confirmar pago asíncrono
 
+**Spec validada:** [`spec.md`](./spec.md) · **Tareas cubiertas:** T-01 a T-14 ([`tasks.md`](./tasks.md))
+**Aprobación de calidad:** Jacobo Arroyave Ortiz — Gerente de calidad y proceso (Aprobado tras auditoría técnica en main — 06/12/2026)
+
 Ejecución manual contra PostgreSQL local nativo con backend y SPA iniciados. Se verificaron respuestas HTTP y estados persistidos; no se añadieron pruebas automatizadas porque están fuera del alcance definido en `plan.md` y `RT-08`.
 
 ## Validación funcional
@@ -35,3 +38,4 @@ Ejecución manual contra PostgreSQL local nativo con backend y SPA iniciados. Se
   - Persistencia única de referencia y código: `src/backend/adaptadores/salida/persistencia-postgres/esquema.sql:92,102`.
 - **Convenciones de `AGENTS.md` y Glosario:** Cumple en lo verificado. TypeScript estricto (`tsconfig.json:10`), nombres de estados del dominio y PostgreSQL real. `npm run typecheck`, `npm run build` en la raíz y `npm run build` desde `src/frontend/` finalizaron con código 0.
 - **Limpieza:** Las tablas `eventos`, `localidades`, `compradores`, `reservas`, `pagos` y `boletas` quedaron con 0 filas de datos de validación.
+- **Auditoría de calidad (06/12/2026):** Verificada en `main` la estandarización de `.env` y `PASARELAS_VALIDAS` con `pasarela_a` / `pasarela_b` (PRs `#159` y `#160`), `0` violaciones a `RT-02`/`RT-05` y compilación estricta sin errores. Como deuda técnica menor de diseño cruzado (`MEJ-01`), se deja registrada para refactorización posterior a `v1.0` la coexistencia de `solicitarReembolso` (`CU-06`) y `reembolsar` (`CU-09`) en `PuertoPasarelaPago` (`src/backend/nucleo/puertos/salida/puerto-pasarela-pago.ts:33-34`).

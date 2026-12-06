@@ -18,7 +18,7 @@ Característica: Consultar eventos, cupo y reservas
   Escenario: Mostrar por localidad el aforo, las boletas pagadas y las reservas vigentes no expiradas
     Dado que la fecha y hora actual en Colombia (America/Bogota, UTC-5) es "2026-12-01 10:15"
     Y existe el evento "Concierto Sinfónico U. de Caldas" en estado "publicado" con fecha "2026-12-15", hora de inicio "19:00" (America/Bogota), lugar "Teatro 8 de Junio" y la localidad "Platea" (aforo 100, precio 30000 COP)
-    Y sobre la localidad "Platea" existen dos reservas en estado "pagada" de 6 y 4 boletas
+    Y sobre la localidad "Platea" existen tres reservas en estado "pagada" de 4, 4 y 2 boletas
     Y sobre la localidad "Platea" existe una reserva en estado "vigente" por 4 boletas creada en "2026-12-01 10:10" con expiración en "2026-12-01 10:20"
     Y sobre la localidad "Platea" existe una reserva por 3 boletas creada en "2026-12-01 10:00" cuya expiración "2026-12-01 10:10" ya se cumplió
     Y sobre la localidad "Platea" existen una reserva en estado "cancelada" por 2 boletas y una reserva en estado "vencida" por 1 boleta
