@@ -65,7 +65,7 @@ Cada tarea produce un commit atómico en la rama `docs/cu09-cancelar-evento`.
   - Escenarios: todos (1–12)
   - Depende de: T-01, T-02, T-03, T-04, T-05, T-06
 
-- [ ] **T-08 — Adaptador persistencia: queries de cancelación masiva en repositorios Postgres**
+- [x] **T-08 — Adaptador persistencia: queries de cancelación masiva en repositorios Postgres**
   - Archivos: `src/backend/adaptadores/salida/persistencia-postgres/repositorio-reservas-postgres.ts`, `src/backend/adaptadores/salida/persistencia-postgres/repositorio-pagos-y-boletas-postgres.ts`
   - En `repositorio-reservas-postgres.ts`: implementar `obtenerReservasActivasPorEvento` con `SELECT ... FROM reservas WHERE evento_id = $1 AND estado IN ('vigente', 'pagada') FOR UPDATE` y `cancelarReservasMasivamente` con `UPDATE reservas SET estado = 'cancelada' WHERE id = ANY($1::int[])`.
   - En `repositorio-pagos-y-boletas-postgres.ts`: implementar `obtenerPagosAprobadosPorReservas`, `obtenerBoletasEmitidasPorReservas`, `marcarPagosComoReembolsados` y `anularBoletasPorReservas` con SQL parametrizado y `ANY($1::int[])`.
