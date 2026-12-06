@@ -28,7 +28,7 @@ Cada tarea produce un commit atómico en la rama `docs/cu09-cancelar-evento`.
   - Escenarios: 3, 4, 10
   - Depende de: —
 
-- [ ] **T-04 — Puertos de salida: interfaces ISP para cancelación masiva en repositorios**
+- [x] **T-04 — Puertos de salida: interfaces ISP para cancelación masiva en repositorios**
   - Archivos: `src/backend/nucleo/puertos/salida/repositorio-reservas.ts`, `src/backend/nucleo/puertos/salida/repositorio-pagos-y-boletas.ts`
   - En `repositorio-reservas.ts`: agregar interfaz `CancelacionMasivaReservas` con `obtenerReservasActivasPorEvento(eventoId)` y `cancelarReservasMasivamente(reservaIds)`. Extender `RepositorioReservas` con ella.
   - En `repositorio-pagos-y-boletas.ts`: agregar interfaz `ConsultaPagosYBoletasParaCancelacion` con `obtenerPagosAprobadosPorReservas(reservaIds)`, `obtenerBoletasEmitidasPorReservas(reservaIds)`, `marcarPagosComoReembolsados(pagoIds)` y `anularBoletasPorReservas(reservaIds)`.
