@@ -100,14 +100,14 @@ Ninguna fila vacía: todo driver y todo ADR se reflejan en al menos una vista.
 
 | EAC | Atributo | Prioridad | ADR | Se verifica en |
 |---|---|---|---|---|
-| [EAC-01](drivers.md#eac-01-mantenibilidad-modificabilidad) | Mantenibilidad (modificabilidad) | Alta | `ADR-001`, `ADR-006` | Futuras `specs/005-pagar-reserva`, `specs/006-confirmar-pago-tardio`, `specs/009-cancelar-evento` y verificación de historial Git (`0` cambios en `nucleo/`) |
-| [EAC-02](drivers.md#eac-02-fiabilidad-ausencia-de-fallos-e-integridad-de-cupo) | Fiabilidad (ausencia de fallos e integridad de cupo) | Alta | `ADR-004`, `ADR-005` | Futuras `specs/004-reservar-boletas` y `specs/006-confirmar-pago-tardio` (escenario de concurrencia) |
-| [EAC-03](drivers.md#eac-03-mantenibilidad-capacidad-de-prueba) | Mantenibilidad (capacidad de prueba) | Alta | `ADR-005` | Futuras `specs/004-reservar-boletas`, `specs/005-pagar-reserva` y `specs/006-confirmar-pago-tardio` (adelanto de reloj controlable) |
-| [EAC-04](drivers.md#eac-04-seguridad-autenticidad-e-integridad) | Seguridad (autenticidad e integridad) | Media | `ADR-002`, `ADR-004` | Futuras `specs/005-pagar-reserva`, `specs/006-confirmar-pago-tardio` y `specs/007-consultar-reserva-y-boletas` |
-| [EAC-05](drivers.md#eac-05-compatibilidad-interoperabilidad) | Compatibilidad (interoperabilidad) | Alta | `ADR-006` | Futura `specs/004-reservar-boletas` (tarifa estudiante, egresado y doble vínculo SIA) |
-| [EAC-06](drivers.md#eac-06-fiabilidad-ausencia-de-fallos-en-cobros) | Fiabilidad (ausencia de fallos en cobros) | Alta | `ADR-005` | Futura `specs/005-pagar-reserva` (bloqueo ante pago `pendiente`) |
+| [EAC-01](drivers.md#eac-01-mantenibilidad-modificabilidad) | Mantenibilidad (modificabilidad) | Alta | `ADR-001`, `ADR-006` | [`CU-05`](../specs/005-pagar-reserva/validacion.md), [`CU-06`](../specs/006-confirmar-pago-asincrono/validacion.md) y [`CU-09`](../specs/009-cancelar-evento/validacion.md) (cambio de proveedor por `.env` con `0` cambios en `nucleo/`) |
+| [EAC-02](drivers.md#eac-02-fiabilidad-ausencia-de-fallos-e-integridad-de-cupo) | Fiabilidad (ausencia de fallos e integridad de cupo) | Alta | `ADR-004`, `ADR-005` | [`CU-04`](../specs/004-reservar-boletas/validacion.md) y [`CU-06`](../specs/006-confirmar-pago-asincrono/validacion.md) (20 solicitudes concurrentes sobre último cupo) |
+| [EAC-03](drivers.md#eac-03-mantenibilidad-capacidad-de-prueba) | Mantenibilidad (capacidad de prueba) | Alta | `ADR-005` | [`CU-01`](../specs/001-registrar-evento/validacion.md), [`CU-02`](../specs/002-publicar-evento/validacion.md), [`CU-03`](../specs/003-consultar-cartelera/validacion.md), [`CU-04`](../specs/004-reservar-boletas/validacion.md), [`CU-05`](../specs/005-pagar-reserva/validacion.md), [`CU-06`](../specs/006-confirmar-pago-asincrono/validacion.md), [`CU-07`](../specs/007-consultar-reserva-boletas/validacion.md), [`CU-08`](../specs/008-consultar-eventos-admin/validacion.md) y [`CU-09`](../specs/009-cancelar-evento/validacion.md) |
+| [EAC-04](drivers.md#eac-04-seguridad-autenticidad-e-integridad) | Seguridad (autenticidad e integridad) | Media | `ADR-002`, `ADR-004` | [`CU-05`](../specs/005-pagar-reserva/validacion.md), [`CU-06`](../specs/006-confirmar-pago-asincrono/validacion.md) y [`CU-07`](../specs/007-consultar-reserva-boletas/validacion.md) (códigos aleatorios 128 bits y QR determinista) |
+| [EAC-05](drivers.md#eac-05-compatibilidad-interoperabilidad) | Compatibilidad (interoperabilidad) | Alta | `ADR-006` | [`CU-04`](../specs/004-reservar-boletas/validacion.md) (tarifa estudiante, egresado y doble vínculo SIA) |
+| [EAC-06](drivers.md#eac-06-fiabilidad-ausencia-de-fallos-en-cobros) | Fiabilidad (ausencia de fallos en cobros) | Alta | `ADR-005` | [`CU-05`](../specs/005-pagar-reserva/validacion.md), [`CU-06`](../specs/006-confirmar-pago-asincrono/validacion.md) y [`CU-07`](../specs/007-consultar-reserva-boletas/validacion.md) (bloqueo ante pago `pendiente`) |
 
-*(La columna **Se verifica en** se actualizará con enlaces directos a cada `validacion.md` conforme avancen las especificaciones SDD en las iteraciones 1 y 2).*
+*(Matriz actualizada tras completar y auditar las validaciones de las Iteraciones 1 y 2 con enlaces directos a cada `validacion.md`.)*
 
 ## 9. Riesgos y deuda técnica
 
