@@ -177,13 +177,17 @@ export class Pago {
   }
 
   /** Cadena pendiente → aprobado → reembolsado (01-logica.md). */
-  public marcarReembolsado(): void {
+  public marcarComoReembolsado(): void {
     if (this._estado !== 'aprobado') {
       throw new ErrorConflictoDominio(
         'Solo un pago aprobado puede pasar al estado reembolsado.'
       );
     }
     this._estado = 'reembolsado';
+  }
+
+  public marcarReembolsado(): void {
+    this.marcarComoReembolsado();
   }
 
   private exigirReferenciaRegistrada(): string {

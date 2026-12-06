@@ -20,7 +20,7 @@ Cada tarea produce un commit atómico en la rama `docs/cu09-cancelar-evento`.
   - Escenarios: 2, 3, 4, 5
   - Depende de: —
 
-- [ ] **T-03 — Dominio: método `anular()` en `Boleta` y `marcarComoReembolsado()` en `Pago`**
+- [x] **T-03 — Dominio: método `anular()` en `Boleta` y `marcarComoReembolsado()` en `Pago`**
   - Archivos: `src/backend/nucleo/dominio/boleta.ts`, `src/backend/nucleo/dominio/pago.ts`
   - En `Boleta`: agregar método `anular(): void` que transicione de `emitida` a `anulada`.
   - En `Pago`: agregar método `marcarComoReembolsado(): void` que transicione de `aprobado` a `reembolsado`.

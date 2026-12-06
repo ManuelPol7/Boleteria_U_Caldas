@@ -1,4 +1,4 @@
-import { ErrorDominio } from './errores';
+import { ErrorConflictoDominio, ErrorDominio } from './errores';
 
 export type EstadoBoleta = 'emitida' | 'anulada';
 
@@ -106,5 +106,12 @@ export class Boleta {
 
   public get estado(): EstadoBoleta {
     return this._estado;
+  }
+
+  public anular(): void {
+    if (this._estado !== 'emitida') {
+      throw new ErrorConflictoDominio('Solo una boleta emitida puede pasar al estado anulada.');
+    }
+    this._estado = 'anulada';
   }
 }
