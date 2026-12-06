@@ -14,7 +14,7 @@ Cada tarea produce un commit atómico en la rama `docs/cu09-cancelar-evento`.
   - Escenarios: 1, 2, 3, 4, 5, 6, 7, 9
   - Depende de: —
 
-- [ ] **T-02 — Dominio: método `cancelar()` en `Reserva`**
+- [x] **T-02 — Dominio: método `cancelar()` en `Reserva`**
   - Archivos: `src/backend/nucleo/dominio/reserva.ts`
   - Agregar método `cancelar(): void` que transicione de `vigente` o `pagada` a `cancelada`; si el estado ya es `vencida` o `cancelada`, no hacer nada (operación idempotente, sin error).
   - Escenarios: 2, 3, 4, 5
