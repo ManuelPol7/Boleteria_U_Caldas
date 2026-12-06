@@ -95,7 +95,7 @@ Cada tarea produce un commit atómico en la rama `docs/cu09-cancelar-evento`.
   - Escenarios: todos (1–12)
   - Depende de: T-05, T-10
 
-- [ ] **T-12 — Frontend: botón "Cancelar evento" en `PaginaOrganizador`**
+- [x] **T-12 — Frontend: botón "Cancelar evento" en `PaginaOrganizador`**
   - Archivos: `src/frontend/src/servicios/api.ts`, `src/frontend/src/paginas/PaginaOrganizador.tsx`
   - En `api.ts`: agregar `cancelarEvento(eventoId: number): Promise<CancelarEventoSalidaDTO>` hacia `POST /api/organizador/eventos/:eventoId/cancelar`.
   - En `PaginaOrganizador.tsx`: mostrar botón "Cancelar evento" solo cuando `estado === 'publicado'`; al hacer clic abrir diálogo de confirmación; en caso afirmativo invocar `cancelarEvento(id)`, mostrar resumen (reservas canceladas, reembolsos ejecutados) y recargar la lista.

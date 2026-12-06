@@ -52,6 +52,15 @@ export interface EventoPublicadoSalidaDTO {
   localidades: LocalidadSalidaDTO[];
 }
 
+export interface CancelarEventoSalidaDTO {
+  id: number;
+  nombre: string;
+  estado: EstadoEvento;
+  reservasCanceladas: number;
+  reembolsosEjecutados: number;
+  notificacionesEnviadas: number;
+}
+
 /** Réplica de LocalidadAdministracionSalidaDTO (puerto-gestion-eventos.ts, CU-08). */
 export interface LocalidadAdministracionSalidaDTO {
   id: number;
@@ -317,6 +326,15 @@ export async function publicarEvento(
     }
   );
   return manejarRespuesta<EventoPublicadoSalidaDTO>(respuesta);
+}
+
+export async function cancelarEvento(eventoId: number): Promise<CancelarEventoSalidaDTO> {
+  const idCodificado = encodeURIComponent(String(eventoId));
+  const respuesta = await fetch(
+    `${URL_BASE_API}/api/organizador/eventos/${idCodificado}/cancelar`,
+    { method: 'POST' }
+  );
+  return manejarRespuesta<CancelarEventoSalidaDTO>(respuesta);
 }
 
 export async function obtenerEventosAdministracion(): Promise<ConsultarEventosAdministracionSalidaDTO> {

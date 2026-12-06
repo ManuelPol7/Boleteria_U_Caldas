@@ -4,6 +4,7 @@ import {
   ErrorAPI,
   EventoPublicadoSalidaDTO,
   EventoRegistradoSalidaDTO,
+  cancelarEvento,
   obtenerEventosAdministracion,
   publicarEvento,
   registrarEventoEnBorrador,
@@ -56,6 +57,9 @@ export function PaginaOrganizador({ revisionReloj }: PropiedadesPaginaOrganizado
   const [idPublicando, setIdPublicando] = useState<string | null>(null);
   const [errorPublicacion, setErrorPublicacion] = useState<string | null>(null);
   const [mensajePublicacion, setMensajePublicacion] = useState<string | null>(null);
+  const [idCancelando, setIdCancelando] = useState<number | null>(null);
+  const [errorCancelacion, setErrorCancelacion] = useState<string | null>(null);
+  const [mensajeCancelacion, setMensajeCancelacion] = useState<string | null>(null);
 
   function actualizarLocalidad(indice: number, campo: keyof FilaLocalidad, valor: string) {
     setLocalidades((actuales) =>
@@ -193,6 +197,40 @@ export function PaginaOrganizador({ revisionReloj }: PropiedadesPaginaOrganizado
     await ejecutarPublicacion(identificadorPublicar);
   }
 
+  async function ejecutarCancelacion(eventoId: number, nombreEvento: string) {
+    const confirmado = window.confirm(
+      `¿Está seguro de cancelar el evento «${nombreEvento}»? Se cancelarán sus reservas, se solicitarán los reembolsos correspondientes y se notificará a los compradores.`
+    );
+    if (!confirmado) {
+      return;
+    }
+
+    setErrorCancelacion(null);
+    setMensajeCancelacion(null);
+    setIdCancelando(eventoId);
+
+    try {
+      const resultado = await cancelarEvento(eventoId);
+      setEventosGestionados((actuales) =>
+        actuales.map((evento) =>
+          evento.id === resultado.id ? { ...evento, estado: resultado.estado } : evento
+        )
+      );
+      setMensajeCancelacion(
+        `Evento #${resultado.id} «${resultado.nombre}» cancelado: ${resultado.reservasCanceladas} reservas canceladas, ${resultado.reembolsosEjecutados} reembolsos ejecutados y ${resultado.notificacionesEnviadas} notificaciones enviadas.`
+      );
+      setRevisionAdministracion((actual) => actual + 1);
+    } catch (err) {
+      setErrorCancelacion(
+        err instanceof ErrorAPI
+          ? err.message
+          : 'No se pudo conectar con el servidor. Verifique que el backend esté en ejecución.'
+      );
+    } finally {
+      setIdCancelando(null);
+    }
+  }
+
   return (
     <div>
       <h2>Gestión de eventos (Organizador)</h2>
@@ -218,6 +256,8 @@ export function PaginaOrganizador({ revisionReloj }: PropiedadesPaginaOrganizado
           </button>
         </div>
 
+        {errorCancelacion && <div className="mensaje-error">{errorCancelacion}</div>}
+        {mensajeCancelacion && <div className="mensaje-exito">{mensajeCancelacion}</div>}
         {cargandoAdministracion && <p>Consultando eventos registrados…</p>}
         {errorAdministracion && <div className="mensaje-error">{errorAdministracion}</div>}
 
@@ -239,6 +279,17 @@ export function PaginaOrganizador({ revisionReloj }: PropiedadesPaginaOrganizado
                 {evento.fecha} · {evento.horaInicio} (America/Bogota) · {evento.lugar} · Estado:{' '}
                 <strong>{evento.estado}</strong>
               </div>
+              {evento.estado === 'publicado' && (
+                <button
+                  type="button"
+                  className="boton boton-peligro"
+                  style={{ marginTop: '0.75rem' }}
+                  disabled={idCancelando !== null}
+                  onClick={() => void ejecutarCancelacion(evento.id, evento.nombre)}
+                >
+                  {idCancelando === evento.id ? 'Cancelando…' : 'Cancelar evento'}
+                </button>
+              )}
               <ul style={{ marginTop: '0.6rem' }}>
                 {evento.localidades.map((localidad) => (
                   <li key={localidad.id}>
