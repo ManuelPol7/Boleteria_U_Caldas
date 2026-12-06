@@ -226,6 +226,20 @@ export class Evento {
     this._estado = 'publicado';
   }
 
+  public cancelar(): void {
+    if (this._estado === 'borrador') {
+      throw new ErrorConflictoDominio(
+        'Solo se pueden cancelar eventos en estado publicado.'
+      );
+    }
+
+    if (this._estado === 'cancelado') {
+      throw new ErrorConflictoDominio('El evento ya se encuentra cancelado.');
+    }
+
+    this._estado = 'cancelado';
+  }
+
   public estaPublicado(): boolean {
     return this._estado === 'publicado';
   }

@@ -1,7 +1,9 @@
 import {
   PuertoPasarelaPago,
   ResultadoCobroPasarela,
+  ResultadoReembolso,
   SolicitudCobroPasarela,
+  SolicitudReembolso,
   SolicitudReembolsoPasarela,
 } from '../../../nucleo/puertos/salida/puerto-pasarela-pago';
 
@@ -49,5 +51,16 @@ export class CatalogoPasarelas implements PuertoPasarelaPago {
       );
     }
     return pasarelaOriginal.solicitarReembolso(solicitud);
+  }
+
+  public reembolsar(solicitud: SolicitudReembolso): Promise<ResultadoReembolso> {
+    const pasarelaOriginal = this.pasarelasPorId.get(solicitud.pasarelaId.trim());
+    if (pasarelaOriginal === undefined) {
+      return Promise.resolve({
+        exito: false,
+        mensaje: `No se encontró pasarela registrada para reembolsar "${solicitud.pasarelaId}".`,
+      });
+    }
+    return pasarelaOriginal.reembolsar(solicitud);
   }
 }

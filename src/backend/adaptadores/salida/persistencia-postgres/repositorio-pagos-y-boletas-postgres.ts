@@ -1,6 +1,8 @@
 import { Boleta } from '../../../nucleo/dominio/boleta';
 import { Pago } from '../../../nucleo/dominio/pago';
 import {
+  ConsultaPagosYBoletasParaCancelacion,
+  PagoConReserva,
   RepositorioPagosYBoletas,
   ResultadoPagoYBoletasGuardados,
 } from '../../../nucleo/puertos/salida/repositorio-pagos-y-boletas';
@@ -44,7 +46,9 @@ const COLUMNAS_BOLETA = `
   estado`;
 
 /** Adaptador PostgreSQL transaccional para pagos y boletas. */
-export class RepositorioPagosYBoletasPostgres implements RepositorioPagosYBoletas {
+export class RepositorioPagosYBoletasPostgres
+  implements RepositorioPagosYBoletas, ConsultaPagosYBoletasParaCancelacion
+{
   private readonly gestorTransacciones: GestorTransaccionesPostgres;
 
   public constructor(gestorTransacciones: GestorTransaccionesPostgres) {
@@ -213,6 +217,103 @@ export class RepositorioPagosYBoletasPostgres implements RepositorioPagosYBoleta
     );
 
     return resultado.rows.map((fila) => mapearFilaABoleta(fila));
+  }
+
+  public async obtenerPagosAprobadosPorReservas(
+    reservaIds: readonly number[]
+  ): Promise<PagoConReserva[]> {
+    this.exigirTransaccion('La consulta de pagos para cancelación requiere una transacción activa.');
+    if (reservaIds.length === 0) {
+      return [];
+    }
+
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+    const resultado = await ejecutor.query<{
+      pago_id: number;
+      reserva_id: number;
+      monto_cop: number;
+      pasarela_id: string;
+      referencia_externa: string | null;
+    }>(
+      `SELECT
+         id AS pago_id,
+         reserva_id,
+         monto_cop,
+         pasarela_id,
+         referencia_externa
+       FROM pagos
+       WHERE reserva_id = ANY($1::int[])
+         AND estado = 'aprobado'
+       ORDER BY reserva_id ASC, id ASC
+       FOR UPDATE`,
+      [[...reservaIds]]
+    );
+
+    return resultado.rows.map((fila) => ({
+      pagoId: Number(fila.pago_id),
+      reservaId: Number(fila.reserva_id),
+      montoCOP: Number(fila.monto_cop),
+      pasarelaId: fila.pasarela_id,
+      referenciaExterna: fila.referencia_externa,
+    }));
+  }
+
+  public async obtenerBoletasEmitidasPorReservas(
+    reservaIds: readonly number[]
+  ): Promise<Boleta[]> {
+    this.exigirTransaccion('La consulta de boletas para cancelación requiere una transacción activa.');
+    if (reservaIds.length === 0) {
+      return [];
+    }
+
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+    const resultado = await ejecutor.query<FilaBoletaSQL>(
+      `SELECT ${COLUMNAS_BOLETA}
+       FROM boletas
+       WHERE reserva_id = ANY($1::int[])
+         AND estado = 'emitida'
+       ORDER BY reserva_id ASC, id ASC
+       FOR UPDATE`,
+      [[...reservaIds]]
+    );
+
+    return resultado.rows.map((fila) => mapearFilaABoleta(fila));
+  }
+
+  public async marcarPagosComoReembolsados(pagoIds: readonly number[]): Promise<number> {
+    this.exigirTransaccion('La actualización de pagos para cancelación requiere una transacción activa.');
+    if (pagoIds.length === 0) {
+      return 0;
+    }
+
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+    const resultado = await ejecutor.query(
+      `UPDATE pagos
+       SET estado = 'reembolsado'
+       WHERE id = ANY($1::int[])
+         AND estado = 'aprobado'`,
+      [[...pagoIds]]
+    );
+
+    return resultado.rowCount ?? 0;
+  }
+
+  public async anularBoletasPorReservas(reservaIds: readonly number[]): Promise<number> {
+    this.exigirTransaccion('La actualización de boletas para cancelación requiere una transacción activa.');
+    if (reservaIds.length === 0) {
+      return 0;
+    }
+
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+    const resultado = await ejecutor.query(
+      `UPDATE boletas
+       SET estado = 'anulada'
+       WHERE reserva_id = ANY($1::int[])
+         AND estado = 'emitida'`,
+      [[...reservaIds]]
+    );
+
+    return resultado.rowCount ?? 0;
   }
 
   public async buscarPagoPorPasarelaYReferencia(

@@ -452,6 +452,12 @@ export class Reserva {
     this._estado = 'vencida';
   }
 
+  public cancelar(): void {
+    if (this._estado === 'vigente' || this._estado === 'pagada') {
+      this._estado = 'cancelada';
+    }
+  }
+
   public estaCancelada(): boolean {
     return this._estado === 'cancelada';
   }

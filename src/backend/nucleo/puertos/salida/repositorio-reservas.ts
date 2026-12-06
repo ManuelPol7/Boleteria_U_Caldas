@@ -88,6 +88,15 @@ export interface ConsultaDesgloseReservas {
   ): Promise<Map<number, DesgloseReservasLocalidad>>;
 }
 
+/** Contrato transaccional para cancelar reservas de un evento publicado (ISP). */
+export interface CancelacionMasivaReservas {
+  /** Obtiene y bloquea las reservas 'vigente' o 'pagada' del evento. */
+  obtenerReservasActivasPorEvento(eventoId: number): Promise<Reserva[]>;
+
+  /** Cambia a 'cancelada' las reservas identificadas y retorna el total actualizado. */
+  cancelarReservasMasivamente(reservaIds: readonly number[]): Promise<number>;
+}
+
 /** Contrato segregado transaccional de reservas para vencimiento, validación y registro (ISP). */
 export interface EscrituraReservas {
   /** Marca como 'vencida' toda reserva 'vigente' del evento cuyo expiraEn <= ahora. */
@@ -114,6 +123,7 @@ export interface EscrituraReservas {
 export interface RepositorioReservas
   extends ConsultaOcupacionReservas,
   ConsultaDesgloseReservas,
+  CancelacionMasivaReservas,
   EscrituraReservas {
   buscarPorDocumentoYCodigo(
     documento: string,

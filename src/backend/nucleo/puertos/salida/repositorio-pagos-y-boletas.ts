@@ -6,6 +6,27 @@ export interface ResultadoPagoYBoletasGuardados {
   readonly boletas: readonly Boleta[];
 }
 
+export interface PagoConReserva {
+  readonly pagoId: number;
+  readonly reservaId: number;
+  readonly montoCOP: number;
+  readonly pasarelaId: string;
+  readonly referenciaExterna: string | null;
+}
+
+/** Contrato segregado para consultar y actualizar pagos y boletas durante CU-09 (ISP). */
+export interface ConsultaPagosYBoletasParaCancelacion {
+  obtenerPagosAprobadosPorReservas(
+    reservaIds: readonly number[]
+  ): Promise<PagoConReserva[]>;
+
+  obtenerBoletasEmitidasPorReservas(reservaIds: readonly number[]): Promise<Boleta[]>;
+
+  marcarPagosComoReembolsados(pagoIds: readonly number[]): Promise<number>;
+
+  anularBoletasPorReservas(reservaIds: readonly number[]): Promise<number>;
+}
+
 /** Contrato de lectura y escritura de pagos y boletas dentro de una transacción (ISP). */
 export interface RepositorioPagosYBoletas {
   listarPagosPorReservas(reservaIds: readonly number[]): Promise<Pago[]>;

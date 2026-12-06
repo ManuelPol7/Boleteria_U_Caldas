@@ -329,6 +329,56 @@ export class RepositorioReservasPostgres implements RepositorioReservasParaPago 
     return mapearFilaAReserva(filaReserva);
   }
 
+  public async obtenerReservasActivasPorEvento(eventoId: number): Promise<Reserva[]> {
+    if (!this.gestorTransacciones.estaEnTransaccion()) {
+      throw new Error('La búsqueda de reservas para cancelar requiere una transacción activa.');
+    }
+
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+    const resultado = await ejecutor.query<FilaReservaSQL>(
+      `SELECT
+         id,
+         codigo,
+         evento_id,
+         localidad_id,
+         comprador_id,
+         cantidad_boletas,
+         valor_total_cop,
+         descuento_aplicado_cop,
+         fecha_creacion,
+         expira_en,
+         estado
+       FROM reservas
+       WHERE evento_id = $1
+         AND estado IN ('vigente', 'pagada')
+       ORDER BY id ASC
+       FOR UPDATE`,
+      [eventoId]
+    );
+
+    return resultado.rows.map((fila) => mapearFilaAReserva(fila));
+  }
+
+  public async cancelarReservasMasivamente(reservaIds: readonly number[]): Promise<number> {
+    if (!this.gestorTransacciones.estaEnTransaccion()) {
+      throw new Error('La cancelación masiva de reservas requiere una transacción activa.');
+    }
+    if (reservaIds.length === 0) {
+      return 0;
+    }
+
+    const ejecutor = this.gestorTransacciones.obtenerEjecutor();
+    const resultado = await ejecutor.query(
+      `UPDATE reservas
+       SET estado = 'cancelada'
+       WHERE id = ANY($1::int[])
+         AND estado IN ('vigente', 'pagada')`,
+      [[...reservaIds]]
+    );
+
+    return resultado.rowCount ?? 0;
+  }
+
   public async obtenerCorreoCompradorPorReserva(reservaId: number): Promise<string | null> {
     if (!Number.isInteger(reservaId) || reservaId <= 0 || reservaId > MAX_ID_ENTERO_POSTGRES) {
       return null;

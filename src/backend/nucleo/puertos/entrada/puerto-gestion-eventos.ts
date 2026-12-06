@@ -35,6 +35,10 @@ export interface PublicarEventoEntradaDTO {
   eventoId: number | string;
 }
 
+export interface CancelarEventoEntradaDTO {
+  eventoId: number | string;
+}
+
 export interface EventoPublicadoSalidaDTO {
   id: number;
   nombre: string;
@@ -43,6 +47,15 @@ export interface EventoPublicadoSalidaDTO {
   lugar: string;
   estado: EstadoEvento;
   localidades: LocalidadSalidaDTO[];
+}
+
+export interface CancelarEventoSalidaDTO {
+  id: number;
+  nombre: string;
+  estado: EstadoEvento;
+  reservasCanceladas: number;
+  reembolsosEjecutados: number;
+  notificacionesEnviadas: number;
 }
 
 /** Entrada de la consulta administrativa de eventos: sin parámetros (CU-08). */
@@ -82,6 +95,10 @@ export interface PuertoGestionEventos {
   publicarEvento(
     comando: PublicarEventoEntradaDTO
   ): Promise<EventoPublicadoSalidaDTO>;
+
+  cancelarEvento(
+    comando: CancelarEventoEntradaDTO
+  ): Promise<CancelarEventoSalidaDTO>;
 
   consultarEventosAdministracion(
     consulta: ConsultarEventosAdministracionEntradaDTO
