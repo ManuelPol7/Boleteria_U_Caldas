@@ -1,26 +1,95 @@
 import { Pool, PoolClient } from 'pg';
+import { TipoPublico } from '../../../nucleo/dominio/comprador';
+import { AdaptadorGeneradorBoletaQR } from '../qr/adaptador-generador-boleta-qr';
+import { AdaptadorSIASimulado } from '../sia/adaptador-sia-simulado';
+
+/**
+ * Sembrador reproducible de datos de demostración (RT-08, ADR-004, SOP-01).
+ * Es idempotente: vacía las tablas con TRUNCATE ... RESTART IDENTITY dentro de una
+ * única transacción y vuelve a insertar siempre el mismo conjunto de datos.
+ */
 
 interface FilaIdentificador {
   id: number;
 }
 
+type EstadoEventoSemilla = 'borrador' | 'publicado' | 'cancelado';
+type EstadoReservaSemilla = 'vigente' | 'pagada' | 'vencida' | 'cancelada';
+type EstadoPagoSemilla = 'aprobado' | 'reembolsado';
+type PasarelaSemilla = 'pasarela_a' | 'pasarela_b';
+
 interface EventoSemilla {
-  nombre: string;
-  fecha: string;
-  horaInicio: string;
-  lugar: string;
-  estado: 'borrador' | 'publicado' | 'cancelado';
-  localidades: readonly {
-    nombre: string;
-    aforo: number;
-    precioCOP: number;
+  readonly nombre: string;
+  readonly fecha: string;
+  readonly horaInicio: string;
+  readonly lugar: string;
+  readonly estado: EstadoEventoSemilla;
+  readonly localidades: readonly {
+    readonly nombre: string;
+    readonly aforo: number;
+    readonly precioCOP: number;
   }[];
 }
 
-async function insertarEvento(
-  cliente: PoolClient,
-  evento: EventoSemilla
-): Promise<{ eventoId: number; localidades: Map<string, number> }> {
+interface EventoSembrado {
+  readonly eventoId: number;
+  readonly localidades: ReadonlyMap<string, { id: number; precioCOP: number }>;
+}
+
+interface CompradorSemilla {
+  readonly documento: string;
+  readonly correo: string;
+  readonly celular: string;
+}
+
+interface CompradorSembrado {
+  readonly id: number;
+  readonly documento: string;
+  readonly tipoPublico: TipoPublico;
+}
+
+interface PagoSemilla {
+  readonly pasarelaId: PasarelaSemilla;
+  readonly referenciaExterna: string;
+  readonly estado: EstadoPagoSemilla;
+}
+
+interface ReservaSemilla {
+  readonly codigo: string;
+  readonly evento: EventoSembrado;
+  readonly nombreLocalidad: string;
+  readonly comprador: CompradorSembrado;
+  readonly cantidadBoletas: number;
+  readonly fechaCreacion: string;
+  readonly estado: EstadoReservaSemilla;
+  readonly pago?: PagoSemilla;
+}
+
+const MINUTOS_VIGENCIA_RESERVA = 10;
+const MINUTOS_REGISTRO_PAGO = 2;
+
+const PORCENTAJE_DESCUENTO: Readonly<Record<TipoPublico, number>> = {
+  ESTUDIANTE: 0.5,
+  EGRESADO: 0.3,
+  AMBOS: 0.5,
+  EXTERNO: 0,
+};
+
+const sia = new AdaptadorSIASimulado();
+const generadorCodigo = new AdaptadorGeneradorBoletaQR();
+
+function sumarMinutos(instante: string, minutos: number): Date {
+  return new Date(new Date(instante).getTime() + minutos * 60_000);
+}
+
+async function vaciarTablas(cliente: PoolClient): Promise<void> {
+  await cliente.query(
+    `TRUNCATE TABLE boletas, pagos, reservas, compradores, localidades, eventos
+     RESTART IDENTITY CASCADE`
+  );
+}
+
+async function insertarEvento(cliente: PoolClient, evento: EventoSemilla): Promise<EventoSembrado> {
   const resultadoEvento = await cliente.query<FilaIdentificador>(
     `INSERT INTO eventos (nombre, fecha, hora_inicio, lugar, estado)
      VALUES ($1, $2, $3, $4, $5)
@@ -32,7 +101,7 @@ async function insertarEvento(
     throw new Error(`No se pudo sembrar el evento "${evento.nombre}".`);
   }
 
-  const localidades = new Map<string, number>();
+  const localidades = new Map<string, { id: number; precioCOP: number }>();
   for (const localidad of evento.localidades) {
     const resultadoLocalidad = await cliente.query<FilaIdentificador>(
       `INSERT INTO localidades (evento_id, nombre, aforo, precio_cop)
@@ -46,79 +115,109 @@ async function insertarEvento(
         `No se pudo sembrar la localidad "${localidad.nombre}" del evento "${evento.nombre}".`
       );
     }
-    localidades.set(localidad.nombre, localidadId);
+    localidades.set(localidad.nombre, { id: localidadId, precioCOP: localidad.precioCOP });
   }
 
   return { eventoId, localidades };
 }
 
+/** El tipo de público se obtiene del SIA simulado para que la base sea coherente con EAC-05. */
 async function insertarComprador(
   cliente: PoolClient,
-  datos: {
-    documento: string;
-    correo: string;
-    celular: string;
-  }
-): Promise<number> {
+  datos: CompradorSemilla
+): Promise<CompradorSembrado> {
+  const tipoPublico = await sia.consultarVinculoPorDocumento(datos.documento);
   const resultado = await cliente.query<FilaIdentificador>(
     `INSERT INTO compradores
        (documento, correo, celular, tipo_publico, consentimiento_datos)
-     VALUES ($1, $2, $3, 'EXTERNO', TRUE)
-     ON CONFLICT (documento) DO UPDATE
-       SET correo = EXCLUDED.correo,
-           celular = EXCLUDED.celular,
-           tipo_publico = 'EXTERNO',
-           consentimiento_datos = TRUE
+     VALUES ($1, $2, $3, $4, TRUE)
      RETURNING id`,
-    [datos.documento, datos.correo, datos.celular]
+    [datos.documento, datos.correo, datos.celular, tipoPublico]
   );
   const compradorId = resultado.rows[0]?.id;
   if (compradorId === undefined) {
     throw new Error(`No se pudo sembrar el comprador "${datos.documento}".`);
   }
-  return compradorId;
+  return { id: compradorId, documento: datos.documento, tipoPublico };
 }
 
-async function insertarReserva(
-  cliente: PoolClient,
-  datos: {
-    codigo: string;
-    eventoId: number;
-    localidadId: number;
-    compradorId: number;
-    cantidadBoletas: number;
-    valorTotalCOP: number;
-    fechaCreacion: string;
-    expiraEn: string;
-    estado: 'vigente' | 'pagada' | 'vencida' | 'cancelada';
+/** Descuento sobre máximo 1 boleta por reserva (RN-02), redondeado a pesos enteros. */
+function calcularDescuentoCOP(tipoPublico: TipoPublico, precioCOP: number): number {
+  return Math.round(precioCOP * PORCENTAJE_DESCUENTO[tipoPublico]);
+}
+
+async function insertarReserva(cliente: PoolClient, datos: ReservaSemilla): Promise<void> {
+  const localidad = datos.evento.localidades.get(datos.nombreLocalidad);
+  if (localidad === undefined) {
+    throw new Error(`Localidad "${datos.nombreLocalidad}" inexistente para ${datos.codigo}.`);
   }
-): Promise<void> {
-  await cliente.query(
+
+  const descuentoCOP = calcularDescuentoCOP(datos.comprador.tipoPublico, localidad.precioCOP);
+  const valorTotalCOP = datos.cantidadBoletas * localidad.precioCOP - descuentoCOP;
+  const expiraEn = sumarMinutos(datos.fechaCreacion, MINUTOS_VIGENCIA_RESERVA);
+
+  const resultado = await cliente.query<FilaIdentificador>(
     `INSERT INTO reservas
        (codigo, evento_id, localidad_id, comprador_id, cantidad_boletas,
         valor_total_cop, descuento_aplicado_cop, fecha_creacion, expira_en, estado)
-     VALUES ($1, $2, $3, $4, $5, $6, 0, $7, $8, $9)`,
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+     RETURNING id`,
     [
       datos.codigo,
-      datos.eventoId,
-      datos.localidadId,
-      datos.compradorId,
+      datos.evento.eventoId,
+      localidad.id,
+      datos.comprador.id,
       datos.cantidadBoletas,
-      datos.valorTotalCOP,
+      valorTotalCOP,
+      descuentoCOP,
       datos.fechaCreacion,
-      datos.expiraEn,
+      expiraEn,
       datos.estado,
     ]
   );
-}
+  const reservaId = resultado.rows[0]?.id;
+  if (reservaId === undefined) {
+    throw new Error(`No se pudo sembrar la reserva "${datos.codigo}".`);
+  }
 
-async function sembrarDatosCompletos(cliente: PoolClient): Promise<void> {
+  if (datos.pago === undefined) {
+    return;
+  }
+
   await cliente.query(
-    `TRUNCATE TABLE boletas, pagos, reservas, compradores, localidades, eventos
-     RESTART IDENTITY CASCADE`
+    `INSERT INTO pagos
+       (reserva_id, pasarela_id, referencia_externa, monto_cop, estado, fecha_registro)
+     VALUES ($1, $2, $3, $4, $5, $6)`,
+    [
+      reservaId,
+      datos.pago.pasarelaId,
+      datos.pago.referenciaExterna,
+      valorTotalCOP,
+      datos.pago.estado,
+      sumarMinutos(datos.fechaCreacion, MINUTOS_REGISTRO_PAGO),
+    ]
   );
 
-  const conferencia = await insertarEvento(cliente, {
+  const estadoBoleta = datos.pago.estado === 'aprobado' ? 'emitida' : 'anulada';
+  for (let indice = 0; indice < datos.cantidadBoletas; indice += 1) {
+    const esTarifaPreferencial = indice === 0 && descuentoCOP > 0;
+    await cliente.query(
+      `INSERT INTO boletas
+         (reserva_id, codigo_unico, precio_pagado_cop, es_tarifa_preferencial, estado)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [
+        reservaId,
+        generadorCodigo.generarCodigoUnicoBoleta(),
+        esTarifaPreferencial ? localidad.precioCOP - descuentoCOP : localidad.precioCOP,
+        esTarifaPreferencial,
+        estadoBoleta,
+      ]
+    );
+  }
+}
+
+async function sembrarEventos(cliente: PoolClient) {
+  await insertarEvento(cliente, {
     nombre: 'Conferencia de Patrimonio Cultural',
     fecha: '2026-12-22',
     horaInicio: '18:00',
@@ -175,7 +274,7 @@ async function sembrarDatosCompletos(cliente: PoolClient): Promise<void> {
     localidades: [{ nombre: 'General', aforo: 10, precioCOP: 15000 }],
   });
 
-  await insertarEvento(cliente, {
+  const foro = await insertarEvento(cliente, {
     nombre: 'Foro de Literatura',
     fecha: '2026-12-10',
     horaInicio: '18:00',
@@ -193,166 +292,166 @@ async function sembrarDatosCompletos(cliente: PoolClient): Promise<void> {
     localidades: [{ nombre: 'Platea', aforo: 50, precioCOP: 25000 }],
   });
 
-  const plateaId = concierto.localidades.get('Platea');
-  if (plateaId === undefined) {
-    throw new Error('No se pudo obtener la localidad Platea del concierto.');
-  }
+  return { concierto, festival, foro, muestra };
+}
 
-  const compradorAna = await insertarComprador(cliente, {
-    documento: '1053789012',
-    correo: 'ana.gomez@ucaldas.edu.co',
-    celular: '3105550101',
-  });
+async function sembrarCompradores(cliente: PoolClient) {
+  return {
+    // Vínculos registrados en el SIA simulado (datos-semilla-sia.ts).
+    estudiante: await insertarComprador(cliente, {
+      documento: '1053789012',
+      correo: 'estudiante@ucaldas.edu.co',
+      celular: '3109876543',
+    }),
+    egresado: await insertarComprador(cliente, {
+      documento: '1053654321',
+      correo: 'egresado@alumni.ucaldas.edu.co',
+      celular: '3124567890',
+    }),
+    dobleVinculo: await insertarComprador(cliente, {
+      documento: '1053999888',
+      correo: 'doble.vinculo@ucaldas.edu.co',
+      celular: '3156789012',
+    }),
+    estudiante2: await insertarComprador(cliente, {
+      documento: '1053111222',
+      correo: 'mateo.londono@ucaldas.edu.co',
+      celular: '3001112222',
+    }),
+    // Documentos ausentes del SIA: el adaptador los clasifica como EXTERNO (0 %).
+    externoAna: await insertarComprador(cliente, {
+      documento: '1098765432',
+      correo: 'ana.gomez@correo.com',
+      celular: '3105550101',
+    }),
+    externoCarlos: await insertarComprador(cliente, {
+      documento: '79123456',
+      correo: 'carlos.mejia@correo.com',
+      celular: '3205550202',
+    }),
+  };
+}
 
-  await insertarReserva(cliente, {
-    codigo: 'RES-CU08-PAGADA-4A',
-    eventoId: concierto.eventoId,
-    localidadId: plateaId,
-    compradorId: compradorAna,
-    cantidadBoletas: 4,
-    valorTotalCOP: 120000,
-    fechaCreacion: '2026-12-01 09:00:00-05',
-    expiraEn: '2026-12-01 09:10:00-05',
-    estado: 'pagada',
-  });
+async function sembrarDatosCompletos(cliente: PoolClient): Promise<void> {
+  await vaciarTablas(cliente);
 
-  await insertarReserva(cliente, {
-    codigo: 'RES-CU08-PAGADA-4B',
-    eventoId: concierto.eventoId,
-    localidadId: plateaId,
-    compradorId: compradorAna,
-    cantidadBoletas: 4,
-    valorTotalCOP: 120000,
-    fechaCreacion: '2026-12-01 09:10:00-05',
-    expiraEn: '2026-12-01 09:20:00-05',
-    estado: 'pagada',
-  });
+  const { concierto, festival, foro, muestra } = await sembrarEventos(cliente);
+  const c = await sembrarCompradores(cliente);
 
-  await insertarReserva(cliente, {
-    codigo: 'RES-CU08-PAGADA-2',
-    eventoId: concierto.eventoId,
-    localidadId: plateaId,
-    compradorId: compradorAna,
-    cantidadBoletas: 2,
-    valorTotalCOP: 60000,
-    fechaCreacion: '2026-12-01 09:20:00-05',
-    expiraEn: '2026-12-01 09:30:00-05',
-    estado: 'pagada',
-  });
-
-  await insertarReserva(cliente, {
-    codigo: 'RES-CU08-VIGENTE-4',
-    eventoId: concierto.eventoId,
-    localidadId: plateaId,
-    compradorId: compradorAna,
-    cantidadBoletas: 4,
-    valorTotalCOP: 120000,
-    fechaCreacion: '2026-12-01 10:10:00-05',
-    expiraEn: '2026-12-01 10:20:00-05',
-    estado: 'vigente',
-  });
-
-  await insertarReserva(cliente, {
-    codigo: 'RES-CU08-EXPIRADA-3',
-    eventoId: concierto.eventoId,
-    localidadId: plateaId,
-    compradorId: compradorAna,
-    cantidadBoletas: 3,
-    valorTotalCOP: 90000,
-    fechaCreacion: '2026-12-01 10:00:00-05',
-    expiraEn: '2026-12-01 10:10:00-05',
-    estado: 'vigente',
-  });
-
-  await insertarReserva(cliente, {
-    codigo: 'RES-CU08-CANCELADA-2',
-    eventoId: concierto.eventoId,
-    localidadId: plateaId,
-    compradorId: compradorAna,
-    cantidadBoletas: 2,
-    valorTotalCOP: 60000,
-    fechaCreacion: '2026-12-01 09:30:00-05',
-    expiraEn: '2026-12-01 09:40:00-05',
-    estado: 'cancelada',
-  });
-
-  await insertarReserva(cliente, {
-    codigo: 'RES-CU08-VENCIDA-1',
-    eventoId: concierto.eventoId,
-    localidadId: plateaId,
-    compradorId: compradorAna,
-    cantidadBoletas: 1,
-    valorTotalCOP: 30000,
-    fechaCreacion: '2026-12-01 09:40:00-05',
-    expiraEn: '2026-12-01 09:50:00-05',
-    estado: 'vencida',
-  });
-
-  const foroId = await cliente.query<FilaIdentificador>(
-    `SELECT id FROM eventos WHERE nombre = 'Foro de Literatura'`
-  );
-  const foroEventoId = foroId.rows[0]?.id;
-  const foroLocalidad = await cliente.query<FilaIdentificador>(
-    `SELECT id FROM localidades WHERE evento_id = $1 AND nombre = 'Unica'`,
-    [foroEventoId]
-  );
-  const foroLocalidadId = foroLocalidad.rows[0]?.id;
-  if (foroEventoId === undefined || foroLocalidadId === undefined) {
-    throw new Error('No se pudo obtener Foro de Literatura para sembrar la reserva pagada.');
-  }
-  await insertarReserva(cliente, {
-    codigo: 'RES-CU08-FORO-PAGADA-4',
-    eventoId: foroEventoId,
-    localidadId: foroLocalidadId,
-    compradorId: compradorAna,
-    cantidadBoletas: 4,
-    valorTotalCOP: 40000,
-    fechaCreacion: '2026-12-10 17:30:00-05',
-    expiraEn: '2026-12-10 17:40:00-05',
-    estado: 'pagada',
-  });
-
-  const festivalLocalidadId = festival.localidades.get('Unica');
-  if (festivalLocalidadId !== undefined) {
-    await insertarReserva(cliente, {
-      codigo: 'RES-CU08-JAZZ-CANCELADA-4',
-      eventoId: festival.eventoId,
-      localidadId: festivalLocalidadId,
-      compradorId: compradorAna,
+  // Concierto / Platea: 10 boletas pagadas (4 + 4 + 2), 1 reserva vigente de 4 hasta 10:20,
+  // 1 vigente ya expirada a las 10:10 y otras canceladas/vencidas que no ocupan cupo (CU-08).
+  const reservas: ReservaSemilla[] = [
+    {
+      codigo: 'RES-CU08-PAGADA-4A',
+      evento: concierto,
+      nombreLocalidad: 'Platea',
+      comprador: c.externoAna,
       cantidadBoletas: 4,
-      valorTotalCOP: 80000,
-      fechaCreacion: '2026-12-01 09:00:00-05',
-      expiraEn: '2026-12-01 09:10:00-05',
+      fechaCreacion: '2026-12-01T09:00:00-05:00',
+      estado: 'pagada',
+      pago: { pasarelaId: 'pasarela_a', referenciaExterna: 'SEED-A-0001', estado: 'aprobado' },
+    },
+    {
+      codigo: 'RES-CU08-PAGADA-4B',
+      evento: concierto,
+      nombreLocalidad: 'Platea',
+      comprador: c.externoCarlos,
+      cantidadBoletas: 4,
+      fechaCreacion: '2026-12-01T09:10:00-05:00',
+      estado: 'pagada',
+      pago: { pasarelaId: 'pasarela_b', referenciaExterna: 'SEED-B-0001', estado: 'aprobado' },
+    },
+    {
+      codigo: 'RES-CU08-PAGADA-2',
+      evento: concierto,
+      nombreLocalidad: 'Platea',
+      comprador: c.estudiante,
+      cantidadBoletas: 2,
+      fechaCreacion: '2026-12-01T09:20:00-05:00',
+      estado: 'pagada',
+      pago: { pasarelaId: 'pasarela_a', referenciaExterna: 'SEED-A-0002', estado: 'aprobado' },
+    },
+    {
+      codigo: 'RES-CU08-CANCELADA-2',
+      evento: concierto,
+      nombreLocalidad: 'Platea',
+      comprador: c.externoAna,
+      cantidadBoletas: 2,
+      fechaCreacion: '2026-12-01T09:30:00-05:00',
       estado: 'cancelada',
-    });
+    },
+    {
+      codigo: 'RES-CU08-VENCIDA-1',
+      evento: concierto,
+      nombreLocalidad: 'Platea',
+      comprador: c.externoCarlos,
+      cantidadBoletas: 1,
+      fechaCreacion: '2026-12-01T09:40:00-05:00',
+      estado: 'vencida',
+    },
+    {
+      codigo: 'RES-CU08-EXPIRADA-3',
+      evento: concierto,
+      nombreLocalidad: 'Platea',
+      comprador: c.dobleVinculo,
+      cantidadBoletas: 3,
+      fechaCreacion: '2026-12-01T10:00:00-05:00',
+      estado: 'vigente',
+    },
+    {
+      codigo: 'RES-CU08-VIGENTE-4',
+      evento: concierto,
+      nombreLocalidad: 'Platea',
+      comprador: c.egresado,
+      cantidadBoletas: 4,
+      fechaCreacion: '2026-12-01T10:10:00-05:00',
+      estado: 'vigente',
+    },
+    {
+      codigo: 'RES-CU08-FORO-PAGADA-4',
+      evento: foro,
+      nombreLocalidad: 'Unica',
+      comprador: c.estudiante,
+      cantidadBoletas: 4,
+      fechaCreacion: '2026-12-10T17:30:00-05:00',
+      estado: 'pagada',
+      pago: { pasarelaId: 'pasarela_b', referenciaExterna: 'SEED-B-0002', estado: 'aprobado' },
+    },
+    {
+      // Evento cancelado (CU-09): reserva cancelada, pago reembolsado y boletas anuladas.
+      codigo: 'RES-CU08-JAZZ-CANCELADA-4',
+      evento: festival,
+      nombreLocalidad: 'Unica',
+      comprador: c.externoAna,
+      cantidadBoletas: 4,
+      fechaCreacion: '2026-12-01T09:00:00-05:00',
+      estado: 'cancelada',
+      pago: { pasarelaId: 'pasarela_b', referenciaExterna: 'SEED-B-0003', estado: 'reembolsado' },
+    },
+    {
+      codigo: 'RES-CU08-MUESTRA-VIGENTE-4',
+      evento: muestra,
+      nombreLocalidad: 'Platea',
+      comprador: c.estudiante2,
+      cantidadBoletas: 4,
+      fechaCreacion: '2026-12-18T18:50:00-05:00',
+      estado: 'vigente',
+    },
+  ];
+
+  for (const reserva of reservas) {
+    await insertarReserva(cliente, reserva);
   }
 
-  const muestraLocalidadId = muestra.localidades.get('Platea');
-  if (muestraLocalidadId === undefined) {
-    throw new Error('No se pudo obtener Platea de Muestra Escenica.');
-  }
-  await insertarReserva(cliente, {
-    codigo: 'RES-CU08-MUESTRA-VIGENTE-4',
-    eventoId: muestra.eventoId,
-    localidadId: muestraLocalidadId,
-    compradorId: compradorAna,
-    cantidadBoletas: 4,
-    valorTotalCOP: 100000,
-    fechaCreacion: '2026-12-18 18:50:00-05',
-    expiraEn: '2026-12-18 19:00:00-05',
-    estado: 'vigente',
-  });
-
-  void conferencia;
-  console.log('Datos completos de CU-08 sembrados.');
-  console.log('Reloj recomendado para la fotografia principal: 2026-12-01 10:15');
+  console.log('Datos de demostración sembrados: 8 eventos, 6 compradores, 10 reservas.');
+  console.log('Reloj recomendado para la fotografía principal: 2026-12-01 10:15');
   console.log('Reloj recomendado para EAC-03: 2026-12-18 18:50 y luego 2026-12-18 19:00');
 }
 
 async function ejecutar(): Promise<void> {
   const databaseUrl = process.env.DATABASE_URL?.trim();
   if (!databaseUrl) {
-    throw new Error('DATABASE_URL es obligatoria para ejecutar el sembrador CU-08.');
+    throw new Error('DATABASE_URL es obligatoria para ejecutar el sembrador.');
   }
 
   const pool = new Pool({ connectionString: databaseUrl });
@@ -361,11 +460,8 @@ async function ejecutar(): Promise<void> {
     await cliente.query('BEGIN');
 
     if (process.argv.includes('--empty')) {
-      await cliente.query(
-        `TRUNCATE TABLE boletas, pagos, reservas, compradores, localidades, eventos
-         RESTART IDENTITY CASCADE`
-      );
-      console.log('Base dejada sin eventos ni reservas para validar la lista vacia.');
+      await vaciarTablas(cliente);
+      console.log('Base dejada sin eventos ni reservas para validar la lista vacía.');
     } else {
       await sembrarDatosCompletos(cliente);
     }
@@ -382,6 +478,6 @@ async function ejecutar(): Promise<void> {
 
 ejecutar().catch((error: unknown) => {
   const detalle = error instanceof Error ? error.message : String(error);
-  console.error(`Fallo al sembrar datos CU-08: ${detalle}`);
+  console.error(`Fallo al sembrar datos de demostración: ${detalle}`);
   process.exit(1);
 });
