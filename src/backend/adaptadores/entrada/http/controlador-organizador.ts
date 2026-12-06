@@ -1,5 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import {
+  CancelarEventoSalidaDTO,
   PuertoGestionEventos,
   RegistrarEventoEntradaDTO,
 } from '../../../nucleo/puertos/entrada/puerto-gestion-eventos';
@@ -44,6 +45,61 @@ const esquemaPublicarEvento = {
     },
   },
 } as const;
+
+const esquemaCancelarEvento = {
+  params: {
+    type: 'object',
+    required: ['eventoId'],
+    additionalProperties: false,
+    properties: {
+      eventoId: { type: 'integer', minimum: 1, maximum: 2147483647 },
+    },
+  },
+  response: {
+    200: {
+      type: 'object',
+      required: [
+        'id',
+        'nombre',
+        'estado',
+        'reservasCanceladas',
+        'reembolsosEjecutados',
+        'notificacionesEnviadas',
+      ],
+      additionalProperties: false,
+      properties: {
+        id: { type: 'integer' },
+        nombre: { type: 'string' },
+        estado: { type: 'string', enum: ['borrador', 'publicado', 'cancelado'] },
+        reservasCanceladas: { type: 'integer', minimum: 0 },
+        reembolsosEjecutados: { type: 'integer', minimum: 0 },
+        notificacionesEnviadas: { type: 'integer', minimum: 0 },
+      },
+    },
+    400: {
+      type: 'object',
+      required: ['mensaje'],
+      additionalProperties: false,
+      properties: { mensaje: { type: 'string' } },
+    },
+    404: {
+      type: 'object',
+      required: ['mensaje'],
+      additionalProperties: false,
+      properties: { mensaje: { type: 'string' } },
+    },
+    409: {
+      type: 'object',
+      required: ['mensaje'],
+      additionalProperties: false,
+      properties: { mensaje: { type: 'string' } },
+    },
+  },
+} as const;
+
+interface ParametrosRutaCancelarEvento {
+  eventoId: number;
+}
 
 export class ControladorHTTPOrganizador {
   private readonly gestionEventos: PuertoGestionEventos;
@@ -107,6 +163,36 @@ export class ControladorHTTPOrganizador {
             return respuesta.code(404).send({ mensaje: error.message });
           }
           if (error instanceof Error && error.name === 'ErrorDominio') {
+            return respuesta.code(409).send({ mensaje: error.message });
+          }
+          throw error;
+        }
+      }
+    );
+
+    servidor.post<{ Params: ParametrosRutaCancelarEvento }>(
+      '/api/organizador/eventos/:eventoId/cancelar',
+      {
+        schema: esquemaCancelarEvento,
+        attachValidation: true,
+      },
+      async (solicitud, respuesta) => {
+        if (solicitud.validationError) {
+          return respuesta.code(400).send({
+            mensaje: 'El identificador del evento a cancelar debe ser un entero positivo.',
+          });
+        }
+
+        try {
+          const resultado: CancelarEventoSalidaDTO = await this.gestionEventos.cancelarEvento({
+            eventoId: solicitud.params.eventoId,
+          });
+          return respuesta.code(200).send(resultado);
+        } catch (error: unknown) {
+          if (error instanceof Error && error.name === 'ErrorEventoNoEncontrado') {
+            return respuesta.code(404).send({ mensaje: error.message });
+          }
+          if (error instanceof Error && error.name === 'ErrorConflictoDominio') {
             return respuesta.code(409).send({ mensaje: error.message });
           }
           throw error;

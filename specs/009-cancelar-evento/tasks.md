@@ -87,7 +87,7 @@ Cada tarea produce un commit atómico en la rama `docs/cu09-cancelar-evento`.
   - Escenarios: 11 (EAC-01), 12 (EAC-03)
   - Depende de: T-07, T-08, T-09
 
-- [ ] **T-11 — Adaptador HTTP: endpoint `POST /api/organizador/eventos/:eventoId/cancelar`**
+- [x] **T-11 — Adaptador HTTP: endpoint `POST /api/organizador/eventos/:eventoId/cancelar`**
   - Archivos: `src/backend/adaptadores/entrada/http/controlador-organizador.ts`, `src/backend/adaptadores/entrada/http/rutas-organizador.ts` (si existe separado)
   - Registrar ruta `POST /api/organizador/eventos/:eventoId/cancelar` en Fastify con JSON-schema de request (params: `eventoId` numérico) y response.
   - Invocar `PuertoGestionEventos.cancelarEvento({ eventoId })`.
