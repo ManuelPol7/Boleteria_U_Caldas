@@ -18,8 +18,22 @@ export interface NotificacionReembolsoDTO {
   readonly motivo: MotivoReembolsoAutomatico;
 }
 
+export interface NotificacionCancelacion {
+  readonly eventoId: number;
+  readonly nombreEvento: string;
+  readonly fechaEvento: string;
+  readonly horaInicioEvento: string;
+  readonly lugarEvento: string;
+  readonly codigoReserva: string;
+  readonly cantidadBoletas: number;
+  readonly correoComprador: string;
+  readonly huboReembolso: boolean;
+  readonly montoReembolsadoCOP: number;
+}
+
 /** Puerto secundario para notificar al comprador boletas emitidas y reembolsos. */
 export interface PuertoMensajeria {
   enviarBoletasEmitidas(notificacion: NotificacionBoletasEmitidasDTO): Promise<void>;
   enviarNotificacionReembolso(notificacion: NotificacionReembolsoDTO): Promise<void>;
+  enviarNotificacionCancelacionEvento(notificacion: NotificacionCancelacion): Promise<void>;
 }

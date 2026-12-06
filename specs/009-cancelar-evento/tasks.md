@@ -43,7 +43,7 @@ Cada tarea produce un commit atómico en la rama `docs/cu09-cancelar-evento`.
   - Escenarios: todos
   - Depende de: T-01
 
-- [ ] **T-06 — Puertos de salida: `reembolsar` en `PuertoPasarelaPago` y `enviarNotificacionCancelacionEvento` en `PuertoMensajeria`**
+- [x] **T-06 — Puertos de salida: `reembolsar` en `PuertoPasarelaPago` y `enviarNotificacionCancelacionEvento` en `PuertoMensajeria`**
   - Archivos: `src/backend/nucleo/puertos/salida/puerto-pasarela-pago.ts`, `src/backend/nucleo/puertos/salida/puerto-mensajeria.ts`
   - En `PuertoPasarelaPago`: agregar `reembolsar(solicitud: SolicitudReembolso): Promise<ResultadoReembolso>` con tipos `SolicitudReembolso` (`pasarelaId`, `referenciaExterna`, `montoCOP`) y `ResultadoReembolso` (`exito`, `mensaje`).
   - En `PuertoMensajeria`: agregar `enviarNotificacionCancelacionEvento(notificacion: NotificacionCancelacion): Promise<void>` con tipo `NotificacionCancelacion` (datos del evento, reserva, comprador, si hubo reembolso y monto).
