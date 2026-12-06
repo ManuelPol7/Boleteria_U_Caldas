@@ -1,6 +1,8 @@
 # Validación: CU-09 Cancelar un evento
 
 Fecha de ejecución: 2026-12-05 (reloj real). Rama `feat/cu-09-cancelar-evento`, commit `873b651`.
+**Spec validada:** [`spec.md`](./spec.md) · **Tareas cubiertas:** T-01 a T-13 ([`tasks.md`](./tasks.md))
+**Aprobación de calidad:** Jacobo Arroyave Ortiz — Gerente de calidad y proceso (Aprobado tras auditoría técnica en main — 06/12/2026)
 
 **Entorno de ejecución**
 
@@ -44,3 +46,4 @@ Fecha de ejecución: 2026-12-05 (reloj real). Rama `feat/cu-09-cancelar-evento`,
 - **ADR-005 (`FOR UPDATE` en orden canónico, reloj como puerto):** Cumple. Dentro de una sola transacción (`GestorTransacciones.ejecutarEnTransaccion`, `gestion-eventos.ts:176-251`) se bloquea primero el evento (`buscarEventoPorIdParaActualizar`, `repositorio-eventos-postgres.ts:74`) y luego las reservas (`FOR UPDATE` en `repositorio-reservas-postgres.ts:332-355`); pagos y boletas se leen con `FOR UPDATE` (`repositorio-pagos-y-boletas-postgres.ts:248`, `:276`). Los reembolsos y las notificaciones se hacen **después** del `COMMIT` (`gestion-eventos.ts:253-308`). No se ejecutó una prueba de concurrencia (dos cancelaciones simultáneas); el escenario no la pide.
 - **ADR-006 (puertos externos, reembolso por `pasarelaId`, composición por `.env`):** Cumple. El ensamblaje está solo en `src/backend/configuracion/contenedor.ts:146-185` (mapa `pasarelasPorId` y `PuertoMensajeria` elegido por `MENSAJERIA_ACTIVA`). Los escenarios 10 y 11 demostraron el cambio de adaptadores con solo configuración y reinicio.
 - **Convenciones de `AGENTS.md` y Glosario:** Cumple en código: `Evento`, `Reserva`, `Pago`, `Boleta`, estados `cancelado`/`cancelada`/`anulada`/`reembolsado`, `pasarelaId`, `referenciaExterna`, `PuertoGestionEventos`, `PuertoPasarelaPago`, `PuertoMensajeria`, y DTO explícitos `CancelarEventoEntradaDTO`/`CancelarEventoSalidaDTO` en `nucleo/puertos/entrada/puerto-gestion-eventos.ts`. **Desviación de proceso (no de código):** el commit `c6275f6` tiene el mensaje `-05 Agregar puerto de entrada para cancelar evento (CU-09)`; le falta la `T` del ID `T-05` que piden las convenciones de commits `T-xx`. No se corrige en esta fase.
+- **Auditoría de calidad (06/12/2026):** Verificados en `main` el cumplimiento de `RT-02`/`RT-05`, compilación estricta backend/frontend (`0` errores) y el bloqueo canónico `evento → reservas → pagos/boletas`. Se documentan en la retrospectiva de la Iteración 2 la desviación de formato del commit `c6275f6`, la pendiente prueba visual directa de `/organizador` para el botón «Cancelar evento» y la oportunidad de consolidar `solicitarReembolso` (`CU-06`) / `reembolsar` (`CU-09`) en `PuertoPasarelaPago` (`src/backend/nucleo/puertos/salida/puerto-pasarela-pago.ts:33-34`).

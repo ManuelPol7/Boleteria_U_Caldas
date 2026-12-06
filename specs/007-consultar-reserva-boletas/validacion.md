@@ -2,6 +2,7 @@
 
 **Fecha:** 2026-12-05 (America/Bogota)
 **Alcance:** validación funcional y arquitectónica de T-14 según `spec.md`, `plan.md` y `prompts/5-validar.md`.
+**Aprobación de calidad:** Jacobo Arroyave Ortiz — Gerente de calidad y proceso (Aprobado tras auditoría técnica en main — 06/12/2026)
 
 ## Evidencia y límites de ejecución
 

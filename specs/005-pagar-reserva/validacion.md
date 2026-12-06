@@ -2,7 +2,7 @@
 
 **Fecha de validación:** 2 de diciembre de 2026  
 **Spec validada:** [`spec.md`](./spec.md) · **Tareas cubiertas:** T-01 a T-13 ([`tasks.md`](./tasks.md))  
-**Pendiente de revisión humana:** Gerente de calidad y proceso ([convenciones §5.2](../../docs/equipo/convenciones-git-sdd-calidad.md))
+**Aprobación de calidad:** Jacobo Arroyave Ortiz — Gerente de calidad y proceso (Aprobado tras auditoría técnica en main — 06/12/2026)
 
 ## 1. Entorno de ejecución
 
@@ -57,4 +57,4 @@ En `/pagar/:codigo`, la SPA mostró el resumen económico de `30.000 COP`, el es
 
 1. **Configuración `.env`:** el primer inicio con `npm start` no pudo arrancar porque el `PASARELA_ACTIVA` del `.env` local no coincide con los valores permitidos por el contenedor. No se modificó ese archivo. Para validar el arranque y el cambio de adaptadores se suministraron valores permitidos temporalmente al proceso. Por ello, EAC-01 valida el cableado y la selección de adaptadores, pero no el acto literal de editar el `.env` local.
 2. **Limpieza de datos:** durante la limpieza del fixture del navegador se ejecutó una consulta que eliminó compradores sin reservas cuyo correo coincidía con `@example.test`, en lugar de limitarla al comprador de prueba. No se registró el conteo previo de esos compradores; el estado actual consultado es `0` compradores y `0` eventos `T13-*`, por lo que no es posible determinar si se afectaron filas preexistentes ni reconstruirlas. No se intentó restaurar datos.
-3. **Revisión:** esta validación técnica queda pendiente de la revisión humana indicada al inicio, según las convenciones del equipo.
+3. **Revisión de calidad (06/12/2026):** Validación técnica auditada y aprobada por Jacobo Arroyave Ortiz (Gerente de calidad y proceso). La incidencia §4.1 sobre nombres de pasarela (`pasarela-a` vs. `pasarela_a` en `.env.example`) quedó resuelta posteriormente en `main` mediante los PRs `#159` (`dcadeb4`) y `#160` (`c2851a3`).

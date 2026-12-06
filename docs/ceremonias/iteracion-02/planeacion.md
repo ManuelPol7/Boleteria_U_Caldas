@@ -184,5 +184,5 @@ Se descuenta el tiempo fijo destinado a gestión del rol TSPi, seguimiento diari
 | Daniel Cardona | Líder de equipo | Pendiente |
 | Manuel Hurtado | Gerente de desarrollo | Pendiente |
 | Camilo Niño | Gerente de planeación | Sí |
-| Jacobo Arroyave | Gerente de calidad y proceso | Pendiente |
+| Jacobo Arroyave | Gerente de calidad y proceso | Sí |
 | Manuel Portilla | Gerente de soporte | Pendiente |

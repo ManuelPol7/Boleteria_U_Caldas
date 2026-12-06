@@ -2,7 +2,7 @@
 
 **Fecha de validación:** 2 de diciembre de 2026
 **Spec validada:** [`spec.md`](./spec.md) · **Tareas cubiertas:** T-01 a T-12 (`tasks.md`); T-13 es esta validación
-**Pendiente de revisión humana:** Gerente de calidad y proceso ([convenciones §5.2](../../docs/equipo/convenciones-git-sdd-calidad.md))
+**Aprobación de calidad:** Jacobo Arroyave Ortiz — Gerente de calidad y proceso (Aprobado tras auditoría técnica en main; revisión de pares de implementación/validación en [PR #89](https://github.com/ManuelPol7/Boleteria_U_Caldas/pull/89) por Camilo Niño Gálvez)
 
 ## 1. Entorno de ejecución
 
