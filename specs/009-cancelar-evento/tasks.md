@@ -36,7 +36,7 @@ Cada tarea produce un commit atómico en la rama `docs/cu09-cancelar-evento`.
   - Escenarios: 2, 3, 4, 5
   - Depende de: T-02, T-03
 
-- [ ] **T-05 — Puerto de entrada: `cancelarEvento` en `PuertoGestionEventos` con DTOs**
+- [x] **T-05 — Puerto de entrada: `cancelarEvento` en `PuertoGestionEventos` con DTOs**
   - Archivos: `src/backend/nucleo/puertos/entrada/puerto-gestion-eventos.ts`
   - Agregar `cancelarEvento(comando: CancelarEventoEntradaDTO): Promise<CancelarEventoSalidaDTO>` a la interfaz `PuertoGestionEventos`.
   - Definir `CancelarEventoEntradaDTO` (`eventoId: number | string`) y `CancelarEventoSalidaDTO` (`id`, `nombre`, `estado`, `reservasCanceladas`, `reembolsosEjecutados`, `notificacionesEnviadas`).
