@@ -81,7 +81,7 @@ Cada tarea produce un commit atómico en la rama `docs/cu09-cancelar-evento`.
   - Escenarios: 3, 10, 11
   - Depende de: T-06
 
-- [ ] **T-10 — Composición: inyectar dependencias de cancelación en el contenedor**
+- [x] **T-10 — Composición: inyectar dependencias de cancelación en el contenedor**
   - Archivos: `src/backend/configuracion/contenedor.ts`
   - Inyectar en `GestionEventosUseCase`: `RepositorioReservas` (cancelación masiva), `RepositorioPagosYBoletas`, mapa `Map<string, PuertoPasarelaPago>` indexado por `pasarelaId` (construido a partir de los adaptadores configurados por `.env`), y `PuertoMensajeria`.
   - Escenarios: 11 (EAC-01), 12 (EAC-03)

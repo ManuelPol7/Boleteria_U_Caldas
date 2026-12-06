@@ -143,6 +143,22 @@ export class ContenedorComposicion {
     const repositorioEventos = new RepositorioEventosPostgres(gestorTransacciones);
     const repositorioReservas = new RepositorioReservasPostgres(gestorTransacciones);
     const repositorioPagosYBoletas = new RepositorioPagosYBoletasPostgres(gestorTransacciones);
+    const adaptadoresPasarela: PuertoPasarelaPago[] = [
+      new AdaptadorPasarelaA(),
+      new AdaptadorPasarelaB(),
+    ];
+    const pasarelasPorId = new Map<string, PuertoPasarelaPago>();
+    for (const pasarela of adaptadoresPasarela) {
+      pasarelasPorId.set(pasarela.obtenerPasarelaId(), pasarela);
+    }
+    const pasarelaPago: PuertoPasarelaPago = new CatalogoPasarelas(
+      configuracion.pasarelaActiva,
+      adaptadoresPasarela
+    );
+    const mensajeria: PuertoMensajeria =
+      configuracion.mensajeriaActiva === 'consola'
+        ? new AdaptadorMensajeriaConsola()
+        : new AdaptadorMensajeriaArchivo(configuracion.rutaArchivoMensajeria);
     const puertoSIA = new AdaptadorSIASimulado();
     const generadorBoletaQR = new AdaptadorGeneradorBoletaQR();
     const generadorCodigo: PuertoGeneradorCodigo = generadorBoletaQR;
@@ -162,8 +178,11 @@ export class ContenedorComposicion {
     const gestionEventosUseCase: PuertoGestionEventos = new GestionEventosUseCase({
       repositorioEventos,
       repositorioReservas,
+      repositorioPagosYBoletas,
       gestorTransacciones,
       reloj,
+      pasarelasPorId,
+      mensajeria,
     });
     const consultarBoleteriaUseCase: PuertoConsultaBoleteria = new ConsultarBoleteriaUseCase({
       repositorioEventos,
@@ -193,14 +212,6 @@ export class ContenedorComposicion {
       resolvedorPoliticaDescuento,
     });
 
-    const pasarelaPago: PuertoPasarelaPago = new CatalogoPasarelas(
-      configuracion.pasarelaActiva,
-      [new AdaptadorPasarelaA(), new AdaptadorPasarelaB()]
-    );
-    const mensajeria: PuertoMensajeria =
-      configuracion.mensajeriaActiva === 'consola'
-        ? new AdaptadorMensajeriaConsola()
-        : new AdaptadorMensajeriaArchivo(configuracion.rutaArchivoMensajeria);
     const pagarReservaUseCase: PuertoPagarReserva = new PagarReservaUseCase({
       bloqueadorReservas: repositorioReservas,
       repositorioPagosYBoletas,
