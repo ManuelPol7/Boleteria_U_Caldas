@@ -1,7 +1,9 @@
 import {
   PuertoPasarelaPago,
   ResultadoCobroPasarela,
+  ResultadoReembolso,
   SolicitudCobroPasarela,
+  SolicitudReembolso,
   SolicitudReembolsoPasarela,
 } from '../../../nucleo/puertos/salida/puerto-pasarela-pago';
 
@@ -33,5 +35,17 @@ export class AdaptadorPasarelaB implements PuertoPasarelaPago {
     console.log(
       `[pasarela_b] Reembolso simulado ejecutado: referencia=${solicitud.referenciaExterna}, montoCOP=${solicitud.montoCOP}`
     );
+  }
+
+  public async reembolsar(solicitud: SolicitudReembolso): Promise<ResultadoReembolso> {
+    if (solicitud.pasarelaId !== this.obtenerPasarelaId()) {
+      return {
+        exito: false,
+        mensaje: `AdaptadorPasarelaB no puede reembolsar un pago de la pasarela "${solicitud.pasarelaId}".`,
+      };
+    }
+
+    await this.solicitarReembolso(solicitud);
+    return { exito: true, mensaje: 'Reembolso simulado ejecutado.' };
   }
 }

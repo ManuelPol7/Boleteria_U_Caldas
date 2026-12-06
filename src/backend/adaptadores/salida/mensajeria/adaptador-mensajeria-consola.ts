@@ -1,4 +1,5 @@
 import {
+  NotificacionCancelacion,
   NotificacionBoletasEmitidasDTO,
   NotificacionReembolsoDTO,
   PuertoMensajeria,
@@ -19,6 +20,15 @@ export class AdaptadorMensajeriaConsola implements PuertoMensajeria {
   ): Promise<void> {
     console.log(
       'Reembolso automático:',
+      JSON.stringify(notificacion, null, 2)
+    );
+  }
+
+  public async enviarNotificacionCancelacionEvento(
+    notificacion: NotificacionCancelacion
+  ): Promise<void> {
+    console.log(
+      'Cancelación de evento:',
       JSON.stringify(notificacion, null, 2)
     );
   }

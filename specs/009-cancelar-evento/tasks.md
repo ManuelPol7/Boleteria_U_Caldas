@@ -73,7 +73,7 @@ Cada tarea produce un commit atómico en la rama `docs/cu09-cancelar-evento`.
   - Escenarios: 2, 3, 4, 5, 9
   - Depende de: T-04
 
-- [ ] **T-09 — Adaptadores pasarela y mensajería: `reembolsar` y `enviarNotificacionCancelacionEvento`**
+- [x] **T-09 — Adaptadores pasarela y mensajería: `reembolsar` y `enviarNotificacionCancelacionEvento`**
   - Archivos: `src/backend/adaptadores/salida/pasarelas/adaptador-pasarela-a.ts`, `src/backend/adaptadores/salida/pasarelas/adaptador-pasarela-b.ts`, `src/backend/adaptadores/salida/mensajeria/adaptador-mensajeria-consola.ts`, `src/backend/adaptadores/salida/mensajeria/adaptador-mensajeria-archivo.ts`
   - Implementar `reembolsar(solicitud)` en ambas pasarelas simuladas (log en stdout / éxito determinista).
   - Implementar `enviarNotificacionCancelacionEvento(notificacion)` en ambos adaptadores de mensajería (consola y archivo).
