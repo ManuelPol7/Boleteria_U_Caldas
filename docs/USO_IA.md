@@ -18,8 +18,8 @@ El equipo usó **Claude (Claude Code / Cowork, Anthropic)** como agente de IA du
 | 2. Planear | `plan.md` (componentes y ADR aplicadas) de los 9 casos de uso | `specs/00N-*/plan.md` |
 | 3. Descomponer | `tasks.md` (sub-issues `T-xx` ≤ 4 h) de los 9 casos de uso | `specs/00N-*/tasks.md` |
 | 4. Implementar | Código de producción en `src/backend/` y `src/frontend/`, una tarea `T-xx` por commit | 71 commits con formato `T-XX ... (CU-NN)` sobre 181 commits totales en el historial |
-| 5. Validar | `validacion.md` de `CU-01` a `CU-04` (aprobados) y de `CU-05` (completado el 03/12/2026) | `specs/00N-*/validacion.md` |
-| Proceso y ceremonias | Borradores de actas de planeación, revisión y retrospectiva de ambas iteraciones, y soporte para diagnosticar problemas de Git/arranque local | `docs/ceremonias/iteracion-01/` y `docs/ceremonias/iteracion-02/` |
+| 5. Validar | `validacion.md` de `CU-01` a `CU-09` completados y auditados con aprobación de calidad | `specs/00N-*/validacion.md` |
+| Proceso y ceremonias | Borradores de actas de planeación, revisión y retrospectiva de ambas iteraciones, soporte de arranque y auditoría de cierre (`MEJ-01`) | `docs/ceremonias/iteracion-01/` y `docs/ceremonias/iteracion-02/` |
 
 Las decisiones de arquitectura (elección entre alternativas en cada ADR, el estilo hexagonal, el reparto de bloques verticales por integrante) fueron discutidas y aprobadas por el equipo en las ceremonias de planeación; el agente no decidió por su cuenta cuál alternativa elegir.
 
@@ -33,6 +33,7 @@ Todo lo generado se revisó antes de cada commit, como exige `RN-03`. Estos son 
 - **Error de sintaxis real detenía el arranque.** El commit `74fd1cb` ("cerrar llave faltante en `PagarReservaUseCase`") corrigió una llave de cierre faltante que impedía compilar; se detectó al ejecutar el backend, no durante la generación de código.
 - **Inconsistencia de nomenclatura entre especificación y configuración.** Los `spec.md` (lenguaje Gherkin, orientado al negocio) nombran las pasarelas como `pasarela_a` / `pasarela_b`, mientras una versión intermedia de `.env.example` usó `pasarela-a` / `pasarela-b`. Esto rompía el arranque del backend con el error `Configuración inválida en .env`. El equipo lo corrigió en dos pasadas (`dcadeb4`, PR `#159`, y `c2851a3`, PR `#160`), estandarizando el código (`PASARELAS_VALIDAS`, `obtenerPasarelaId()` en `AdaptadorPasarelaA`/`AdaptadorPasarelaB`, `.env.example`) al guion bajo `pasarela_a` / `pasarela_b` en todo el repositorio. Es el ejemplo más claro de que **el equipo depura y no delega la coherencia del sistema al agente**: el error se detectó al correr el proyecto localmente, no durante una revisión de código en pantalla.
 - **Regla de dependencia (`RT-02`) verificada manualmente en cada Pull Request.** Antes de aprobar, el revisor ejecuta `grep -r` sobre `src/backend/nucleo/` buscando imports prohibidos (`fastify`, `pg`, `qrcode`, `node:fs`, rutas a `adaptadores/`); ningún PR se fusionó sin esa verificación humana.
+- **Auditoría cruzada SDD y verificación de inconsistencias al cierre de Iteración 2 (`MEJ-01`, `#157`).** Al auditar manualmente `main` antes de etiquetar `v1.0`, el Gerente de calidad detectó y corrigió defectos concretos no detectados en entregas previas: (a) en `specs/008-consultar-eventos-admin/spec.md:21`, el Escenario 2 pedía una reserva de `6` boletas que violaba `RN-02` (`1..4`) y la restricción SQL `CHECK (cantidad_boletas BETWEEN 1 AND 4)`, dejando `validacion.md` en `No cumple`, por lo que se sincronizó a `4 + 4 + 2` boletas y se revalidó contra PostgreSQL real; (b) en `docs/arquitectura.md` §8 había nombres de carpetas erróneos (`006-confirmar-pago-tardio`, `007-consultar-reserva-y-boletas`) y `docs/drivers.md` mantenía a `CU-09` como `*(pendiente)*`; (c) se identificó la coexistencia redundante de `solicitarReembolso` (`CU-06`) y `reembolsar` (`CU-09`) en `PuertoPasarelaPago`; y (d) al redactar las actas de `iteracion-02` se descartaron referencias inexistentes sugeridas inicialmente fuera del catálogo real (`CON-01..CON-05`) conservando únicamente identificadores verificados en `vision.md` y `drivers.md`.
 - **Diagramas de secuencia sobrantes o mal etiquetados.** Los commits `e2dd653` y `24a9bd7` corrigieron diagramas PlantUML generados de más o con una nota de estilo incorrecta.
 
 ## 4. Lo que el agente no decidió
@@ -45,4 +46,4 @@ Conforme a la política del enunciado y de `convenciones-git-sdd-calidad.md` sec
 
 ## 5. Estado de este registro
 
-Completado el 04/12/2026, antes de la etiqueta `v1.0`, según el criterio de cierre de `SOP-03` en el tablero de GitHub Projects (issue `#156`).
+Completado inicialmente el 04/12/2026 (`SOP-03`, issue `#156`) y actualizado el 06/12/2026 durante la auditoría de calidad y cierre de `MEJ-01` (`#157`), antes de etiquetar `v1.0`.
