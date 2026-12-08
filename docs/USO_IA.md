@@ -5,9 +5,16 @@
 
 > Este documento responde al punto 5 de los entregables exigidos en [`docs/enunciado_del_proyecto_final.md`](enunciado_del_proyecto_final.md#evaluación) y desarrolla la política fijada en la sección "Uso de inteligencia artificial" de ese mismo enunciado y en [`docs/equipo/convenciones-git-sdd-calidad.md`](equipo/convenciones-git-sdd-calidad.md#54-uso-de-inteligencia-artificial-y-sustentación) (`RN-03`).
 
-## 1. Agente utilizado
+## 1. Agentes utilizados
 
-El equipo usó **Claude (Claude Code / Cowork, Anthropic)** como agente de IA durante todo el proyecto, siguiendo el flujo de arranque manual descrito en [`AGENTS.md`](../AGENTS.md) y los seis prompts de `prompts/` (`0-arranque.md` a `5-validar.md`). Cada integrante abrió sesiones independientes del agente para su propio bloque de trabajo (ver [`roles.md`](equipo/roles.md) y el balance de carga en `docs/ceremonias/*/planeacion.md`); no se compartió una única sesión entre integrantes.
+El flujo documentado en este registro -el arranque manual de [`AGENTS.md`](../AGENTS.md) y los seis prompts de `prompts/` (`0-arranque.md` a `5-validar.md`), las fases de la tabla de la sección 2 y los ejemplos de la sección 3- se ejecutó con **Claude (Claude Code / Cowork, Anthropic)**, que es el agente con el que se generó y revisó la evidencia citada en este documento (commits, `validacion.md`, actas de ceremonias). Cada integrante abrió sesiones independientes del agente para su propio bloque de trabajo (ver [`roles.md`](equipo/roles.md) y el balance de carga en `docs/ceremonias/*/planeacion.md`); no se compartió una única sesión entre integrantes.
+
+**Aclaración (06/12/2026, previa a la sustentación):** al preguntar en el equipo qué herramientas de IA usa cada integrante para el proyecto, se confirmó que, además de Claude, algunos compañeros también usan **Antigravity (con un modelo Gemini)** y **GitHub Copilot** en su flujo de trabajo individual. Esa asociación por persona debe quedar clara antes de la sustentación, dado que cada integrante responde en vivo por el código a su nombre (`R-06`, ver sección 4). La evidencia citada en las secciones 2 y 3 de este documento corresponde específicamente a sesiones de Claude; no se afirma que todo el código del repositorio se haya generado exclusivamente con esta herramienta.
+
+**Respuestas del equipo (en curso de recolección):**
+
+- **Jacobo Arroyave Ortiz:** Antigravity, y según la tarea también herramientas que describió como «Neón» y «un orquestador» (nombres tal como los reportó el 06/12/2026 por chat del equipo; pendiente de precisar a qué producto exacto se refiere cada una).
+- Resto del equipo (Manuel Hurtado, Camilo Niño, Manuel Portilla): respuesta pendiente al momento de escribir esto.
 
 ## 2. Fases en que se empleó
 
@@ -35,6 +42,7 @@ Todo lo generado se revisó antes de cada commit, como exige `RN-03`. Estos son 
 - **Regla de dependencia (`RT-02`) verificada manualmente en cada Pull Request.** Antes de aprobar, el revisor ejecuta `grep -r` sobre `src/backend/nucleo/` buscando imports prohibidos (`fastify`, `pg`, `qrcode`, `node:fs`, rutas a `adaptadores/`); ningún PR se fusionó sin esa verificación humana.
 - **Auditoría cruzada SDD y verificación de inconsistencias al cierre de Iteración 2 (`MEJ-01`, `#157`).** Al auditar manualmente `main` antes de etiquetar `v1.0`, el Gerente de calidad detectó y corrigió defectos concretos no detectados en entregas previas: (a) en `specs/008-consultar-eventos-admin/spec.md:21`, el Escenario 2 pedía una reserva de `6` boletas que violaba `RN-02` (`1..4`) y la restricción SQL `CHECK (cantidad_boletas BETWEEN 1 AND 4)`, dejando `validacion.md` en `No cumple`, por lo que se sincronizó a `4 + 4 + 2` boletas y se revalidó contra PostgreSQL real; (b) en `docs/arquitectura.md` §8 había nombres de carpetas erróneos (`006-confirmar-pago-tardio`, `007-consultar-reserva-y-boletas`) y `docs/drivers.md` mantenía a `CU-09` como `*(pendiente)*`; (c) se identificó la coexistencia redundante de `solicitarReembolso` (`CU-06`) y `reembolsar` (`CU-09`) en `PuertoPasarelaPago`; y (d) al redactar las actas de `iteracion-02` se descartaron referencias inexistentes sugeridas inicialmente fuera del catálogo real (`CON-01..CON-05`) conservando únicamente identificadores verificados en `vision.md` y `drivers.md`.
 - **Diagramas de secuencia sobrantes o mal etiquetados.** Los commits `e2dd653` y `24a9bd7` corrigieron diagramas PlantUML generados de más o con una nota de estilo incorrecta.
+- **Auditoría independiente del líder de equipo previa a la sustentación (06/12/2026).** Carlos Daniel Cardona Acosta pidió al agente una revisión escenario por escenario de `CU-06` a `CU-09` contra el código real, no solo contra sus `validacion.md`. El agente encontró que `obtenerReservasActivasPorEvento` (`CU-09`) no aplicaba el mismo criterio de vencimiento perezoso que ya usan `CU-04` y `CU-06`, permitiendo cancelar y notificar una reserva `vigente` ya vencida sin tocar. El líder de equipo decidió corregirlo de inmediato, documentarlo en `specs/009-cancelar-evento/` (nuevo escenario 13, tarea `T-14`) y en las ceremonias de Iteración 2, y dejó explícitamente registrado que la corrección inicialmente solo se verificó por compilación y revisión de código (el agente no tenía acceso directo al entorno Windows del equipo con PostgreSQL local). Ese mismo 06/12/2026, el líder de equipo confirmó en vivo el escenario 13 desde su propia máquina (PostgreSQL 17.12 local, backend real), con el agente guiando los comandos paso a paso, cerrando la acción `A-04` en `retrospectiva.md` con evidencia HTTP/PostgreSQL real antes de la sustentación.
 
 ## 4. Lo que el agente no decidió
 
@@ -46,4 +54,4 @@ Conforme a la política del enunciado y de `convenciones-git-sdd-calidad.md` sec
 
 ## 5. Estado de este registro
 
-Completado inicialmente el 04/12/2026 (`SOP-03`, issue `#156`) y actualizado el 06/12/2026 durante la auditoría de calidad y cierre de `MEJ-01` (`#157`), antes de etiquetar `v1.0`.
+Completado inicialmente el 04/12/2026 (`SOP-03`, issue `#156`), actualizado el 06/12/2026 durante la auditoría de calidad y cierre de `MEJ-01` (`#157`), nuevamente el 06/12/2026 tras la auditoría independiente del líder de equipo sobre `CU-09` (T-14), y una tercera vez el 06/12/2026 para aclarar que no todo el equipo usó exclusivamente Claude, antes de etiquetar `v1.0` y de la sustentación del 09/12/2026.

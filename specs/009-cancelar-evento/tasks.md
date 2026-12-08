@@ -108,3 +108,13 @@ Cada tarea produce un commit atómico en la rama `docs/cu09-cancelar-evento`.
   - Verificar RT-02 (`grep -r` imports prohibidos en `nucleo/`), RT-05 (`grep -r 'new Date\|Date.now'` en `nucleo/`), RT-03 (TSC sin errores).
   - Escenarios: todos (1–12)
   - Depende de: T-12
+
+---
+
+- [x] **T-14 — Corrección: no barrer ni notificar reservas 'vigente' ya vencidas sin tocar (hallazgo de auditoría previa a la sustentación)**
+  - Archivos: `src/backend/nucleo/casos-uso/gestion-eventos.ts`, `specs/009-cancelar-evento/spec.md`, `specs/009-cancelar-evento/validacion.md`
+  - `obtenerReservasActivasPorEvento` selecciona por `estado IN ('vigente','pagada')` sin comparar `expiraEn` contra el reloj, a diferencia de `contarBoletasOcupadasEnLocalidad` (CU-06) y `vencerReservasExpiradasPorEvento` (CU-04), que sí tratan una reserva `vigente` ya vencida como inactiva. Esto hacía que `cancelarEvento` pudiera cancelar y notificar reservas que, en los hechos, ya habían vencido.
+  - Corrección: `cancelarEvento` invoca `this.repositorioReservas.vencerReservasExpiradasPorEvento(eventoId, ahora)` (puerto ya existente en `EscrituraReservas`, sin cambios de firma) inmediatamente después de `evento.cancelar()` y antes de `obtenerReservasActivasPorEvento`, de modo que toda reserva `vigente` con `expiraEn <= ahora` pase primero a `vencida` y quede fuera del barrido de cancelación/notificación.
+  - Nuevo escenario agregado a `spec.md` para cubrir el caso y revalidación arquitectónica (RT-02, RT-05, `npm run typecheck`, `npm run build`).
+  - Escenarios: 13 (nuevo)
+  - Depende de: T-07
