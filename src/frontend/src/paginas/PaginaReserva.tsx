@@ -32,8 +32,10 @@ export function PaginaReserva({ revisionReloj }: PropiedadesPaginaReserva) {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const cargarSeleccion = useCallback(async () => {
-    setCargando(true);
+  const cargarSeleccion = useCallback(async (mostrarCargaInicial = false) => {
+    if (mostrarCargaInicial) {
+      setCargando(true);
+    }
     setError(null);
     try {
       const cartelera = await obtenerCartelera();
@@ -77,7 +79,7 @@ export function PaginaReserva({ revisionReloj }: PropiedadesPaginaReserva) {
       return;
     }
 
-    void cargarSeleccion();
+    void cargarSeleccion(true);
   }, [eventoIdParam, localidadIdParam, revisionReloj, cargarSeleccion]);
 
   return (
@@ -97,7 +99,7 @@ export function PaginaReserva({ revisionReloj }: PropiedadesPaginaReserva) {
           evento={evento}
           localidad={localidad}
           alReservarExitosamente={() => {
-            void cargarSeleccion();
+            void cargarSeleccion(false);
           }}
         />
       )}
