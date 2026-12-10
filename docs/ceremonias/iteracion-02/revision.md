@@ -25,9 +25,9 @@ Completar el ciclo SDD completo (`spec.md` → `plan.md` → `tasks.md` → cód
 | **SOP-01** | `#154` | [`#170`](https://github.com/ManuelPol7/Boleteria_U_Caldas/pull/170) | Script reproducible `npm run db:seed` (`RT-08`) | 2.0 h | Terminado | Sí: 8 eventos, 6 compradores y 10 reservas sembradas idempotente e íntegramente |
 | **SOP-02** | `#155` | [`#171`](https://github.com/ManuelPol7/Boleteria_U_Caldas/pull/171) | `README.md` paso a paso desde cero (`RT-08`) | 1.5 h | Terminado | Sí: requisitos, `.env`, `db:setup`, `db:seed`, ejecución y escenarios de demo |
 | **SOP-03** | `#156` | [`#162`](https://github.com/ManuelPol7/Boleteria_U_Caldas/pull/162) | Registro de transparencia [`docs/USO_IA.md`](../../USO_IA.md) | 1.0 h | Terminado | Sí: documenta agente, fases y correcciones humanas verificables |
-| **MEJ-01** | `#157` | PR de auditoría (`#157`) | Revisión cruzada `CU-06`..`CU-09` y auditoría de calidad de cierre | *(compuerta)* | En revisión de PR | Sí: dictámenes técnicos en GitHub, corrección SDD `CU-08`, aprobación `validacion.md` (`CU-04`..`CU-09`), trazabilidad en `drivers.md`/`arquitectura.md` y actas |
+| **MEJ-01** | `#157` | [`#172`](https://github.com/ManuelPol7/Boleteria_U_Caldas/pull/172) | Revisión cruzada `CU-06`..`CU-09` y auditoría de calidad de cierre | *(compuerta)* | Terminado | Sí: dictámenes técnicos en GitHub, corrección SDD `CU-08`, aprobación `validacion.md` (`CU-04`..`CU-09`), trazabilidad en `drivers.md`/`arquitectura.md` y actas |
 
-**Balance de entrega:** `42.5 h` de tareas planeadas completadas (`4/4` casos de uso y `3/3` entregables `SOP`), más la auditoría de calidad `MEJ-01` en revisión de par antes de etiquetar `v1.0`.
+**Balance de entrega:** `42.5 h` de tareas planeadas completadas (`4/4` casos de uso y `3/3` entregables `SOP`), más la auditoría de calidad `MEJ-01` integrada en `main` ([`#172`](https://github.com/ManuelPol7/Boleteria_U_Caldas/pull/172)).
 
 ---
 
@@ -50,7 +50,7 @@ Sobre la rama integrada desde `main` (`deb6d81`) y tras las correcciones SDD de 
 - **Matriz de requisitos de calidad (`EAC-01`..`EAC-06`):** actualizada en [`docs/arquitectura.md`](../../arquitectura.md#8-requisitos-de-calidad) con enlaces directos a cada `validacion.md`.
 - **Observaciones y deuda técnica menor aceptada para post-`v1.0`:**
   1. **Consolidación de método de reembolso en `PuertoPasarelaPago` (`CU-06` / `CU-09`):** [`puerto-pasarela-pago.ts`](../../../src/backend/nucleo/puertos/salida/puerto-pasarela-pago.ts#L30-L35) declara simultáneamente `solicitarReembolso` (introducido en `CU-06`) y `reembolsar` (introducido en `CU-09`) con el mismo DTO de entrada (`SolicitudReembolsoPasarela = SolicitudReembolso`). Queda documentado en [`retrospectiva.md`](retrospectiva.md) para unificar en un solo método sin duplicación.
-  2. **Evidencia visual en navegador de controles secundarios:** en `CU-09` (`T-12`) la cancelación se verificó por inspección de código (`PaginaOrganizador.tsx:282-292`) y llamadas HTTP reales (`POST /api/organizador/eventos/:id/cancelar`), recomendándose capturar evidencia visual en navegador durante la demostración previa a la sustentación; lo mismo para los escenarios 2, 4, 6 y `EAC-03` en la interfaz de `CU-02`.
+  2. **Evidencia visual en navegador de controles secundarios:** tanto `CU-09` (`T-12`, botón «Cancelar evento» en `/organizador` verificado el 06/12/2026 en [`specs/009-cancelar-evento/validacion.md`](../../../specs/009-cancelar-evento/validacion.md#L36)) como los escenarios 2, 4, 6 y `EAC-03` de `CU-02` (verificados en navegador real el 09/12/2026 en [`specs/002-publicar-evento/validacion.md`](../../../specs/002-publicar-evento/validacion.md)) quedaron cerrados con evidencia en interfaz.
 
 ---
 
