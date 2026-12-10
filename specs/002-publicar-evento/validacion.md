@@ -2,7 +2,7 @@
 
 **Fecha de validación:** 1 de diciembre de 2026
 **Spec validada:** [`spec.md`](./spec.md) · **Tareas cubiertas:** T-01 a T-06 (`tasks.md`); T-07 es esta validación
-**Revisión humana de calidad:** Aprobada en backend y base de datos por Jacobo Arroyave Ortiz (Gerente de calidad y proceso) — 2 de diciembre de 2026 ([PR #87](https://github.com/ManuelPol7/Boleteria_U_Caldas/pull/87#issuecomment-7363366164)). La verificación en interfaz de los escenarios 2, 4, 6 y `EAC-03` sigue pendiente (ver sección 6).
+**Revisión humana de calidad:** Aprobada en backend y base de datos por Jacobo Arroyave Ortiz (Gerente de calidad y proceso) — 2 de diciembre de 2026 ([PR #87](https://github.com/ManuelPol7/Boleteria_U_Caldas/pull/87#issuecomment-7363366164)). Verificación en interfaz (`/organizador`) de los escenarios 2, 4, 6 y `EAC-03` completada el 9 de diciembre de 2026 (ver sección 5 y 6).
 
 ## 1. Entorno de ejecución
 
@@ -49,7 +49,11 @@ El script ejecuta cada escenario contra la API real y, además de verificar cód
    - Un evento nuevo (`#9` «prueba1», registrado desde el formulario) pasó a estado `publicado` desde la pantalla, y la lista "Eventos en esta sesión" lo muestra como `publicado`.
    - Al intentar publicar el evento `#1`, que ya estaba `publicado`, la pantalla mostró el rechazo `Solo se pueden publicar eventos en estado "borrador".` (Escenario 3 verificado en la interfaz).
    - Las localidades de ambos eventos se muestran únicamente como texto de lectura (nombre, aforo, precio en COP), sin controles para editarlas, agregarlas o eliminarlas, junto con el aviso "sus localidades son definitivas y no admiten modificaciones" (parte visual del Escenario 5).
-   - **Sin verificar en la interfaz** (solo por el script contra la API): rechazo por evento inexistente (Esc. 2), evento cancelado (Esc. 4), hora de inicio ya llegada (Esc. 6) y `EAC-03` con `BarraRelojDemo`.
+   - **Verificación completada en interfaz (09/12/2026, Gerente de calidad sobre `db:seed` en `http://localhost:5173/organizador`):**
+     - Escenario 2 (evento inexistente `999999` en `#identificadorPublicar`): `POST .../999999/publicar` → `404` y mensaje en pantalla `El evento indicado no existe.`.
+     - Escenario 4 (evento cancelado `#3` *Festival de Jazz* en `#identificadorPublicar`): `POST .../3/publicar` → `409` y mensaje en pantalla `Un evento en estado "cancelado" no puede publicarse.`.
+     - `EAC-03` (`BarraRelojDemo`): fijado el reloj en `2026-12-18 19:05 (America/Bogota)` sin espera en tiempo real.
+     - Escenario 6 (hora de inicio vencida, evento `#4` *Recital de Cuerdas* en `borrador` con inicio `2026-12-18 19:00`): `POST .../4/publicar` → `409` inmediato y mensaje en pantalla `La fecha y hora de inicio del evento (America/Bogota) deben ser estrictamente posteriores a la fecha y hora actual.`.
 2. **Escenario 5 (parte de la interfaz):** confirmado visualmente (ver punto 1) y respaldado por código (`PaginaOrganizador.tsx` solo renderiza `<li>` de lectura) y por la ausencia de rutas de edición en el backend.
 3. **`POST .../publicar` sin cuerpo y `Content-Type` por defecto.** `Invoke-WebRequest` envía los POST sin cuerpo como `application/x-www-form-urlencoded` y Fastify responde `415`, lo que produjo 11 falsos fallos en la primera ejecución. Se corrigió en el script (envía `{}` como JSON). El frontend usa `fetch` sin cuerpo y sin `Content-Type`: **se comprobó en el navegador que este caso funciona** (la publicación del evento `#9` respondió con éxito, sin error `415`). Un cliente externo con `Content-Type` incorrecto sí recibiría `415` con el mensaje genérico "Solicitud HTTP mal formada".
 4. **Datos de prueba persistentes.** El script crea eventos reales en PostgreSQL en cada ejecución (incluido el evento `cancelado` sembrado) y no los elimina. Hay eventos de ejecuciones previas (la primera fallida incluida) en `boleteria_db`.
@@ -57,4 +61,4 @@ El script ejecuta cada escenario contra la API real y, además de verificar cód
 
 ## 6. Conclusión
 
-Los 7 escenarios de `spec.md` se comportan como se especificaron en el backend, con PostgreSQL real, y las reglas arquitectónicas `RT-02`, `RT-05`, `ADR-001`, `ADR-004`, `ADR-005` y `ADR-006` se cumplen. La interfaz `/organizador` se verificó manualmente para la publicación exitosa, el rechazo de un evento ya publicado y la solo lectura de localidades (hallazgo 1). **Queda pendiente verificar en la interfaz los rechazos por evento inexistente, cancelado y hora vencida, y `EAC-03` con `BarraRelojDemo`**, que hoy solo están evidenciados por el script contra la API.
+Los 7 escenarios de `spec.md` se comportan como se especificaron en el backend, en PostgreSQL real y en la interfaz `/organizador` (completando el 09/12/2026 la verificación visual de los escenarios 2, 4, 6 y `EAC-03` con `BarraRelojDemo`), y las reglas arquitectónicas `RT-02`, `RT-05`, `ADR-001`, `ADR-004`, `ADR-005` y `ADR-006` se cumplen.
