@@ -180,9 +180,11 @@ Se descuenta el tiempo fijo destinado a gestión del rol TSPi, seguimiento diari
 ## 8. Firmas de conformidad
 
 | Integrante | Rol TSPi | Conforme |
-| :--- | :--- | :--- |
-| Daniel Cardona | Líder de equipo | Pendiente |
-| Manuel Hurtado | Gerente de desarrollo | Pendiente |
+|---|---|---|
+| Daniel Cardona | Líder de equipo | Sí |
+| Manuel Hurtado | Gerente de desarrollo | Sí |
 | Camilo Niño | Gerente de planeación | Sí |
 | Jacobo Arroyave | Gerente de calidad y proceso | Sí |
-| Manuel Portilla | Gerente de soporte | Pendiente |
+| Manuel Portilla | Gerente de soporte | Sí |
+
+*(Confirmación registrada el 09/12/2026 durante la ceremonia de cierre del equipo por Discord, previa a la sustentación.)*

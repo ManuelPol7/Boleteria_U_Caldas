@@ -56,9 +56,9 @@ Sobre la rama integrada desde `main` (`deb6d81`) y tras las correcciones SDD de 
 
 ## 4. Próximos pasos hacia la sustentación (`v1.0`)
 
-1. **Revisión por pares y fusión del PR de `#157`:** completado en [`#172`](https://github.com/ManuelPol7/Boleteria_U_Caldas/pull/172) (aprobado por `Cardona1903` e integrado en `main`).
-2. **Firmas restantes de conformidad en [`planeacion.md`](planeacion.md#8-firmas-de-conformidad):** Daniel Cardona, Manuel Hurtado y Manuel Portilla confirman conformidad final.
-3. **Etiqueta oficial `v1.0` en `main`:** una vez fusionado el PR de `#157`, el Gerente de soporte crea y sube `git tag v1.0` sobre `main`.
+1. ~~**Revisión por pares y fusión del PR de `#157`.**~~ Completado: fusionado como PR [`#172`](https://github.com/ManuelPol7/Boleteria_U_Caldas/pull/172), revisado por Camilo Niño y Carlos Daniel Cardona Acosta, cerrando `#157` (ver `retrospectiva.md`, acción `A-01`).
+2. ~~**Firmas restantes de conformidad en [`planeacion.md`](planeacion.md#8-firmas-de-conformidad).**~~ Completado el 09/12/2026: Daniel Cardona, Manuel Hurtado y Manuel Portilla confirmaron conformidad final durante la ceremonia de cierre del equipo por Discord.
+3. **Etiqueta oficial `v1.0` en `main`:** pendiente. El equipo decidió no etiquetarla todavía la noche del 09/12/2026 (ver ensayo completo en navegador, acción `A-03` de `retrospectiva.md`); el Gerente de soporte la creará y subirá desde su propia máquina cuando el equipo lo confirme (recordar: `v1.0` debe existir al menos 1 día antes de la sustentación, según `enunciado_del_proyecto_final.md`).
 4. **Sustentación presencial con el docente:** demostración de principio a fin (`db:setup` + `db:seed` + flujo comprador y organizador + cambio de pasarela/mensajería en `.env` con `0` cambios en `nucleo/` + adelantamiento de reloj controlable) y registro de retroalimentación del docente.
 
 ---
